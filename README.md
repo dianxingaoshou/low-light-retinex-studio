@@ -1,119 +1,125 @@
 # 基于改进 Retinex 的低照度图像增强与去噪系统
 
-本项目用于低照度照片的曝光校正与去噪，提供 PyQt5 桌面工作台、批处理 CLI 和可复现的实拍评测。核心增强与轻量 CNN 推理使用 NumPy 在 CPU 上运行，权重与代码一起分发。[项目设计方案](项目设计方案.md)
+**一张暗光照片该提亮多少？提亮后，哪些区域该多去噪，哪些细节该保留？** 这个课程项目围绕这两个问题实现了图像增强工作台。平台默认使用自适应 Retinex，也可以切换到融合轻量 CNN 的版本，在同一张照片上对照曝光、墙面彩噪和文字笔画。桌面端与命令行共用增强代码，安装依赖后即可在 CPU 上离线处理，仓库附有训练好的权重。
 
-**区域去噪与细节保护**已接入自动融合。在算法菜单选择「自动融合 · 区域 CNN 去噪」，可与原自动融合及「自动融合 · 区域规则去噪」同步放大比较。三种模式使用相同的曝光增益，区域版根据暗部噪声和纹理调节去噪强度。默认算法仍为自适应 Retinex。
+[运行第一个样例](#快速上手) · [理解各算法版本](#算法流程与版本) · [查看实拍结果](#区域去噪的实拍结果) · [复现实验](#复现实验) · [项目设计方案](项目设计方案.md)
 
-在 28 对新的实拍图上，相对原融合，区域 CNN 的墙面彩噪误差低 32.9%，纹理边缘误差低 4.1%，文字边缘改善不明显。整图 SSIM 从 0.6776 增至 0.6905，PSNR 从 17.733 降至 17.720 dB，平均每张多用 8.48 ms。[三种方案的实测、墙面与书名局部放大图](results/region-denoise/README.md)
-
-| 短曝光输入 · 1/250 秒 | 自动融合 · 同一张输入 | 同机位实拍参照 · 1/15 秒 |
+| 短曝光输入（1/250 秒） | 原自动融合的输出 | 同机位较长曝光参照（1/15 秒） |
 | :---: | :---: | :---: |
-| ![短曝光下的室内，窗边人台和扶手椅几乎只剩轮廓](results/unified/figures/window-input.png) | ![自动融合提亮了红色扶手椅和墙面，窗外仍可见树叶](results/unified/figures/window-adaptive_unified.png) | ![较长曝光下墙面更亮，窗外高光更白](results/unified/figures/window-reference.png) |
+| ![暗处的扶手椅和窗边人台只剩轮廓](results/unified/figures/window-input.png) | ![增强后红色椅面和人台可辨，窗外仍能看到树叶](results/unified/figures/window-adaptive_unified.png) | ![实拍参照中的室内墙面更亮](results/unified/figures/window-reference.png) |
 
-增强后能辨认室内的红色扶手椅，墙面仍比实拍参照偏暗、偏绿。照片由 Axel Jacobs 拍摄，缩放及增强图沿用原许可。报告中还有同一区域的去噪放大图、城市夜景的四种算法对照，以及原测试集的三个可运行样例。[照片来源](https://commons.wikimedia.org/wiki/File:HDRI_Sample_Scene_Window_-_03.jpg) · [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) · [查看实拍效果对比](results/unified/README.md#实拍效果对比)
+观察窗边的红色扶手椅，增强后椅面已经可辨，后方墙面仍比实拍参照偏暗、偏绿。中图使用原自动融合 `adaptive_unified`。下文用另一组实拍照片对比三种方法对墙面彩噪的处理效果。这组室内照片由 Axel Jacobs 拍摄，示例做了缩放和增强，沿用 CC BY-SA 2.0。[短曝光原片](https://commons.wikimedia.org/wiki/File:HDRI_Sample_Scene_Window_-_03.jpg) · [较长曝光原片](https://commons.wikimedia.org/wiki/File:HDRI_Sample_Scene_Window_-_07.jpg) · [图片许可](https://creativecommons.org/licenses/by-sa/2.0/) · [更多室内与夜景对照](results/unified/README.md#实拍效果对比)
 
-在独立的 47 对实拍图像上，自动融合相对上一版规则约束 CNN 的平均 PSNR 从 16.347 提高到 16.602 dB，SSIM 从 0.6544 提高到 0.6566，过亮同为 3 张，过暗从 34 张降至 32 张。同一台 CPU 的耗时从 177.68 增至 178.85 毫秒/张。PSNR 的分组均值均提高，SSIM 在 SICE 组上升、在华为和尼康组略降。[完整实验报告与复现步骤](results/unified/README.md)
+## 快速上手
 
-## 启动
-
-在 Windows 的项目目录打开 PowerShell，使用 Python 3.12 建立环境并启动。以后可直接运行最后一条命令。
+在 Windows 安装 Python 3.12 后打开 PowerShell。已有仓库的读者可直接在项目根目录从第三行开始。最后一行会打开桌面工作台并载入上图的短曝光照片。
 
 ```powershell
+git clone https://github.com/dianxingaoshou/low-light-retinex-studio.git
+cd low-light-retinex-studio
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r .\requirements.txt
-.\.venv\Scripts\python.exe .\app.py
+.\.venv\Scripts\python.exe .\app.py .\results\unified\figures\window-input.png
 ```
 
-## 使用桌面端
+**在桌面上比较。** 首次启动使用「自适应 Retinex · 优化版」。切换到「多算法」并选中原自动融合、区域规则去噪和区域 CNN 去噪。拖动框选同一块墙面或一行字即可同步放大，双击还原。「增益图」显示各处提亮了多少，「去噪强度」显示哪里增强或减弱了平滑。也可以导入自己的照片、调整参数，或批量导出结果。
 
-选择「自适应 Retinex · 自动融合」即可运行一体化算法。它在同一条处理流程中估计光照、计算受规则约束的 CNN 增益，并根据暗部的噪声特征调整去噪。拖动“融合强度”可查看相对默认 Retinex 的变化。平台仍以原自适应 Retinex 启动，便于复现旧预设。
-
-1. 导入单张、多张或一个文件夹，也可以把文件拖入窗口。文件夹导入读取当前层中的图像。
-2. 默认使用「自适应 Retinex · 优化版」。算法菜单可选「规则曝光校正 · Retinex」「轻量 CNN 曝光校正 · Retinex」及「规则约束 CNN · Retinex」。三项均有“校正强度”滑条，0 复现默认算法的像素输出，1 使用完整校正。菜单还提供初版和 HE、CLAHE、Gamma、SSR、MSR、MSRCR。
-3. 切换并排、滑动分割或多算法模式。在图上拖拽框选区域可同步放大，双击还原。调参后先显示缩略预览，再计算原尺寸结果。“增益图”页在各校正模式下并排显示最终增益和相对默认算法的修正量。灰色表示相同增益，黑色表示减少两档，白色表示增加两档，每档对应增益乘以或除以 2。“去噪强度”页可并排查看亮度去噪权重和放大后噪声估计。
-4. 选取同尺寸、对齐的正常曝光参考图计算 PSNR 和 SSIM。LOE 以输入与输出为一对，NIQE 根据输出图像计算，需要至少两个有效的 96×96 图块。算法耗时记录增强计算时间，预览与参数调整可以复用缓存。
-5. 点击「导出结果」保存 PNG、指标 CSV 与 JSON 预设。点击「批量处理」可对已导入的图像运行当前算法，汇总至 `summary.csv`。可选参考目录优先按完整文件名匹配，其次匹配唯一的同名文件。
-
-输入支持 PNG、JPEG、BMP、WebP、TIFF 和 GIF。多帧文件读取首帧，灰度图转换为 RGB，透明图像使用黑底合成。每张图的上限为 1200 万像素且每边不超过 8192 像素。损坏或过大的图像会给出提示，批处理会记录该项并继续。
-
-## 命令行
+**用命令行跑同一张图。** 下面的命令使用区域 CNN 和仓库自带的同尺寸实拍参照，直接生成增强图和质量指标。
 
 ```powershell
-.\.venv\Scripts\python.exe .\cli.py .\input.png --algorithm adaptive --output .\results
-.\.venv\Scripts\python.exe .\cli.py .\input.png --algorithm adaptive_unified --output .\results
-.\.venv\Scripts\python.exe .\cli.py .\input.png --algorithm exposure_cnn --output .\results
-.\.venv\Scripts\python.exe .\cli.py .\input.png --algorithm constrained_cnn --output .\results
-.\.venv\Scripts\python.exe .\cli.py .\inputs --preset .\preset.json --reference .\references --output .\results
+$python = '.\.venv\Scripts\python.exe'
+$sample = '.\results\unified\figures'
+& $python .\cli.py "$sample\window-input.png" --algorithm unified_local_cnn --reference "$sample\window-reference.png" --output .\results\demo
 ```
 
-CLI 读取同一套参数配置并调用同样的原始尺寸处理流程。单张导出包含 `enhanced.png`、`metrics.csv` 和 `preset.json`。Retinex 流程额外导出光照图、增益图、去噪权重和去噪后的图像。优化版还导出 `amplified_noise.png`，白色表示预计放大后的亮度噪声标准差达到或超过 0.12。增益图的灰度从 1 倍映射到预设中的增益上限。
+首次运行可在 `results/demo/window-input_unified_local_cnn/` 打开 `enhanced.png`，在 `metrics.csv` 查看指标，或用 `preset.json` 复用参数。`regional_denoise_control.png` 显示实际施加的区域调节，中灰表示沿用原融合强度，偏亮表示加强去噪，偏暗表示减弱去噪。省略 `--algorithm` 即使用默认 Retinex。
 
-`unified_local_cnn` 和 `unified_local_rule` 是两种区域去噪模式。「区域调节强度」设为 0 可逐像素恢复原融合版。桌面端“去噪强度”页和 CLI 导出的 `regional_denoise_control.png` 显示实际施加的区域调节量，中灰对应原融合，偏亮表示加强平滑，偏暗表示减弱平滑。
+<details>
+<summary>输入格式、指标和批处理</summary>
 
-`adaptive` 对应默认算法，`proposed` 对应初版。已有的 JSON 预设可直接加载。`exposure_rule`、`exposure_cnn` 和 `constrained_cnn` 都额外导出 `exposure_correction.png`，与界面使用相同的灰度刻度。
-
-## 优化版算法设计
-
-1. **噪声感知光照估计。** 由 RGB 亮度与两个色差通道得到局部块的 Haar 差分。按亮度分档，从梯度较低的图块估计亮度和色度各自的噪声水平。初步抑制亮度噪声后，再以多尺度引导滤波估计光照。
-2. **中间调和阴影双锚点。** 用有效图像区域的亮度百分位数估计场景曝光，纯黑边框与透明图合成后的黑底不参与曝光统计。两条单调曲线分别抬升中间调和更暗的阴影，并在达到各自的高光拐点后停止该段提亮。第 99 百分位提供线性光域的曝光约束。默认目标亮度为 0.5，增益上限为 20 倍。
-3. **明暗混合场景局部补光。** 图像已有亮部时，从重叠区域的亮度百分位计算局部曝光。对区域增益和置信度插值形成连续增益场，补光集中在较暗且具有有效信号的区域，同时保护邻近亮部。
-4. **局部噪声与增益联动。** 以 $G\sigma$ 近似像素提亮后的噪声标准差。去噪权重同时取决于这项风险和估计的局部信号方差。亮度和色度在不同尺度上分别平滑，避免用同一滤波强度处理噪点、彩斑与纹理。
-5. **保色相合成。** 将去噪结果应用增益，再以目标亮度为中心等比例收缩超出色域的色差，保持色差方向并减少逐通道截断造成的色偏。
-
-优化版使用 NumPy 在 CPU 上离线运行。初版保留了 8、32、64 像素半径的多尺度引导滤波、局部伽马增益和两档双边滤波，供并排比较。两版都会在长边超过 1400 像素时缩小光照估计并恢复到原尺寸。
-
-### 可选的曝光校正
-
-三种方案共享默认算法计算的光照、噪声和基础增益。规则版在低照画面中检查预计输出的平均亮度和第 90 百分位，对偏高的估计降低增益。原 CNN 版把输入亮度、光照、基础增益、预计输出亮度、预计放大后的噪声及全图统计汇入一个最多 12×16 格的粗网格，用一个 3×3 卷积和两个 1×1 卷积产生有符号的修正量。网络在运行时从本地载入随项目提供的 NumPy 权重。
-
-规则约束 CNN 复用原有卷积权重，把规则输出作为测光基准，将 CNN 给出的修正分为整图和局部两部分。输入的亮度、噪声等统计偏离训练范围时，减少对整图提亮预测的依赖。亮部有单独的局部增益上限；如果预计的网格平均亮度超过规则给定的预算，就下调整张修正图。这项预算控制推理时可估计的亮度。与实拍参考图之间的误差由独立测试衡量。
-
-在高增益暗部，新版还用较平坦区域的局部方差估计噪声下限，避免 JPEG 平区的相邻像素差过小导致去噪不足。可在“去噪强度”页查看相应的亮度去噪权重及放大后噪声估计。[开发集约束与去噪消融](results/constrained-cnn-development/calibration.json)
-
-修正量在网格间平滑插值，并在原图已有亮部及原始增益接近 1 的像素处衰减。最终增益同时受校正强度、高光保护和增益上限约束。平台按最终增益重新计算去噪和保色相合成，三种方法都能导出实际施加的修正图。[算法实现](algorithms/exposure_correction.py)
-
-### 规则约束 CNN 的独立评测
-
-在 48 对未参与调参的实拍图上（SICE 24 对、Huawei 和 Nikon 各 12 对），规则约束 CNN 把旧 CNN 的过亮张数从 7 降到 5，与仅改曝光规则持平。新版相对规则版的平均 PSNR 从 16.468 升到 16.548 dB，SSIM 从 0.6370 升到 0.6514，CPU 耗时从 178.30 增到 178.54 毫秒/张。分组看，华为和尼康组的 SSIM 上升，SICE 组的 SSIM 下降。平台继续默认使用自适应 Retinex。[完整评测与对照图生成步骤](results/constrained-cnn/README.md)
-
-### 原轻量 CNN 的三方案比较
-
-用 LOL-v1 的 403 对图像训练轻量 CNN，82 对用于验证与校准。另在 LSRW 的 50 对真实图上以原始尺寸测试。以整图平均亮度高于参考图超过 0.05 为过亮，自适应 Retinex、仅改规则、CNN 分别出现 4、1、9 张。三者平均 PSNR 为 16.10、16.34、16.01 dB，CPU 耗时为 252.1、254.8、256.0 毫秒/张。规则更适合本次测试中的过亮问题；CNN 在这些跨设备图像上减少了过暗张数，但整体画质回落。[完整报告与对照图生成步骤](results/exposure-cnn/README.md) · [分设备结果](results/exposure-cnn/summary.csv)
-
-## 性能验证
-
-在 AMD Ryzen 7 9700X 上比较两版的默认参数。每张图独立运行三次，取纯算法耗时的中位数，再对同组图像求均值。PSNR、SSIM 和 MAE 在同尺寸的浮点 RGB 输出上计算，参考图仅用于评价。
-
-| 场景 | 数量 | PSNR（dB）初版 → 优化版 | SSIM 初版 → 优化版 | MAE 初版 → 优化版 | 平均耗时（ms）初版 → 优化版 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| LOL-v1 eval15 真实配对 | 15 | 14.11 → 17.11 | 0.5512 → 0.7564 | 0.2006 → 0.1371 | 260.67 → 84.09 |
-| 模拟极暗 | 8 | 14.90 → 20.58 | 0.5431 → 0.8591 | 0.1781 → 0.0997 | 266.89 → 86.85 |
-| 模拟高噪 | 8 | 16.19 → 20.73 | 0.6929 → 0.8577 | 0.1610 → 0.0966 | 265.93 → 86.96 |
-| 模拟明暗混合 | 8 | 15.26 → 17.48 | 0.7843 → 0.8709 | 0.1362 → 0.1056 | 267.52 → 95.66 |
-| 原曝光图像保真 | 8 | — | 0.9531 → 0.9941 | 0.0306 → 0.0177 | 264.86 → 96.65 |
-
-真实图像组使用 LOL-v1 `eval15` 的 15 对 600×400 图像。其中 13 张 PSNR 上升，15 张 SSIM 上升。PSNR 下降的文件为 `179.png` 和 `780.png`，可在逐张结果中核对。采样来自该数据集的公开镜像。[LOL 数据集发布页](https://daooshee.github.io/BMVC2018website/) · [数据镜像](https://huggingface.co/datasets/apeanut/data4LLIE)
-
-控制组使用 scikit-image 0.26.0 的 `brick`、`clock`、`grass`、`gravel`、`immunohistochemistry`、`moon`、`page` 和 `retina`。图像长边最多 640 像素，在线性光域模拟曝光衰减、光子噪声及读噪，再编码为 8 位 sRGB。原曝光组用于衡量处理引入的变化。[样图来源](https://scikit-image.org/docs/stable/api/skimage.data.html)
-
-逐张指标保存在 `results/retinex-v2/`。传入低照度图和参考图文件夹可复现配对验证，省略 `--low` 则由参考图生成控制组。
+支持 PNG、JPEG、BMP、WebP、TIFF 和 GIF，多帧图取首帧。每张最多 1200 万像素，单边不超过 8192 像素。文件夹导入读取当前层。下例中的 `inputs` 和 `references` 替换为自己的目录，`preset.json` 来自桌面或 CLI 导出。
 
 ```powershell
-.\.venv\Scripts\python.exe .\benchmark_retinex.py --low .\eval15\low --reference .\eval15\high --csv .\results\retinex-v2\lol-v1.csv
-.\.venv\Scripts\python.exe .\benchmark_retinex.py --reference .\sample-images --csv .\results\retinex-v2\simulated.csv
+& $python .\cli.py .\inputs --preset .\preset.json --reference .\references --output .\results\batch
 ```
 
-## 实现结构
+PSNR 和 SSIM 需要同尺寸、内容对齐的正常曝光参照。没有参照时，可查看输入与输出间的亮度顺序误差（LOE）和输出的无参考质量指标 NIQE。NIQE 需要至少两个有效的 96 × 96 图块。批处理按文件名匹配参照并写出 `summary.csv`。
 
-| 模块 | 职责 |
+</details>
+
+## 算法流程与版本
+
+1. **估计光照和噪声。** 从亮度与色差通道的局部变化估计噪声，用多尺度引导滤波获得光照图。这样可以分别处理暗墙上的亮度波动、彩色斑点和物体边界。
+2. **确定提亮幅度。** 默认 Retinex 根据中间调与阴影两个亮度锚点计算基础增益，对混合光照场景局部补光。融合版进一步在最多 12 × 16 的网格上用轻量 CNN 预测曝光修正，曝光规则限制整图亮度和局部高光。
+3. **分配去噪强度。** 原自动融合用最终增益估计噪声被放大多少。两个区域版本都沿用该曝光结果。局部规则根据平坦度、增益和噪声调节平滑。区域 CNN 复用曝光网络的 8 个隐藏特征，结合 7 个局部测量值，用新增的 205 个参数预测各格的去噪强度。
+4. **恢复细节与颜色。** 区域控制图按输入亮度引导放大，亮度和色差边界共同约束平滑。算法分开处理亮度与色度，再用最终增益重建 RGB，对超出色域的颜色收缩色差。每个模式都能导出中间图，方便追查某处的变化。
+
+| 桌面菜单 | CLI 算法名 | 适合观察的问题 |
+| --- | --- | --- |
+| 自适应 Retinex · 优化版（默认） | `adaptive` | 仅用光照、曝光和噪声估计，能恢复多少暗部？ |
+| 自适应 Retinex · 自动融合 | `adaptive_unified` | 由规则约束的曝光 CNN 如何改变补光，并影响后续去噪？ |
+| 自动融合 · 区域规则去噪 | `unified_local_rule` | 固定融合版曝光后，用手工规则分区平滑有多少收益？ |
+| 自动融合 · 区域 CNN 去噪 | `unified_local_cnn` | 在相同曝光下，从实拍配对图学习去噪强度能否进一步保护细节？ |
+
+两个区域版都含原有的 **1,637 参数曝光 CNN**。把「区域调节强度」设为 0 可逐像素恢复原自动融合。平台也保留了初版 `proposed`、三个曝光对照 `exposure_rule`、`exposure_cnn`、`constrained_cnn`，以及 HE、CLAHE、Gamma、SSR、MSR、MSRCR 六种基线。[算法注册与默认参数](algorithms/registry.py) · [曝光约束](algorithms/exposure_correction.py) · [自动融合](algorithms/fusion.py) · [区域去噪](algorithms/regional_denoise.py)
+
+## 区域去噪的实拍结果
+
+区域头使用 **439 对训练图、94 对开发验证图**。训练时固定曝光，对同一画面实际渲染五档去噪强度，用正常曝光参照评价色差、边缘和颜色，再生成各网格的学习目标。在 94 对验证图上，把每张图的 CNN 预测取均值、整图使用同一控制值，SSIM 为 0.7427。保留网格间的差异时为 0.7464。[训练方法与消融](results/region-development/README.md)
+
+最终评测另取 **28 对未参与本轮训练和调参的实拍图**，包括 LSRW Huawei、Nikon 各 12 对，以及 Cambridge Canon 室内静物 4 对。先固定测试清单和选区，再运行三种方法。三者的最终曝光增益逐像素相同，因此这次比较可以单独观察去噪差异。整图指标覆盖 28 对，37 个预先选定的局部区域来自其中 25 个场景。
+
+| 指标（按场景平均） | 样本 | 原自动融合 | 局部规则 | 区域 CNN |
+| --- | ---: | ---: | ---: | ---: |
+| 墙面高频彩噪误差 ↓ | 9 个场景 | 1.764 | 1.449 | **1.183** |
+| 其他平坦物体彩噪误差 ↓ | 5 个场景 | 0.898 | **0.893** | 0.910 |
+| 文字边缘误差 ↓ | 10 个场景 | 16.047 | 16.414 | **16.011** |
+| 纹理边缘误差 ↓ | 13 个场景 | 11.216 | 11.480 | **10.756** |
+| 整图 PSNR（dB）↑ | 28 对 | 17.733 | **17.773** | 17.720 |
+| 整图 SSIM ↑ | 28 对 | 0.6776 | 0.6827 | **0.6905** |
+| CPU 耗时（ms/张）↓ | 28 对 | **184.82** | 193.42 | 193.30 |
+
+相对原自动融合，区域 CNN 在 **8/9 个墙面**上降低彩噪误差，平均降幅为 **32.9%**。在 **10/13 个纹理选区**上降低边缘误差，平均降幅为 **4.1%**。文字只有 5/10 改善，无法据此断言细字更易读。整图 SSIM 在 25/28 张上提高，平均 PSNR 略降。相对局部规则，CNN 的平均 SSIM 更高，两者每张耗时相差约 0.1 ms。在其他平坦物体上，规则版的平均彩噪误差更低。
+
+下图每一格都是同一块墙面。**上排**依次为原融合、局部规则和区域 CNN，可比较墙中央细碎的红绿色斑点。**下排**依次为短曝光输入、较长曝光参照和 CNN 的实际调节图。
+
+![同一墙面在三种方法下的局部放大，下排给出输入、参照和实际去噪调节](results/region-denoise/figures/Cambridge-01-wall-1.png)
+
+照片来自 Kanita Karaduzovic-Hadziabdic、Jasminka Hasic Telalovic 和 Rafal K. Mantiuk 的实拍曝光序列，经缩放、裁切、增强和拼图。© 2016 Kanita Karaduzovic-Hadziabdic，CC BY 4.0。[原始数据与许可](https://doi.org/10.17863/CAM.6881) · [同场景书名放大图](results/region-denoise/figures/Cambridge-01-text-2.png) · [藤篮纹理放大图](results/region-denoise/figures/Cambridge-04-texture-2.png)
+
+**如何解读。** PSNR 和 SSIM 衡量与参考帧的整图接近程度。局部误差是本项目为墙面色斑、文字和纹理设计的诊断指标，细小错位也会影响结果。耗时在 AMD Ryzen 7 9700X 上测得，图像长边 800 像素，预热后轮换顺序运行三次，每张取中位数，计入增强计算，读取和评测另计。这些数据支持上述采集组和尺度内的结论。对其他设备、运动场景和原生高分辨率的效果仍需单独验证。[完整报告与配对区间](results/region-denoise/README.md) · [选样与配准限制](results/region-denoise/DATA.md) · [逐图成绩](results/region-denoise/per_image.csv) · [逐区成绩](results/region-denoise/per_region.csv)
+
+## 此前各阶段验证了什么
+
+| 阶段 | 对照和结果 |
 | --- | --- |
-| `algorithms/` | 手写基础滤波、色彩转换、经典基线与改进 Retinex，统一入口为 `enhance(image, algorithm, params)` |
-| `metrics/` | PSNR、Gaussian SSIM、LOE、两尺度 NIQE |
-| `image_io.py`、`processing.py` | RGB 归一化、预览缩放、中间结果缓存、参数预设及导出 |
-| `gui/` | PyQt5 图像工作台、同步放大、后台预览与批处理 |
-| `app.py`、`cli.py` | 桌面与命令行入口 |
+| 初版 → 自适应 Retinex | LOL-v1 eval15 的 15 对实拍图上，平均 PSNR 从 14.11 升至 17.11 dB，SSIM 从 0.5512 升至 0.7564。另测了模拟极暗、高噪、明暗混合及原曝光保真。[实拍逐图结果](results/retinex-v2/lol-v1.csv) · [模拟控制组](results/retinex-v2/simulated.csv) |
+| 规则曝光与原始 CNN | LSRW 50 对实拍中，以输出平均亮度高于参考超过 0.05（0–1 刻度）为过亮，默认 Retinex、仅改规则、原始 CNN 分别有 4、1、9 张过亮。这促成了下一版的曝光约束。[三方案报告](results/exposure-cnn/README.md) |
+| 给曝光 CNN 加入规则约束 | 48 对实拍中过亮从原 CNN 的 7 张降至 5 张，与规则版持平。相对规则版，SSIM 从 0.6370 提高至 0.6514。[约束 CNN 报告](results/constrained-cnn/README.md) |
+| 将曝光、去噪与颜色恢复融合 | 另取 47 对实拍。相对上一版约束 CNN，平均 PSNR 从 16.347 升至 16.602 dB，过暗从 34 张降至 32 张，两者均有 3 张过亮。SSIM 的变化因设备组而异。[融合报告与图例](results/unified/README.md) · [在线运行三个实拍样例](https://colab.research.google.com/github/dianxingaoshou/low-light-retinex-studio/blob/main/results/unified/view_test_examples.ipynb) |
 
-初版的饱和度补偿默认为 0.3，锐化默认关闭。初版可选双边滤波或 NLM 的连续去噪强度，NLM 的块距离计算由 Numba 加速。
+各行对应当时的算法和评测清单。早期的 48 对约束 CNN 测试图后来用于开发区域去噪头，最新区域版的留出结论取自上面的 28 对。
 
-NIQE 随项目提供 UT Austin LIVE 发布的原始高斯模型参数，可离线计算。实现参考 Mittal、Soundararajan 和 Bovik 的原论文及软件发布，模型许可声明见 `metrics/NIQE-NOTICE.txt`。[NIQE 原论文](https://live.ece.utexas.edu/research/quality/niqe_spl.pdf) · [LIVE 软件发布](https://github.com/utlive/niqe)
+## 复现实验
+
+在项目根目录执行下列 PowerShell 命令。数据准备脚本会联网获取这 28 对所需的实拍帧，核对文件与解码像素的校验值。评测脚本会按冻结选区计算指标，将逐图、逐区、耗时和配对统计写入单独的 `results/region-replay/`。训练好的权重随仓库提供，可以直接复评。
+
+```powershell
+$python = '.\.venv\Scripts\python.exe'
+$env:OPENBLAS_NUM_THREADS = '1'
+$data = Join-Path $env:TEMP 'retinex-region-test'
+& $python .\prepare_region_test.py --root $data
+& $python .\benchmark_regional_denoise.py --data-root $data --manifest $data --output .\results\region-replay
+```
+
+[冻结测试清单](results/region-denoise/test.csv) · [局部选区坐标](results/region-denoise/rois.csv) · [已发布的分组汇总](results/region-denoise/summary.csv) · [运行环境与校验值](results/region-denoise/run.json) · [从头训练区域 CNN](results/region-development/README.md#复现训练)
+
+## 代码入口
+
+| 想了解的部分 | 从这里开始 |
+| --- | --- |
+| 桌面、命令行与结果导出 | [桌面入口](app.py) · [桌面界面](gui/main_window.py) · [CLI](cli.py) · [共用处理与导出](processing.py) |
+| 算法调用与实现 | [统一入口 `enhance(image, algorithm, params)`](algorithms/registry.py) · [默认自适应 Retinex](algorithms/adaptive.py) · [模型权重](algorithms/weights/) |
+| 训练与评测 | [曝光 CNN 训练](train_exposure_cnn.py) · [区域 CNN 训练](train_regional_denoise.py) · [初版与优化版评测](benchmark_retinex.py) · [三方案评测](benchmark_regional_denoise.py) · [区域去噪回归测试](tests/test_regional_denoise.py) |
+| 质量指标 | [PSNR 与 SSIM](metrics/psnr_ssim.py) · [LOE](metrics/loe.py) · [NIQE](metrics/niqe.py) · [NIQE 模型来源与许可](metrics/NIQE-NOTICE.txt) |
 
