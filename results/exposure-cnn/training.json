@@ -1,0 +1,49 @@
+{
+  "best_epoch": 20,
+  "epochs_run": 32,
+  "trainable_parameters": 1637,
+  "train_pairs": 403,
+  "val_pairs": 82,
+  "seed": 2503,
+  "calibration": {
+    "criterion": "minimize excess over- and underbright counts vs adaptive, then minimize grid RMSE",
+    "candidate_offsets": [
+      0,
+      0.0625,
+      0.125,
+      0.25,
+      0.375,
+      0.5
+    ],
+    "candidate_positive_scales": [
+      0,
+      0.125,
+      0.25,
+      0.5,
+      0.75,
+      1
+    ],
+    "offset": 0.0625,
+    "positive_scale": 1
+  },
+  "validation_grid_only": {
+    "adaptive": {
+      "grid_rmse": 0.1342613846063614,
+      "mean_absolute_brightness_bias": 0.10579940676689148,
+      "overbright_gt_0.05": 6,
+      "too_dark_lt_-0.05": 57
+    },
+    "exposure_rule": {
+      "grid_rmse": 0.13862723112106323,
+      "mean_absolute_brightness_bias": 0.1101144552230835,
+      "overbright_gt_0.05": 5,
+      "too_dark_lt_-0.05": 61
+    },
+    "exposure_cnn": {
+      "grid_rmse": 0.11657819896936417,
+      "mean_absolute_brightness_bias": 0.09136214852333069,
+      "overbright_gt_0.05": 5,
+      "too_dark_lt_-0.05": 51
+    }
+  }
+}

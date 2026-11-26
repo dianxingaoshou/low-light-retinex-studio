@@ -1,0 +1,203 @@
+{
+  "training_inputs": 403,
+  "validation_pairs": 132,
+  "selected": "extra_headroom",
+  "candidates": {
+    "strict": {
+      "distance_bounds": [
+        1.6680842161178588,
+        2.6142590522766107
+      ],
+      "cnn_mix": 0.35,
+      "contrast": 0,
+      "allowance": 0.012,
+      "noise_floor": 1.15
+    },
+    "balanced": {
+      "distance_bounds": [
+        1.6680842161178588,
+        2.6142590522766107
+      ],
+      "cnn_mix": 0.65,
+      "contrast": 0.32,
+      "allowance": 0.028,
+      "noise_floor": 1.15
+    },
+    "extra_headroom": {
+      "distance_bounds": [
+        1.6680842161178588,
+        2.6142590522766107
+      ],
+      "cnn_mix": 0.85,
+      "contrast": 0.48,
+      "allowance": 0.04,
+      "noise_floor": 1.15
+    },
+    "strong_floor": {
+      "distance_bounds": [
+        1.6680842161178588,
+        2.6142590522766107
+      ],
+      "cnn_mix": 0.65,
+      "contrast": 0.32,
+      "allowance": 0.028,
+      "noise_floor": 1.85
+    }
+  },
+  "selection": "min excess above rule+1 overbright per domain, then maximize worst domain delta PSNR + 20*delta SSIM, then mean",
+  "development": {
+    "Huawei": {
+      "balanced": {
+        "n": 30,
+        "psnr": 18.052212484628853,
+        "ssim": 0.5593587437895731,
+        "over": 1,
+        "under": 19
+      },
+      "extra_headroom": {
+        "n": 30,
+        "psnr": 18.076459137406296,
+        "ssim": 0.5585742444266873,
+        "over": 1,
+        "under": 19
+      },
+      "old_cnn": {
+        "n": 30,
+        "psnr": 17.16877122747546,
+        "ssim": 0.4692726157160942,
+        "over": 8,
+        "under": 12
+      },
+      "rule": {
+        "n": 30,
+        "psnr": 17.772711651883405,
+        "ssim": 0.4864189948419679,
+        "over": 1,
+        "under": 19
+      },
+      "strict": {
+        "n": 30,
+        "psnr": 17.984070531353737,
+        "ssim": 0.560689122820232,
+        "over": 1,
+        "under": 19
+      },
+      "strong_floor": {
+        "n": 30,
+        "psnr": 18.09590678745423,
+        "ssim": 0.5559675053004154,
+        "over": 1,
+        "under": 19
+      },
+      "without_noise_floor": {
+        "n": 30,
+        "psnr": 17.89081802293482,
+        "ssim": 0.4870702395935522,
+        "over": 1,
+        "under": 19
+      }
+    },
+    "LOL": {
+      "balanced": {
+        "n": 82,
+        "psnr": 17.749892732294807,
+        "ssim": 0.7464115818860122,
+        "over": 6,
+        "under": 53
+      },
+      "extra_headroom": {
+        "n": 82,
+        "psnr": 17.83098828684051,
+        "ssim": 0.7466689807884184,
+        "over": 5,
+        "under": 49
+      },
+      "old_cnn": {
+        "n": 82,
+        "psnr": 18.02222707047827,
+        "ssim": 0.7563408841368591,
+        "over": 6,
+        "under": 49
+      },
+      "rule": {
+        "n": 82,
+        "psnr": 17.28149178377879,
+        "ssim": 0.7462460413048603,
+        "over": 5,
+        "under": 61
+      },
+      "strict": {
+        "n": 82,
+        "psnr": 17.56543943590446,
+        "ssim": 0.7459200315766036,
+        "over": 5,
+        "under": 59
+      },
+      "strong_floor": {
+        "n": 82,
+        "psnr": 17.70569829269954,
+        "ssim": 0.7068198376096874,
+        "over": 6,
+        "under": 52
+      },
+      "without_noise_floor": {
+        "n": 82,
+        "psnr": 17.7877990052486,
+        "ssim": 0.7494127536273696,
+        "over": 5,
+        "under": 49
+      }
+    },
+    "Nikon": {
+      "balanced": {
+        "n": 20,
+        "psnr": 14.295278412949633,
+        "ssim": 0.4640522540210986,
+        "over": 0,
+        "under": 17
+      },
+      "extra_headroom": {
+        "n": 20,
+        "psnr": 14.314928413338212,
+        "ssim": 0.4638018785608546,
+        "over": 0,
+        "under": 17
+      },
+      "old_cnn": {
+        "n": 20,
+        "psnr": 14.263915223935996,
+        "ssim": 0.43762200998849865,
+        "over": 1,
+        "under": 17
+      },
+      "rule": {
+        "n": 20,
+        "psnr": 14.190938686964248,
+        "ssim": 0.43974261907020307,
+        "over": 0,
+        "under": 15
+      },
+      "strict": {
+        "n": 20,
+        "psnr": 14.257343916389212,
+        "ssim": 0.46448494250823585,
+        "over": 0,
+        "under": 16
+      },
+      "strong_floor": {
+        "n": 20,
+        "psnr": 14.320370359073754,
+        "ssim": 0.4616608036787581,
+        "over": 0,
+        "under": 16
+      },
+      "without_noise_floor": {
+        "n": 20,
+        "psnr": 14.261167415208769,
+        "ssim": 0.4405237168778922,
+        "over": 0,
+        "under": 17
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "distance_bounds": [
+    1.6680842161178588,
+    2.6142590522766107
+  ],
+  "cnn_mix": 0.85,
+  "contrast": 0.48,
+  "allowance": 0.04,
+  "noise_floor": 1.15
+}

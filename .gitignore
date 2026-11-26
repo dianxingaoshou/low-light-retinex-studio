@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+results/*
+!results/retinex-v2/
+!results/exposure-cnn/
+!results/constrained-cnn/
+!results/constrained-cnn-development/
+!results/unified/
+!results/unified-development/
+!results/fusion-development/
+results/*/*
+!results/*/*.md
+!results/*/*.csv
+!results/*/*.json
+!results/*/exposure_bias.png

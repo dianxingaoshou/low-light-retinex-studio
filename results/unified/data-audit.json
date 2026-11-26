@@ -1,0 +1,24 @@
+{
+  "pinned_repos": {
+    "SICE": [
+      "okhater/SICE",
+      "1a65a70ad5ae9feef5f8402dfa42347652ce1f2c"
+    ],
+    "LSRW": [
+      "apeanut/data4LLIE",
+      "73482cc0cd72f391b265e25e7334fd4acfc69405"
+    ]
+  },
+  "max_edge": 800,
+  "resampling": "Pillow RGB LANCZOS",
+  "pillow": "12.3.0",
+  "development_references": 598,
+  "test_pairs": 47,
+  "excluded_candidates": [],
+  "phash_bits": 63,
+  "duplicate_threshold": 8,
+  "min_development_distance": 16,
+  "min_within_test_distance": 18,
+  "min_edge_correlation": 0.5222,
+  "median_edge_correlation": 0.9167
+}

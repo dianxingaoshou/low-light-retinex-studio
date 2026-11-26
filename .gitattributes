@@ -1,0 +1,8 @@
+*.py text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+# Manifests and model settings are identified by byte-level SHA-256 in the reports.
+*.csv -text
+*.json -text
+*.npz binary
+*.png binary

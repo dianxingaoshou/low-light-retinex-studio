@@ -1,0 +1,23 @@
+{
+  "methods": [
+    "adaptive",
+    "exposure_rule",
+    "constrained_cnn",
+    "adaptive_unified"
+  ],
+  "repeats_per_method": 4,
+  "test_pairs": 47,
+  "luma_bias_threshold": 0.05,
+  "pixel_bias_threshold": 0.1,
+  "python_version": "3.12.6",
+  "numpy_version": "2.5.5",
+  "openblas_num_threads": "1",
+  "sha256": {
+    "test.csv": "eb0c827b4b6e1aa1b75fc38886a424f651a93f43f924961738c63ecc46cd8134",
+    "exposure_cnn.npz": "3856b589a2b1dd1e82ace4d72f85d197cf4b966fb5b64aaa9f50b6ab70c2c327",
+    "exposure_constraints.json": "b359e18775405f836568e4864721c2a78ff0feeeb623ca11e757e2a4136f8885",
+    "exposure_correction.py": "97405022b14137f65ab139eac0ab14fe5eafc64b9c7290cc3fd7958327d9797b",
+    "adaptive.py": "40faa9e3fd16140a71f3bcefd0de89dbbf5c0364951291191f2e6e0f24285f6d",
+    "fusion.py": "b98dca4c7edc2abff7de637b3a2877246edcd3e7fd11662770cd9d7fe8373aa7"
+  }
+}
