@@ -1,0 +1,42 @@
+{
+  "test_pairs": 28,
+  "historical_fingerprint_counts": {
+    "LOL485": 485,
+    "LSRW-eval": 50,
+    "LOL15": 15,
+    "scikit-development": 6,
+    "scikit-holdout": 8,
+    "published-examples": 2,
+    "constrained-cnn": 48,
+    "unified": 47
+  },
+  "historical_fingerprints": 661,
+  "test_counts": {
+    "Huawei": 12,
+    "Nikon": 12,
+    "Canon": 4
+  },
+  "excluded_candidates": [],
+  "phash_bits": 63,
+  "duplicate_threshold": 8,
+  "min_historical_distance": 16,
+  "min_internal_distance": 18,
+  "median_edge_correlation": 0.91605,
+  "min_edge_correlation": 0.1412,
+  "pillow_version": "12.3.0",
+  "resampling": "EXIF transpose, RGB 8-bit, Lanczos, longest edge 800",
+  "roi_counts": {
+    "flat": 5,
+    "texture": 13,
+    "wall": 9,
+    "text": 10
+  },
+  "roi_scene_count": 25,
+  "sha256": {
+    "test.csv": "adece3729f61ee9701ea9937973986367e6fc856f3d891c2aa0cec1d569bc114",
+    "rois.csv": "26f104011c284a5709aac8ad7d1f4a8bb350f4fc85c31301ba1a9f0d6b92f825",
+    "public_sources.csv": "5d04e823095085eb8f17168831b45cd69549fd2f543912d633dbb340f1568f37",
+    "prepared_pixels.csv": "d9a34c5b4d272b8fc5f9520180211f3e3bfd0b6f458dd0ac6bd8d5bc80ab0b18",
+    "prior_phash.csv": "4d8140d6b0cd4eeddf85fdca20bc15f5cf394aa9ebe5b1a02f571b9d238fee48"
+  }
+}

@@ -10,6 +10,8 @@ results/*
 !results/unified/
 !results/unified-development/
 !results/fusion-development/
+!results/region-development/
+!results/region-denoise/
 results/*/*
 !results/*/*.md
 !results/*/*.csv
@@ -18,3 +20,4 @@ results/*/*
 !results/unified/figures/
 !results/unified/render_public_examples.py
 !results/unified/view_test_examples.ipynb
+!results/region-denoise/figures/

@@ -181,6 +181,7 @@ MAP_FILES = (
     ("gain", "gain.png"),
     ("exposure_correction", "exposure_correction.png"),
     ("denoise_weight", "denoise_weight.png"),
+    ("regional_denoise_control", "regional_denoise_control.png"),
     ("amplified_noise", "amplified_noise.png"),
     ("denoised", "denoised.png"),
 )

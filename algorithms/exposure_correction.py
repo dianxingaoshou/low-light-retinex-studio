@@ -106,13 +106,17 @@ def calibrate_field(field, offset, positive_scale):
     return np.minimum(shifted, 0) + np.maximum(shifted, 0) * positive_scale
 
 
-def predict_field(inputs: np.ndarray, model: dict) -> np.ndarray:
+def _exposure_prediction(inputs: np.ndarray, model: dict) -> tuple[np.ndarray, np.ndarray]:
     normalized = np.clip((inputs - model["center"]) / model["scale"], -5, 5)
     hidden = np.tanh(patches(normalized) @ model["w1"] + model["b1"])
     hidden = np.tanh(hidden @ model["w2"] + model["b2"])
     raw = STOP_LIMIT * np.tanh((hidden @ model["w3"] + model["b3"])[..., 0])
     field = LOCAL_MIX * raw + (1 - LOCAL_MIX) * np.mean(raw)
-    return calibrate_field(field, model["offset"], model["positive_scale"])
+    return calibrate_field(field, model["offset"], model["positive_scale"]), hidden
+
+
+def predict_field(inputs: np.ndarray, model: dict) -> np.ndarray:
+    return _exposure_prediction(inputs, model)[0]
 
 
 @lru_cache(maxsize=1)
@@ -134,13 +138,19 @@ def scene_distance(features: np.ndarray, model: dict) -> float:
 
 def constrained_field(meter: Meter, limit: float, settings: dict, *,
                       shadow_lift: float = 0.0, safe_headroom: float = 0.0) -> np.ndarray:
+    return constrained_prediction(meter, limit, settings, shadow_lift=shadow_lift,
+                                  safe_headroom=safe_headroom)[0]
+
+
+def constrained_prediction(meter: Meter, limit: float, settings: dict, *,
+                           shadow_lift: float = 0.0, safe_headroom: float = 0.0) -> tuple[np.ndarray, np.ndarray]:
     """Project a local CNN correction onto a rule-based grid exposure budget."""
     features = feature_grid(meter)
     model = _weights()
     distance = scene_distance(features, model)
     soft, hard = settings["distance_bounds"]
     confidence = float(np.clip((hard - distance) / (hard - soft), 0, 1))
-    network = predict_field(features, model)
+    network, hidden = _exposure_prediction(features, model)
     rule = rule_field(meter)
     support = np.minimum(meter.gain - 1, 1) * np.clip((0.92 - meter.observed) / 0.24, 0, 1)
 
@@ -182,7 +192,7 @@ def constrained_field(meter: Meter, limit: float, settings: dict, *,
             else:
                 hi = shift
         candidate = candidate - hi
-    return np.clip(candidate, -STOP_LIMIT, STOP_LIMIT)
+    return np.clip(candidate, -STOP_LIMIT, STOP_LIMIT), hidden
 
 
 def noise_floor_scene(scene: Scene, gain: np.ndarray, amount: float) -> Scene:

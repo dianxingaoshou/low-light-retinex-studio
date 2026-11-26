@@ -25,7 +25,9 @@ class CompareDialog(QDialog):
         note.setWordWrap(True)
         layout.addWidget(note)
         self.methods = QListWidget()
-        if current == "adaptive_unified":
+        if current in ("unified_local_rule", "unified_local_cnn"):
+            exposure_methods = ("adaptive_unified", "unified_local_rule", "unified_local_cnn")
+        elif current == "adaptive_unified":
             exposure_methods = (DEFAULT_ALGORITHM, "constrained_cnn", current)
         else:
             cnn_method = "constrained_cnn" if current == "constrained_cnn" else "exposure_cnn"

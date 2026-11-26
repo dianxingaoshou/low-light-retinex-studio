@@ -1,0 +1,37 @@
+{
+  "scenes": 28,
+  "regions": 37,
+  "methods": [
+    "adaptive_unified",
+    "unified_local_rule",
+    "unified_local_cnn"
+  ],
+  "repeats": 3,
+  "python": "3.12.6",
+  "numpy": "2.5.5",
+  "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+  "openblas_num_threads": "1",
+  "equal_gain_verified": true,
+  "sha256": {
+    "test.csv": "adece3729f61ee9701ea9937973986367e6fc856f3d891c2aa0cec1d569bc114",
+    "rois.csv": "26f104011c284a5709aac8ad7d1f4a8bb350f4fc85c31301ba1a9f0d6b92f825",
+    "public_sources.csv": "5d04e823095085eb8f17168831b45cd69549fd2f543912d633dbb340f1568f37",
+    "benchmark_regional_denoise.py": "7c543539b5a7742f9b52d7022e746002e2c67ee1fb12e36f57cfbfce365cf5a9",
+    "__init__.py": "02a8bc72292e153aaa884b67ef01cbc09ec647864869c6577a36c830956d5be3",
+    "adaptive.py": "ffed8ccdcef4450a3dcf18bb9b92f7b28e4e9c0393dac2a8c838fe0d0aa777e2",
+    "color.py": "1c181a7d8f1df18d96acd4b85238c5d09edb4caeafc1ed3362659b85861aa0c0",
+    "denoise.py": "49bf69a3719c6e5d6a09cb33164f5d1e40cff7113e2a89b2598d71bae855688b",
+    "exposure_correction.py": "cfb70093df9a4096e52df67a20f66639c03d17e44dc64b23cf966be1d720ac7d",
+    "filters.py": "7d182908a37e28f60ccfa994142a6b123aec34478073a0cec1a96bc5e554948f",
+    "fusion.py": "b434a9748d4d64c1af904c3b1f5e95084ad403329e1eef08a4bd46de0f59e1ba",
+    "histogram.py": "0b013eb37e730d17f9dd18092ac299ee52f844bdbb3f81ee75adc163e219f6a3",
+    "proposed.py": "9697a5eb87d2b0e841c3cd216d762e319b6a8083071ed18a06c32a78eb424409",
+    "regional_denoise.py": "33c2f3f7655fb46c963eff88380020f86b14e241f6c136ef8ff11f09ea489834",
+    "registry.py": "85deec31382b799acc89ed5b89105cb1a722360565c9bc1fc7d0758bda57672b",
+    "retinex.py": "05b84979402b200842c5ee5be688fce5b2f422a9ecb9f014f6cc8a0b30840e60",
+    "sampling.py": "88946527d02afaaed06f2fb9ca2a0a8a850079e36268e397cb6d720e9d31faef",
+    "exposure_cnn.npz": "3856b589a2b1dd1e82ace4d72f85d197cf4b966fb5b64aaa9f50b6ab70c2c327",
+    "exposure_constraints.json": "b359e18775405f836568e4864721c2a78ff0feeeb623ca11e757e2a4136f8885",
+    "regional_denoise.npz": "19ea94df614ef7fff6ec2af5df557a5d65a1c847c253272193356ab5fc7d047c"
+  }
+}

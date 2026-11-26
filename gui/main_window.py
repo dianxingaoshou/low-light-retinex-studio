@@ -534,8 +534,14 @@ class MainWindow(QMainWindow):
                 if confidence is not None and run.params.get("fusion_strength", 0) > 0:
                     legend += f"　噪声特征得分 {confidence:.2f} / 1"
                     self.canvas_hint.setText("得分越高，暗部额外提亮越少。开启去噪时，算法也会加强暗部降噪。")
+                panels = [("亮度去噪权重", weight), ("放大后噪声估计", noise)]
+                if "regional_denoise_control" in run.intermediates:
+                    key = "regional_denoise_control"
+                    control = self._view_image(key, lambda: display_map(run, key))
+                    panels.append(("实际区域调节 · 中灰为原融合", control))
+                    self.canvas_hint.setText("框选同一区域放大。调节图越亮，去噪相对原融合越强；越暗则保留更多细节。")
                 self.map_info.setText(legend)
-                self.canvas.set_content([("亮度去噪权重", weight), ("放大后噪声估计", noise)])
+                self.canvas.set_content(panels)
             else:
                 method, mode = run.params["denoiser"], run.params["denoise_mode"]
                 meaning = "去噪已关闭" if method == "none" else ("弱 / 强混合权重 α" if mode == "mix" else "归一化连续去噪强度")

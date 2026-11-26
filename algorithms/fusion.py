@@ -6,9 +6,10 @@ import numpy as np
 
 from .adaptive import Scene, prepare_exposure, render_exposure
 from .exposure_correction import (
-    apply_exposure_field, constrained_field, constraint_settings, meter_scene, noise_floor_scene,
+    apply_exposure_field, constrained_prediction, constraint_settings, meter_scene, noise_floor_scene,
 )
 from .proposed import StageCache
+from .regional_denoise import analyse_regions, pixel_control, predict_control, regional_weights
 
 
 @dataclass(frozen=True)
@@ -57,14 +58,23 @@ def noise_evidence(image: np.ndarray, scene: Scene, gain: np.ndarray) -> float:
     return float(max(compression_noise, sensor_noise))
 
 
-def _enhance(image: np.ndarray, params: dict, scale: float, cache: StageCache, settings: FusionSettings):
+@dataclass(frozen=True)
+class FusionFrame:
+    scene: Scene
+    gain_key: tuple
+    gain: np.ndarray
+    correction: np.ndarray
+    exposure: float
+    evidence: float
+    chroma_damping: float
+    hidden: np.ndarray | None
+
+
+def _prepare_fusion(image, params, scale, cache, settings):
     scene, base_key, base_gain, exposure = prepare_exposure(image, params, scale, cache)
     strength = params.get("fusion_strength", 1.0)
     if strength == 0:
-        output, diagnostics = render_exposure(image, params, scale, cache, scene, base_key, base_gain, exposure)
-        diagnostics["exposure_correction"] = np.zeros_like(base_gain)
-        diagnostics["fusion_noise_confidence"] = 0.0
-        return output, diagnostics
+        return FusionFrame(scene, base_key, base_gain, np.zeros_like(base_gain), exposure, 0.0, 0.0, None)
     evidence = cache.resolve("fusion_evidence", base_key, lambda: noise_evidence(image, scene, base_gain))
     field_key = (base_key, settings)
     gain_key = ("fusion", field_key, strength)
@@ -74,23 +84,77 @@ def _enhance(image: np.ndarray, params: dict, scale: float, cache: StageCache, s
         # Clear shadows tolerate more local lift. A compressed and noisy shadow
         # receives a smaller increment before the final gain drives denoising.
         trust = (1 - evidence) ** 2
-        return constrained_field(meter, params["max_gain"], constraint_settings(),
-                                 shadow_lift=settings.shadow_lift * trust, safe_headroom=settings.headroom * trust)
+        return constrained_prediction(meter, params["max_gain"], constraint_settings(),
+                                      shadow_lift=settings.shadow_lift * trust, safe_headroom=settings.headroom * trust)
 
-    def correct_gain():
-        field = cache.resolve("fusion_field", field_key, make_field)
-        return apply_exposure_field(scene, base_gain, field, params["max_gain"], strength)
-
-    gain, correction = cache.resolve("fusion_gain", gain_key, correct_gain)
+    field, hidden = cache.resolve("fusion_field", field_key, make_field)
+    gain, correction = cache.resolve("fusion_gain", gain_key,
+                                     lambda: apply_exposure_field(scene, base_gain, field, params["max_gain"], strength))
     floor = evidence * strength * settings.floor_scale
     if floor > 0:
         scene = cache.resolve("fusion_noise", gain_key, lambda: noise_floor_scene(scene, gain, floor))
     damping = settings.chroma_damping * evidence * strength * min(params["denoise_strength"], 1.0)
-    output, diagnostics = render_exposure(image, params, scale, cache, scene, gain_key, gain, exposure,
-                                         chroma_damping=damping)
-    diagnostics.update(exposure_correction=correction, fusion_noise_confidence=evidence)
+    return FusionFrame(scene, gain_key, gain, correction, exposure, evidence, damping, hidden)
+
+
+def _render(image, params, scale, cache, frame, delta=None, key=()):
+    output, diagnostics = render_exposure(image, params, scale, cache, frame.scene, frame.gain_key, frame.gain,
+                                         frame.exposure, chroma_damping=frame.chroma_damping,
+                                         regional_delta=delta, control_key=key)
+    diagnostics.update(exposure_correction=frame.correction, fusion_noise_confidence=frame.evidence)
+    return output, diagnostics
+
+
+def _enhance(image, params, scale, cache, settings, mode=None):
+    frame = _prepare_fusion(image, params, scale, cache, settings)
+    if mode is None:
+        return _render(image, params, scale, cache, frame)
+    strength = params["regional_strength"] * params["fusion_strength"] * min(1, params["denoise_strength"])
+    if strength == 0:
+        output, diagnostics = _render(image, params, scale, cache, frame)
+        diagnostics["regional_denoise_control"] = np.full_like(frame.gain, 0.5)
+        return output, diagnostics
+    regions = cache.resolve("fusion_regions", frame.gain_key,
+                            lambda: analyse_regions(image, frame.scene, frame.gain, frame.hidden))
+    key = (frame.gain_key, mode, strength)
+
+    def make_control():
+        grid = regions.rule if mode == "rule" else predict_control(regions.features, regional_weights())
+        return pixel_control(grid, regions.guide, frame.scene, frame.gain, strength)
+
+    delta = cache.resolve("regional_delta", key, make_control)
+    output, diagnostics = _render(image, params, scale, cache, frame, delta, key)
+    diagnostics["regional_denoise_control"] = 0.5 + 0.5 * delta
     return output, diagnostics
 
 
 def enhance_unified(image: np.ndarray, params: dict, scale: float, cache: StageCache):
     return _enhance(image, params, scale, cache, FusionSettings())
+
+
+def enhance_local_rule(image, params, scale, cache):
+    return _enhance(image, params, scale, cache, FusionSettings(), mode="rule")
+
+
+def enhance_local_cnn(image, params, scale, cache):
+    return _enhance(image, params, scale, cache, FusionSettings(), mode="cnn")
+
+
+def prepare_regional_training(image):
+    """Return shared encoder features, rule grid and a fixed-exposure renderer for supervision."""
+    from .registry import normalize_rgb, resolve_parameters
+
+    image = normalize_rgb(image)
+    params = resolve_parameters("adaptive_unified")
+    cache = StageCache(image)
+    frame = _prepare_fusion(image, params, 1.0, cache, FusionSettings())
+    regions = analyse_regions(image, frame.scene, frame.gain, frame.hidden)
+
+    def render(control):
+        control = np.asarray(control, dtype=np.float32)
+        if control.shape not in ((), regions.rule.shape) or not np.all((0 <= control) & (control <= 1)):
+            raise ValueError("区域去噪控制须为 [0, 1] 标量或匹配的网格")
+        delta = pixel_control(control, regions.guide, frame.scene, frame.gain, 1.0)
+        return _render(image, params, 1.0, cache, frame, delta, ("training", control.tobytes()))[0]
+
+    return regions.features, regions.rule, render

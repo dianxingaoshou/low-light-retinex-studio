@@ -2,6 +2,10 @@
 
 本项目用于低照度照片的曝光校正与去噪，提供 PyQt5 桌面工作台、批处理 CLI 和可复现的实拍评测。核心增强与轻量 CNN 推理使用 NumPy 在 CPU 上运行，权重与代码一起分发。[项目设计方案](项目设计方案.md)
 
+**区域去噪与细节保护**已接入自动融合。在算法菜单选择「自动融合 · 区域 CNN 去噪」，可与原自动融合及「自动融合 · 区域规则去噪」同步放大比较。三种模式使用相同的曝光增益，区域版根据暗部噪声和纹理调节去噪强度。默认算法仍为自适应 Retinex。
+
+在 28 对新的实拍图上，相对原融合，区域 CNN 的墙面彩噪误差低 32.9%，纹理边缘误差低 4.1%，文字边缘改善不明显。整图 SSIM 从 0.6776 增至 0.6905，PSNR 从 17.733 降至 17.720 dB，平均每张多用 8.48 ms。[三种方案的实测、墙面与书名局部放大图](results/region-denoise/README.md)
+
 | 短曝光输入 · 1/250 秒 | 自动融合 · 同一张输入 | 同机位实拍参照 · 1/15 秒 |
 | :---: | :---: | :---: |
 | ![短曝光下的室内，窗边人台和扶手椅几乎只剩轮廓](results/unified/figures/window-input.png) | ![自动融合提亮了红色扶手椅和墙面，窗外仍可见树叶](results/unified/figures/window-adaptive_unified.png) | ![较长曝光下墙面更亮，窗外高光更白](results/unified/figures/window-reference.png) |
@@ -43,6 +47,8 @@ py -3.12 -m venv .venv
 ```
 
 CLI 读取同一套参数配置并调用同样的原始尺寸处理流程。单张导出包含 `enhanced.png`、`metrics.csv` 和 `preset.json`。Retinex 流程额外导出光照图、增益图、去噪权重和去噪后的图像。优化版还导出 `amplified_noise.png`，白色表示预计放大后的亮度噪声标准差达到或超过 0.12。增益图的灰度从 1 倍映射到预设中的增益上限。
+
+`unified_local_cnn` 和 `unified_local_rule` 是两种区域去噪模式。「区域调节强度」设为 0 可逐像素恢复原融合版。桌面端“去噪强度”页和 CLI 导出的 `regional_denoise_control.png` 显示实际施加的区域调节量，中灰对应原融合，偏亮表示加强平滑，偏暗表示减弱平滑。
 
 `adaptive` 对应默认算法，`proposed` 对应初版。已有的 JSON 预设可直接加载。`exposure_rule`、`exposure_cnn` 和 `constrained_cnn` 都额外导出 `exposure_correction.png`，与界面使用相同的灰度刻度。
 

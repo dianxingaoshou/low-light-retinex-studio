@@ -207,23 +207,38 @@ def _analyse(image: np.ndarray, scale: float) -> Scene:
 
 
 def _denoise_channel(
-    chroma: np.ndarray, sigma: np.ndarray, gain: np.ndarray, radius: int, strength: float
+    chroma: np.ndarray, sigma: np.ndarray, gain: np.ndarray, radius: int, strength: float,
+    regional: tuple[np.ndarray, np.ndarray] | None = None,
 ) -> np.ndarray:
     mean, variance = _moments(chroma, radius)
     weight = _shrinkage(variance, sigma, 1.4 * strength * _noise_pressure(gain * sigma))
+    if regional is not None:
+        weaker, stronger = regional
+        # Protect isoluminant color boundaries as well as the luma edges in
+        # the regional control. Flat colored areas can use the existing mean.
+        noise_power = np.square(2 * sigma + 4 / 255)
+        color_flat = noise_power / (variance + noise_power)
+        weight = weight + weaker * weight + stronger * color_flat * (1 - weight)
     return chroma + weight * (mean - chroma)
 
 
 def _denoise_rgb(
-    image: np.ndarray, scene: Scene, gain: np.ndarray, amplified: np.ndarray, strength: float, scale: float
+    image: np.ndarray, scene: Scene, gain: np.ndarray, amplified: np.ndarray, strength: float, scale: float,
+    regional_delta: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     if strength == 0:
         return image, scene.luma, np.zeros_like(scene.luma)
     luma_weight = _shrinkage(scene.variance, scene.sigma, strength * _noise_pressure(amplified))
+    regional = None
+    if regional_delta is not None:
+        weaker = 0.80 * np.minimum(regional_delta, 0)
+        stronger = np.maximum(regional_delta, 0)
+        regional = weaker, stronger
+        luma_weight = luma_weight + weaker * luma_weight + 0.65 * stronger * (1 - luma_weight)
     clean_luma = scene.luma + luma_weight * (scene.mean - scene.luma)
     radius = max(1, round(4 * scale))
-    red = _denoise_channel(image[..., 0] - scene.luma, scene.profile.at(scene.mean, 1), gain, radius, strength)
-    blue = _denoise_channel(image[..., 2] - scene.luma, scene.profile.at(scene.mean, 2), gain, radius, strength)
+    red = _denoise_channel(image[..., 0] - scene.luma, scene.profile.at(scene.mean, 1), gain, radius, strength, regional)
+    blue = _denoise_channel(image[..., 2] - scene.luma, scene.profile.at(scene.mean, 2), gain, radius, strength, regional)
     denoised = _fit_gamut(clean_luma, _chroma_deltas(red, blue))
     return denoised, clean_luma, luma_weight
 
@@ -251,13 +266,14 @@ def prepare_exposure(image: np.ndarray, params: dict, scale: float, cache: Stage
 def render_exposure(
     image: np.ndarray, params: dict, scale: float, cache: StageCache, scene: Scene,
     gain_key: tuple, gain: np.ndarray, exposure: float, *, chroma_damping: float = 0.0,
+    regional_delta: np.ndarray | None = None, control_key: tuple = (),
 ) -> tuple[np.ndarray, dict[str, np.ndarray | float]]:
     """Use the selected gain for noise prediction, denoising and color synthesis."""
     amplified = cache.resolve("adaptive_amplified", gain_key, lambda: gain * scene.sigma)
     strength = params["denoise_strength"]
     denoised, clean_luma, luma_weight = cache.resolve(
-        "adaptive_denoised", (gain_key, strength),
-        lambda: _denoise_rgb(image, scene, gain, amplified, strength, scale),
+        "adaptive_denoised", (gain_key, strength, control_key),
+        lambda: _denoise_rgb(image, scene, gain, amplified, strength, scale, regional_delta),
     )
     out_luma = np.clip(gain * clean_luma, 0, 1)
     color_scale = gain * (1 + params["saturation"] * (1 - scene.light) / (1 + amplified / NOISE_BUDGET))

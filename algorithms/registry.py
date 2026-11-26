@@ -9,7 +9,7 @@ import numpy as np
 from .adaptive import enhance_adaptive
 from .color import gray_to_rgb
 from .exposure_correction import enhance_cnn, enhance_constrained_cnn, enhance_rule
-from .fusion import enhance_unified
+from .fusion import enhance_local_cnn, enhance_local_rule, enhance_unified
 from .histogram import apply_luminance_map, clahe, equalize_histogram, gamma_correction
 from .proposed import StageCache, enhance_retinex
 from .retinex import multiscale_retinex
@@ -112,6 +112,12 @@ FUSION_PARAMETERS = (
                "按图像特征调节曝光校正与暗部去噪。1 使用完整融合，0 还原自适应 Retinex。"),
     )),
 ) + ADAPTIVE_PARAMETERS
+REGIONAL_PARAMETERS = (
+    ("区域去噪与细节保护", (
+        Number("regional_strength", "区域调节强度", 1.0, 0.0, 1.0, 0.05,
+               "按区域调节亮度和彩噪平滑；0 恢复原自动融合输出。"),
+    )),
+) + FUSION_PARAMETERS
 PROPOSED_PARAMETERS = (
     ("光照估计", (
         Number("radius_small", "小尺度半径", 8, 1, 128, 1),
@@ -144,6 +150,8 @@ MSR_PARAMETERS = (("高斯尺度", (
 ALGORITHMS = {
     DEFAULT_ALGORITHM: Algorithm("自适应 Retinex · 优化版", ADAPTIVE_PARAMETERS, enhance_adaptive),
     "adaptive_unified": Algorithm("自适应 Retinex · 自动融合", FUSION_PARAMETERS, enhance_unified),
+    "unified_local_rule": Algorithm("自动融合 · 区域规则去噪", REGIONAL_PARAMETERS, enhance_local_rule),
+    "unified_local_cnn": Algorithm("自动融合 · 区域 CNN 去噪", REGIONAL_PARAMETERS, enhance_local_cnn),
     "exposure_rule": Algorithm("规则曝光校正 · Retinex", EXPOSURE_PARAMETERS, enhance_rule),
     "exposure_cnn": Algorithm("轻量 CNN 曝光校正 · Retinex", EXPOSURE_PARAMETERS, enhance_cnn),
     "constrained_cnn": Algorithm("规则约束 CNN · Retinex", EXPOSURE_PARAMETERS, enhance_constrained_cnn),
