@@ -1,5 +1,7 @@
 # 自动融合增强的实拍测试
 
+[查看室内与夜景的实拍效果对比](#实拍效果对比) · [在 Colab 查看原测试集的三个样例](https://colab.research.google.com/github/dianxingaoshou/low-light-retinex-studio/blob/main/results/unified/view_test_examples.ipynb)
+
 ## 独立实测结果
 
 相对上一版规则约束 CNN，自动融合在 47 对留出图上将平均 PSNR 提高 0.255 dB，平均 SSIM 提高 0.0022，过亮仍为 3 张，过暗减少 2 张。CPU 耗时增加 1.17 毫秒/张（0.66%）。
@@ -20,6 +22,58 @@
 PSNR 在 39/47 张上提高，配对差的 95% 区间为 +0.137 至 +0.373 dB。SSIM 在 26/47 张上提高，区间为 −0.0042 至 +0.0093；其平均收益主要来自 SICE，两个设备组都有轻微回落。整图过亮的是与上一版相同的 3 张，局部偏亮像素占比从 6.09% 升至 6.48%。单看 46 张输入偏暗的照片，PSNR 从 16.595 升至 16.855 dB，SSIM 从 0.6552 升至 0.6575，过亮仍为 2 张。[逐图原始指标](per_image.csv) · [分组汇总](summary.csv) · [配对差及区间](paired_comparison.csv) · [偏暗输入子集](darker_inputs_summary.csv) · [版本与校验值](run.json)
 
 ![各图输出与参考图的平均亮度偏差](exposure_bias.png)
+
+### 查看这 47 对中的具体照片
+
+笔记本按测试清单顺序取每组的第一对，现场并排展示输入、四种算法的输出和参考图。在 Colab 中选择「运行时 → 全部运行」即可，只下载这三对照片。下表列出同一批样例的已发布成绩，方便核对。[在 Colab 运行](https://colab.research.google.com/github/dianxingaoshou/low-light-retinex-studio/blob/main/results/unified/view_test_examples.ipynb) · [笔记本源码](view_test_examples.ipynb) · [逐图成绩](per_image.csv)
+
+SICE 和 LSRW 的作者发布页提供了数据下载，未列明照片的公开再分发许可。笔记本在读者运行时获取并校验原图。[SICE 作者页](https://github.com/csjcai/SICE#dataset) · [LSRW 作者页](https://github.com/JianghaiSCU/R2RNet#dataset)
+
+| 固定样例 | PSNR（dB），约束 CNN → 自动融合 | SSIM，约束 CNN → 自动融合 |
+| --- | ---: | ---: |
+| SICE-5 | 15.793 → 15.753 | 0.5958 → 0.5694 |
+| Huawei-00052 | 23.978 → 24.482 | 0.8839 → 0.8768 |
+| Nikon-66 | 14.445 → 14.450 | 0.2618 → 0.2674 |
+
+## 实拍效果对比
+
+以下两组补充照片可以直接在 GitHub 上看图。每组均由相机在同一场景拍下短曝光和较长曝光两帧。四种算法只读取短曝光输入，使用平台默认参数，较长曝光帧用于参照。两帧统一缩放到 800 × 600，以下数值在完整图像上计算。在这两组照片上，默认 Retinex 和仅改曝光规则各自生成的 8 位 PNG 像素完全相同。上方 47 对的统计沿用原清单。
+
+### 逆光室内 · 暗部提亮后，墙面还有多少彩噪？
+
+| 短曝光输入 · 1/250 秒 | 自动融合 | 较长曝光实拍 · 1/15 秒 |
+| :---: | :---: | :---: |
+| ![短曝光，窗户明亮而室内近黑](figures/window-input.png) | ![自动融合后红色扶手椅和窗边人台可见](figures/window-adaptive_unified.png) | ![实拍参照，墙面呈暖色，窗外高光很亮](figures/window-reference.png) |
+| 7.127 dB · 0.1175 SSIM | **12.473 dB · 0.5754 SSIM** | 计算指标所用的参照 |
+
+| 自适应 Retinex（默认） | 仅改曝光规则 | 规则约束 CNN（上一版） |
+| :---: | :---: | :---: |
+| ![自适应 Retinex 提亮室内并放大了墙面噪点](figures/window-adaptive.png) | ![规则版室内输出](figures/window-exposure_rule.png) | ![约束 CNN 的室内输出](figures/window-constrained_cnn.png) |
+| 11.943 dB · 0.3407 SSIM | 11.943 dB · 0.3407 SSIM | 12.369 dB · 0.5273 SSIM |
+
+**局部放大**取自窗户左边同一块墙面和人台，四幅从左到右依次为默认 Retinex、仅改规则、约束 CNN、自动融合。前两幅的墙面布满红绿噪点，后两幅更平滑。融合版比上一版的整图 SSIM 提高了 0.0481，但与较长曝光相比，室内仍偏暗，墙面也偏绿。
+
+![同一处 180 × 180 像素裁切，依次展示默认、规则、约束 CNN、自动融合的墙面彩噪与人台轮廓](figures/window-detail.png)
+
+摄影为 Axel Jacobs，Nikon Coolpix 995，f/7.7、ISO 100。原照经等比缩放、增强和局部裁切，本组 PNG 沿用 CC BY-SA 2.0。[短曝光原图](https://commons.wikimedia.org/wiki/File:HDRI_Sample_Scene_Window_-_03.jpg) · [参照原图](https://commons.wikimedia.org/wiki/File:HDRI_Sample_Scene_Window_-_07.jpg) · [图片许可](https://creativecommons.org/licenses/by-sa/2.0/)
+
+### 城市夜景 · 看拱门的暗部，也看穹顶的高光
+
+| 短曝光输入 · 1/4 秒 | 自动融合 | 较长曝光实拍 · 2.5 秒 |
+| :---: | :---: | :---: |
+| ![夜景短曝光，拱门与楼体暗，穹顶被灯光照亮](figures/arch-input.png) | ![自动融合增强后可看清拱门两侧楼体](figures/arch-adaptive_unified.png) | ![较长曝光的拱门夜景，法院立面部分高光发白](figures/arch-reference.png) |
+| 11.856 dB · 0.1636 SSIM | 19.354 dB · 0.7279 SSIM | 计算指标所用的参照 |
+
+| 自适应 Retinex（默认） | 仅改曝光规则 | 规则约束 CNN（上一版） |
+| :---: | :---: | :---: |
+| ![自适应 Retinex 的拱门夜景](figures/arch-adaptive.png) | ![规则版的拱门夜景](figures/arch-exposure_rule.png) | ![规则约束 CNN 的拱门夜景](figures/arch-constrained_cnn.png) |
+| 18.721 dB · 0.7069 SSIM | 18.721 dB · 0.7069 SSIM | **19.407 dB · 0.7286 SSIM** |
+
+增强后，拱门轮廓和两侧楼体更清楚。短曝光输入原本记录下的法院立面明暗仍可分辨，较长曝光帧的立面中央更接近白色。融合版与上一版肉眼差别很小。以较长曝光帧为参照，这一张里上一版的 PSNR 高 0.053 dB，SSIM 高约 0.0007。
+
+摄影为 Kevin McCoy，Canon PowerShot S3 IS。原照经等比缩放和增强，本组 PNG 沿用 CC BY-SA 3.0。[短曝光原图](https://commons.wikimedia.org/wiki/File:StLouisArchMultExpEV-1.82.JPG) · [参照原图](https://commons.wikimedia.org/wiki/File:StLouisArchMultExpEV%2B1.51.JPG) · [图片许可](https://creativecommons.org/licenses/by-sa/3.0/)
+
+要复算本节，安装项目依赖后在仓库根目录运行 `.\.venv\Scripts\python.exe -m results.unified.render_public_examples`。脚本从随仓库提供的四张输入及参照 PNG 重新生成八张算法输出和室内细节图，并打印整图 PSNR、SSIM。[生成脚本](render_public_examples.py) · [查看原尺寸 PNG](figures/)
 
 ## 一张图只重建一次
 

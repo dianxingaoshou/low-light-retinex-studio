@@ -2,9 +2,13 @@
 
 本项目用于低照度照片的曝光校正与去噪，提供 PyQt5 桌面工作台、批处理 CLI 和可复现的实拍评测。核心增强与轻量 CNN 推理使用 NumPy 在 CPU 上运行，权重与代码一起分发。[项目设计方案](项目设计方案.md)
 
-最新一轮的实验报告包含取样方式、四种算法的逐图对比、CPU 计时和复现命令。仓库提供模型权重、测试清单和指标文件，数据准备脚本从固定版本的数据镜像下载照片。[一体化算法实验报告](results/unified/README.md)
+| 短曝光输入 · 1/250 秒 | 自动融合 · 同一张输入 | 同机位实拍参照 · 1/15 秒 |
+| :---: | :---: | :---: |
+| ![短曝光下的室内，窗边人台和扶手椅几乎只剩轮廓](results/unified/figures/window-input.png) | ![自动融合提亮了红色扶手椅和墙面，窗外仍可见树叶](results/unified/figures/window-adaptive_unified.png) | ![较长曝光下墙面更亮，窗外高光更白](results/unified/figures/window-reference.png) |
 
-在独立的 47 对实拍图像上，自动融合相对上一版规则约束 CNN 的平均 PSNR 从 16.347 提高到 16.602 dB，SSIM 从 0.6544 提高到 0.6566，过亮同为 3 张，过暗从 34 张降至 32 张。同一台 CPU 的耗时从 177.68 增至 178.85 毫秒/张。PSNR 的分组均值均提高，SSIM 在 SICE 组上升、在华为和尼康组略降。
+增强后能辨认室内的红色扶手椅，墙面仍比实拍参照偏暗、偏绿。照片由 Axel Jacobs 拍摄，缩放及增强图沿用原许可。报告中还有同一区域的去噪放大图、城市夜景的四种算法对照，以及原测试集的三个可运行样例。[照片来源](https://commons.wikimedia.org/wiki/File:HDRI_Sample_Scene_Window_-_03.jpg) · [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) · [查看实拍效果对比](results/unified/README.md#实拍效果对比)
+
+在独立的 47 对实拍图像上，自动融合相对上一版规则约束 CNN 的平均 PSNR 从 16.347 提高到 16.602 dB，SSIM 从 0.6544 提高到 0.6566，过亮同为 3 张，过暗从 34 张降至 32 张。同一台 CPU 的耗时从 177.68 增至 178.85 毫秒/张。PSNR 的分组均值均提高，SSIM 在 SICE 组上升、在华为和尼康组略降。[完整实验报告与复现步骤](results/unified/README.md)
 
 ## 启动
 
@@ -64,11 +68,11 @@ CLI 读取同一套参数配置并调用同样的原始尺寸处理流程。单�
 
 ### 规则约束 CNN 的独立评测
 
-在 48 对未参与调参的实拍图上（SICE 24 对、Huawei 和 Nikon 各 12 对），规则约束 CNN 把旧 CNN 的过亮张数从 7 降到 5，与仅改曝光规则持平。新版相对规则版的平均 PSNR 从 16.468 升到 16.548 dB，SSIM 从 0.6370 升到 0.6514，CPU 耗时从 178.30 增到 178.54 毫秒/张。分组看，华为和尼康组的 SSIM 上升，SICE 组的 SSIM 下降。平台继续默认使用自适应 Retinex。[完整评测、实拍示例与复现步骤](results/constrained-cnn/README.md)
+在 48 对未参与调参的实拍图上（SICE 24 对、Huawei 和 Nikon 各 12 对），规则约束 CNN 把旧 CNN 的过亮张数从 7 降到 5，与仅改曝光规则持平。新版相对规则版的平均 PSNR 从 16.468 升到 16.548 dB，SSIM 从 0.6370 升到 0.6514，CPU 耗时从 178.30 增到 178.54 毫秒/张。分组看，华为和尼康组的 SSIM 上升，SICE 组的 SSIM 下降。平台继续默认使用自适应 Retinex。[完整评测与对照图生成步骤](results/constrained-cnn/README.md)
 
 ### 原轻量 CNN 的三方案比较
 
-用 LOL-v1 的 403 对图像训练轻量 CNN，82 对用于验证与校准。另在 LSRW 的 50 对真实图上以原始尺寸测试。以整图平均亮度高于参考图超过 0.05 为过亮，自适应 Retinex、仅改规则、CNN 分别出现 4、1、9 张。三者平均 PSNR 为 16.10、16.34、16.01 dB，CPU 耗时为 252.1、254.8、256.0 毫秒/张。规则更适合本次测试中的过亮问题；CNN 在这些跨设备图像上减少了过暗张数，但整体画质回落。[完整报告、实拍对照图及复现命令](results/exposure-cnn/README.md) · [分设备结果](results/exposure-cnn/summary.csv)
+用 LOL-v1 的 403 对图像训练轻量 CNN，82 对用于验证与校准。另在 LSRW 的 50 对真实图上以原始尺寸测试。以整图平均亮度高于参考图超过 0.05 为过亮，自适应 Retinex、仅改规则、CNN 分别出现 4、1、9 张。三者平均 PSNR 为 16.10、16.34、16.01 dB，CPU 耗时为 252.1、254.8、256.0 毫秒/张。规则更适合本次测试中的过亮问题；CNN 在这些跨设备图像上减少了过暗张数，但整体画质回落。[完整报告与对照图生成步骤](results/exposure-cnn/README.md) · [分设备结果](results/exposure-cnn/summary.csv)
 
 ## 性能验证
 

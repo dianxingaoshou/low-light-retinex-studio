@@ -15,3 +15,6 @@ results/*/*
 !results/*/*.csv
 !results/*/*.json
 !results/*/exposure_bias.png
+!results/unified/figures/
+!results/unified/render_public_examples.py
+!results/unified/view_test_examples.ipynb
