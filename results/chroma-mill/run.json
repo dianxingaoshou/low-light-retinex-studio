@@ -1,0 +1,20 @@
+{
+  "frames": 72,
+  "methods": [
+    "raw",
+    "raw_wb",
+    "split",
+    "relight",
+    "split_wb",
+    "joint"
+  ],
+  "repeats": 2,
+  "white_balance_strength": 0.65,
+  "python": "3.12.6",
+  "numpy": "2.5.5",
+  "processor": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+  "manifest_sha256": {
+    "test.csv": "5b7da2688efe4c34e5b81ae50d65def9619053becdfbb3eedc8be4d8130ff3ca",
+    "validation.csv": "7685c1dda01957d5d897e66a7244ad65145d3e681e37386cc31d1ac1c39996ad"
+  }
+}

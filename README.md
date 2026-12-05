@@ -4,6 +4,8 @@
 
 [运行第一个样例](#快速上手) · [理解各算法版本](#算法流程与版本) · [查看实拍结果](#区域去噪的实拍结果) · [复现实验](#复现实验) · [项目设计方案](项目设计方案.md)
 
+**选择性补光与局部白平衡。** 新融合模式让暗区继续使用已有的 Retinex 与区域 CNN，让接近正常曝光的区域尽量保留输入。MILL 回归中过亮帧从 77 降到 62。报告含 48 对新留出实拍、CHROMA-MILL 混色消融和补光参与度图。[局部补光结果](results/local-relight/README.md) · [混光与白平衡结果](results/chroma-mill/README.md)
+
 新增「自动融合 · 亮度色度分离去噪」。在 24 对本轮新留出的实拍图上，相对区域 CNN，对应平坦区的高频色差误差均值下降约 2.0%。自引导滤波也加入了逐元素等价的 CPU 加速。[论文调研、实测和复现](results/noise-split/README.md)
 
 **MILL-s 跨照度评测。** 用两台设备拍摄的 8 个共同场景、159 张低照输入，对比区域 CNN、亮度色度分离与官方 Multinex-Nano，并加入固定 OCR。结果显示，分离版改善平均色差，而较亮输入的过曝仍是主要问题。另附基于 42 个研发场景的五折分组验证，以及曝光一致性原型在官方留出集上的消融。[实拍拼图、逐档曲线、OCR 和复现](results/mill/README.md)
@@ -67,6 +69,7 @@ PSNR 和 SSIM 需要同尺寸、内容对齐的正常曝光参照。没有参照
 | 自动融合 · 区域规则去噪 | `unified_local_rule` | 固定融合版曝光后，用手工规则分区平滑有多少收益？ |
 | 自动融合 · 区域 CNN 去噪 | `unified_local_cnn` | 在相同曝光下，从实拍配对图学习去噪强度能否进一步保护细节？ |
 | 自动融合 · 亮度色度分离去噪 | `unified_split_chroma` | 保持区域 CNN 的曝光和亮度去噪，用独立的局部彩噪证据调整色度。 |
+| 自动融合 · 选择性补光与白平衡 | `unified_local_relight` | 让已有融合保留暗区增强，并减少正常曝光部分的改动；白平衡可单独调节。 |
 
 各区域版都含原有的 **1,637 参数曝光 CNN**。把「区域调节强度」设为 0 可逐像素恢复原自动融合。平台也保留了初版 `proposed`、三个曝光对照 `exposure_rule`、`exposure_cnn`、`constrained_cnn`，以及 HE、CLAHE、Gamma、SSR、MSR、MSRCR 六种基线。[算法注册与默认参数](algorithms/registry.py) · [曝光约束](algorithms/exposure_correction.py) · [自动融合](algorithms/fusion.py) · [区域去噪](algorithms/regional_denoise.py)
 

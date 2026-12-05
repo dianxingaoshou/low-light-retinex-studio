@@ -8,6 +8,8 @@ from .adaptive import Scene, prepare_exposure, render_exposure
 from .exposure_correction import (
     apply_exposure_field, constrained_prediction, constraint_settings, meter_scene, noise_floor_scene,
 )
+from .local_relight import RelightSettings, relight_weight
+from .local_white_balance import local_white_balance
 from .proposed import StageCache
 from .regional_denoise import analyse_regions, pixel_control, predict_control, regional_weights, split_control
 
@@ -68,9 +70,10 @@ class FusionFrame:
     evidence: float
     chroma_damping: float
     hidden: np.ndarray | None
+    processing_weight: np.ndarray | None = None
 
 
-def _prepare_fusion(image, params, scale, cache, settings):
+def _prepare_fusion(image, params, scale, cache, settings, relight=None):
     scene, base_key, base_gain, exposure = prepare_exposure(image, params, scale, cache)
     strength = params.get("fusion_strength", 1.0)
     if strength == 0:
@@ -90,23 +93,44 @@ def _prepare_fusion(image, params, scale, cache, settings):
     field, hidden = cache.resolve("fusion_field", field_key, make_field)
     gain, correction = cache.resolve("fusion_gain", gain_key,
                                      lambda: apply_exposure_field(scene, base_gain, field, params["max_gain"], strength))
+    weight = None
+    if relight is not None and params["relight_strength"] > 0:
+        participation = strength * params["relight_strength"]
+        weight = cache.resolve("relight_weight", (base_key, relight, participation),
+                               lambda: relight_weight(image, scene, participation, relight))
+        gain_key = (*gain_key, relight, participation)
+        full_gain = gain
+        gain = cache.resolve("relight_gain", gain_key, lambda: 1 + weight * (full_gain - 1))
+        correction = np.log2(gain / base_gain)
     floor = evidence * strength * settings.floor_scale
     if floor > 0:
         scene = cache.resolve("fusion_noise", gain_key, lambda: noise_floor_scene(scene, gain, floor))
     damping = settings.chroma_damping * evidence * strength * min(params["denoise_strength"], 1.0)
-    return FusionFrame(scene, gain_key, gain, correction, exposure, evidence, damping, hidden)
+    return FusionFrame(scene, gain_key, gain, correction, exposure, evidence, damping, hidden, weight)
 
 
 def _render(image, params, scale, cache, frame, delta=None, key=(), chroma=None):
     output, diagnostics = render_exposure(image, params, scale, cache, frame.scene, frame.gain_key, frame.gain,
                                          frame.exposure, chroma_damping=frame.chroma_damping,
-                                         regional_delta=delta, control_key=key, chroma_delta=chroma)
+                                         regional_delta=delta, control_key=key, chroma_delta=chroma,
+                                         processing_weight=frame.processing_weight)
     diagnostics.update(exposure_correction=frame.correction, fusion_noise_confidence=frame.evidence)
     return output, diagnostics
 
 
-def _enhance(image, params, scale, cache, settings, mode=None):
-    frame = _prepare_fusion(image, params, scale, cache, settings)
+def _enhance(image, params, scale, cache, settings, mode=None, relight=None):
+    frame = _prepare_fusion(image, params, scale, cache, settings, relight)
+    output, diagnostics = _enhance_frame(image, params, scale, cache, frame, mode)
+    if relight is not None:
+        weight = frame.processing_weight
+        diagnostics["relight_weight"] = weight if weight is not None else np.ones_like(frame.gain)
+        white_balance = params["white_balance_strength"] * params["fusion_strength"]
+        output, maps = local_white_balance(image, output, white_balance)
+        diagnostics.update(maps)
+    return output, diagnostics
+
+
+def _enhance_frame(image, params, scale, cache, frame, mode):
     if mode is None:
         return _render(image, params, scale, cache, frame)
     strength = params["regional_strength"] * params["fusion_strength"] * min(1, params["denoise_strength"])
@@ -151,6 +175,10 @@ def enhance_local_cnn(image, params, scale, cache):
 
 def enhance_split_chroma(image, params, scale, cache):
     return _enhance(image, params, scale, cache, FusionSettings(), mode="split")
+
+
+def enhance_local_relight(image, params, scale, cache, settings=RelightSettings()):
+    return _enhance(image, params, scale, cache, FusionSettings(), mode="split", relight=settings)
 
 
 def prepare_regional_training(image):

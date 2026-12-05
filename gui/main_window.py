@@ -521,7 +521,13 @@ class MainWindow(QMainWindow):
                 correction = self._view_image("exposure_correction", lambda: display_map(run, "exposure_correction"))
                 self.map_info.setText(f"修正图　黑 −{STOP_LIMIT:g} 档　灰 0 档　白 +{STOP_LIMIT:g} 档")
                 self.canvas_hint.setText("以自适应 Retinex 为基准，+1 档增益翻倍，−1 档增益减半。")
-                self.canvas.set_content([(f"最终增益 · 1 至 {run.params['max_gain']:g}×", gain), ("曝光修正", correction)])
+                panels = [(f"最终增益 · 1 至 {run.params['max_gain']:g}×", gain), ("曝光修正", correction)]
+                if "relight_weight" in run.intermediates:
+                    weight = self._view_image("relight_weight", lambda: display_map(run, "relight_weight"))
+                    balance = self._view_image("white_balance_shift", lambda: display_map(run, "white_balance_shift"))
+                    panels.extend((("补光参与度 · 黑色为保护区", weight), ("白平衡调整幅度", balance)))
+                    self.canvas_hint.setText("补光参与度越亮，融合算法的调整保留得越多。白平衡图越亮，颜色修正越多。")
+                self.canvas.set_content(panels)
             else:
                 self.map_info.setText(f"黑色 1×   白色 {run.params['max_gain']:g}×")
                 self.canvas.set_content([("增益图", gain)])

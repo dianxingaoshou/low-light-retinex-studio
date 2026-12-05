@@ -183,6 +183,9 @@ MAP_FILES = (
     ("denoise_weight", "denoise_weight.png"),
     ("regional_denoise_control", "regional_denoise_control.png"),
     ("regional_chroma_control", "regional_chroma_control.png"),
+    ("relight_weight", "relight_weight.png"),
+    ("white_balance_confidence", "white_balance_confidence.png"),
+    ("white_balance_shift", "white_balance_shift.png"),
     ("amplified_noise", "amplified_noise.png"),
     ("denoised", "denoised.png"),
 )
