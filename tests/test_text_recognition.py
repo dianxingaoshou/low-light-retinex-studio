@@ -1,9 +1,11 @@
 import unittest
+from unittest.mock import Mock, patch
 
 import numpy as np
+from PIL import Image
 
 from algorithms.text_views import prepare_text_views
-from text_recognition import Reading, choose_reading, parse_tsv
+from text_recognition import Reading, choose_reading, parse_tsv, read_text_with_protection
 
 
 class TextRecognitionTests(unittest.TestCase):
@@ -40,6 +42,50 @@ class TextRecognitionTests(unittest.TestCase):
         self.assertEqual(set(views), {"raw", "enhanced", "local", "binary"})
         self.assertEqual({p.size for p in views.values()}, {(182, 92)})
         self.assertTrue(np.array_equal(np.asarray(views["raw"]), np.asarray(views["enhanced"])))
+
+    def test_roi_adopts_only_stronger_matching_evidence(self):
+        views = {name: Image.new("L", (8, 8), idx)
+                 for idx, name in enumerate(("raw", "enhanced", "local", "binary"))}
+        protected = Image.new("L", (8, 8), 5)
+        original_reads = [("ID  01", 86, 0), ("ID  01", 88, 0), ("ID  01", 87, 0), ("", 0, 0)]
+        cases = [
+            (("ID 01", 92, 0), "accepted"),
+            (("ID 02", 92, 0), "disagreement"),
+            (("ID 01", 69, 0), "low_confidence"),
+            (("ID 01", 85, 0), "lower_confidence"),
+            (ValueError("OCR failed"), "candidate_error"),
+        ]
+        for reading, reason in cases:
+            with (self.subTest(reason=reason),
+                  patch("text_recognition.prepare_text_views", return_value=views),
+                  patch("text_recognition.prepare_protected_text_view", return_value=protected),
+                  patch("text_recognition.recognize", side_effect=[*original_reads, reading])):
+                route = read_text_with_protection(None, None, lambda: object(), object())
+                self.assertEqual(route.reason, reason)
+                self.assertEqual(route.result.selected.text, "ID  01")
+                if reason == "accepted":
+                    self.assertIs(route.result.evidence, protected)
+                else:
+                    self.assertIs(route.result, route.baseline)
+
+    def test_roi_skips_untrusted_baseline_and_reuses_duplicate_ocr(self):
+        views = {name: Image.new("L", (8, 8), idx)
+                 for idx, name in enumerate(("raw", "enhanced", "local", "binary"))}
+        candidate = Mock()
+        with (patch("text_recognition.prepare_text_views", return_value=views),
+              patch("text_recognition.recognize", return_value=("EXIT", 60, 0))):
+            route = read_text_with_protection(None, None, candidate, object())
+        self.assertEqual(route.reason, "baseline_review")
+        self.assertIs(route.result, route.baseline)
+        candidate.assert_not_called()
+
+        with (patch("text_recognition.prepare_text_views", return_value=views),
+              patch("text_recognition.prepare_protected_text_view", return_value=views["enhanced"]),
+              patch("text_recognition.recognize", return_value=("EXIT", 90, 0)) as ocr):
+            route = read_text_with_protection(None, None, candidate, object())
+        self.assertEqual(route.reason, "unchanged")
+        self.assertIs(route.result, route.baseline)
+        self.assertEqual(ocr.call_count, 4)
 
 
 if __name__ == "__main__":

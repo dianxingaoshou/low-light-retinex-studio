@@ -15,10 +15,13 @@ import numpy as np
 
 from algorithms import enhance, resolve_parameters
 from algorithms.adaptive import NOISE_VIEW_MAX
+from algorithms.color import rgb_to_gray
 from algorithms.exposure_correction import STOP_LIMIT
 from algorithms.proposed import StageCache
+from algorithms.stroke_protection import STROKE_ROI_HALO, stroke_roi_luma_delta
 from image_io import discover_images, preview_rgb, read_image, save_png
 from metrics import Scores, evaluate
+from text_recognition import Engine, TextRoute, read_text_with_protection
 
 
 @dataclass(frozen=True)
@@ -101,6 +104,38 @@ class Processor:
             scores = evaluate(full.rgb, output, target, reference_note)
         height, width = full.rgb.shape[:2]
         return Run(source, frame.rgb, output, algorithm, params, intermediates, elapsed, preview, scores, (width, height))
+
+
+def protected_text_luma(run: Run, roi: tuple[slice, slice]) -> np.ndarray | None:
+    """Build an OCR-only luminance view using the existing auto enhancement maps."""
+    if run.algorithm != "auto" or run.preview or run.params["auto_strength"] == 0:
+        return None
+    height, width = run.original.shape[:2]
+    y0, y1, ystep = roi[0].indices(height)
+    x0, x1, xstep = roi[1].indices(width)
+    if ystep != 1 or xstep != 1 or min(y1 - y0, x1 - x0) < 6:
+        raise ValueError("请框选一行完整的文字，选区至少为 6 × 6 像素。")
+    halo = STROKE_ROI_HALO
+    top, left = max(0, y0 - halo), max(0, x0 - halo)
+    patch = np.s_[top:min(height, y1 + halo), left:min(width, x1 + halo)]
+    inner = np.s_[y0 - top:y1 - top, x0 - left:x1 - left]
+    maps = run.intermediates
+    gain = maps["gain"][patch]
+    noise = maps["amplified_noise"][patch] / gain
+    delta = stroke_roi_luma_delta(maps["illumination_initial"][patch], noise, gain, maps["relight_weight"][patch],
+                                  maps["denoise_weight"][patch], inner)
+    if delta is None:
+        return None
+    ordinary = rgb_to_gray(run.output[roi])
+    candidate = np.clip(ordinary + delta, 0, 1)
+    return candidate if np.any(candidate != ordinary) else None
+
+
+def read_run_text_region(run: Run, roi: tuple[slice, slice], engine: Engine | None = None) -> TextRoute:
+    protection = None
+    if run.algorithm == "auto" and not run.preview and run.params["auto_strength"] > 0:
+        protection = lambda: protected_text_luma(run, roi)
+    return read_text_with_protection(run.original[roi], run.output[roi], protection, engine)
 
 
 def display_map(run: Run, key: str) -> np.ndarray:

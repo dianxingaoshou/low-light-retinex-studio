@@ -5,11 +5,12 @@ from tempfile import TemporaryDirectory
 import numpy as np
 
 from algorithms import enhance, resolve_parameters
+from algorithms.color import rgb_to_gray
 from algorithms.fusion import enhance_auto
 from algorithms.proposed import StageCache
 from algorithms.stroke_protection import gated_stroke_field, stroke_field
 from image_io import save_png
-from processing import Processor, export_run
+from processing import Processor, export_run, protected_text_luma
 
 
 class StrokeProtectionTests(unittest.TestCase):
@@ -30,16 +31,19 @@ class StrokeProtectionTests(unittest.TestCase):
         self.assertEqual(field[12, 23], 0)
         self.assertIsNone(stroke_field(luma, np.zeros_like(luma), np.ones_like(luma), np.ones_like(luma), 1))
 
-    def test_default_auto_protects_strokes_with_shared_cache_and_existing_gain(self):
+    def test_explicit_protection_uses_shared_gain_and_default_stays_off(self):
         cache = StageCache(self.image)
         params = resolve_parameters("auto")
-        enabled, diagnostics = enhance(self.image, "auto", cache=cache)
+        enabled, diagnostics = enhance_auto(self.image, params, 1, cache, stroke_protection="gated")
         legacy, previous = enhance_auto(self.image, params, 1, cache, stroke_protection=True)
         disabled, baseline = enhance_auto(self.image, params, 1, cache, stroke_protection=False)
-        restored, _ = enhance(self.image, "auto", cache=cache)
+        restored, _ = enhance_auto(self.image, params, 1, cache, stroke_protection="gated")
+        default, default_maps = enhance(self.image, "auto", cache=cache)
 
         np.testing.assert_array_equal(diagnostics["gain"], baseline["gain"])
         np.testing.assert_array_equal(enabled, restored)
+        np.testing.assert_array_equal(default, disabled)
+        self.assertNotIn("stroke_protection", default_maps)
         np.testing.assert_array_equal(enabled[:, 95:], self.image[:, 95:])
         self.assertNotIn("stroke_protection", baseline)
         self.assertFalse(np.array_equal(enabled, legacy))
@@ -70,14 +74,24 @@ class StrokeProtectionTests(unittest.TestCase):
         self.assertNotIn("stroke_protection", diagnostics)
         np.testing.assert_array_equal(gated, base)
 
-    def test_desktop_and_cli_processor_export_stroke_map(self):
+    def test_roi_protection_does_not_modify_the_enhancement_export(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)
             source = root / "dark-strokes.png"
             save_png(source, self.image)
             run = Processor().run(source, "auto")
+            roi = np.s_[12:68, 6:49]
+            output_rgb = run.output.copy()
+            before = rgb_to_gray(run.output[roi])
+            candidate = protected_text_luma(run, roi)
+            self.assertIsNotNone(candidate)
+            self.assertEqual(candidate.shape, before.shape)
+            self.assertGreater(float((candidate - before)[10:50, 9:11].mean()), 0)
+            self.assertLess(float((candidate - before)[10:50, 31:33].mean()), 0)
+            np.testing.assert_array_equal(run.output, output_rgb)
+            self.assertIsNone(protected_text_luma(run, np.s_[10:70, 96:118]))
             output = export_run(run, root)
-            self.assertTrue((output / "stroke_protection.png").is_file())
+            self.assertFalse((output / "stroke_protection.png").is_file())
 
 
 if __name__ == "__main__":

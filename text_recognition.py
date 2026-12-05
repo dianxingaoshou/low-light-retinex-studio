@@ -8,14 +8,19 @@ import shutil
 import subprocess
 import unicodedata
 from collections import Counter
-from dataclasses import dataclass
+from collections.abc import Callable
+from dataclasses import dataclass, replace
 from pathlib import Path
 from tempfile import gettempdir
 from time import perf_counter
 
+import numpy as np
 from PIL import Image
 
-from algorithms.text_views import prepare_text_views
+from algorithms.text_views import prepare_protected_text_view, prepare_text_views
+
+
+MIN_OCR_CONFIDENCE = 70
 
 
 @dataclass(frozen=True)
@@ -47,6 +52,16 @@ class TextResult:
     agreement: int
     needs_review: bool
     evidence: Image.Image
+    seconds: float
+
+
+@dataclass(frozen=True)
+class TextRoute:
+    baseline: TextResult
+    result: TextResult
+    protected: Reading | None
+    reason: str
+    candidate_seconds: float
     seconds: float
 
 
@@ -129,23 +144,70 @@ def choose_reading(readings: tuple[Reading, ...]) -> tuple[Reading, Reading, int
     word = _agreement_key(top.text)
     opposition = max((score(r) for r in candidates if _agreement_key(r.text) != word), default=0)
     votes = counts[word]
-    review = votes < 2 or top.confidence < 70 or score(top) - opposition < 10
+    review = votes < 2 or top.confidence < MIN_OCR_CONFIDENCE or score(top) - opposition < 10
     return top, confidence_only, votes, review
 
 
+def _read_view(name, image, engine, observations):
+    digest = (image.size, image.mode, hashlib.sha256(image.tobytes()).digest())
+    distinct = digest not in observations
+    if distinct:
+        observations[digest] = recognize(image, engine)
+    return Reading(name, *observations[digest], distinct)
+
+
+def _read_text_region(original, enhanced, engine, observations):
+    start = perf_counter()
+    images = prepare_text_views(original, enhanced)
+    readings = tuple(_read_view(name, image, engine, observations) for name, image in images.items())
+    top, strongest, votes, review = choose_reading(readings)
+    return TextResult(top, strongest, readings, votes, review, images[top.view], perf_counter() - start)
+
+
 def read_text_region(original, enhanced, engine: Engine | None = None) -> TextResult:
+    return _read_text_region(original, enhanced, engine or resolve_engine(), {})
+
+
+def read_text_with_protection(
+    original: np.ndarray, enhanced: np.ndarray,
+    protection: Callable[[], np.ndarray | None] | None,
+    engine: Engine | None = None,
+) -> TextRoute:
+    """Offer a protected evidence view only when it confirms the original reading."""
     start = perf_counter()
     engine = engine or resolve_engine()
-    images = prepare_text_views(original, enhanced)
     observations = {}
-    readings = []
-    for name, image in images.items():
-        digest = hashlib.sha256(image.tobytes()).digest()
-        distinct = digest not in observations
-        if distinct:
-            observations[digest] = recognize(image, engine)
-        text, confidence, seconds = observations[digest]
-        readings.append(Reading(name, text, confidence, seconds, distinct))
-    observations = tuple(readings)
-    top, strongest, votes, review = choose_reading(observations)
-    return TextResult(top, strongest, observations, votes, review, images[top.view], perf_counter() - start)
+    baseline = _read_text_region(original, enhanced, engine, observations)
+    enhanced_reading = next(reading for reading in baseline.readings if reading.view == "enhanced")
+    selected_key = _agreement_key(baseline.selected.text)
+    if protection is None:
+        return TextRoute(baseline, baseline, None, "unavailable", 0, perf_counter() - start)
+    if (baseline.needs_review or enhanced_reading.confidence < MIN_OCR_CONFIDENCE
+            or _agreement_key(enhanced_reading.text) != selected_key):
+        return TextRoute(baseline, baseline, None, "baseline_review", 0, perf_counter() - start)
+
+    candidate_start = perf_counter()
+
+    def finish(reason, protected=None, result=baseline):
+        now = perf_counter()
+        return TextRoute(baseline, result, protected, reason, now - candidate_start, now - start)
+
+    luma = protection()
+    if luma is None:
+        return finish("unchanged")
+    image = prepare_protected_text_view(luma)
+    try:
+        protected = _read_view("protected", image, engine, observations)
+    except (ValueError, OSError):
+        return finish("candidate_error")
+    if not protected.distinct:
+        return finish("unchanged", protected)
+    if protected.confidence < MIN_OCR_CONFIDENCE or not text_key(protected.text):
+        return finish("low_confidence", protected)
+    if _agreement_key(protected.text) != selected_key:
+        return finish("disagreement", protected)
+    if protected.confidence < max(enhanced_reading.confidence, baseline.selected.confidence):
+        return finish("lower_confidence", protected)
+    result = replace(baseline, selected=replace(protected, text=baseline.selected.text),
+                     readings=(*baseline.readings, protected), evidence=image)
+    return finish("accepted", protected, result)

@@ -8,11 +8,12 @@ from .filters import box_filter
 
 
 MAX_LINE_DIMENSION = 1400
-LABELS = {"raw": "原图", "enhanced": "自动增强", "local": "局部对比", "binary": "笔画与背景分离"}
+LABELS = {"raw": "原图", "enhanced": "原增强", "local": "局部对比", "binary": "笔画与背景分离",
+          "protected": "选区笔画保护"}
 
 
-def _gray(rgb, size):
-    plane = Image.fromarray(to_uint8(rgb_to_gray(rgb)))
+def _resize_luma(luma, size):
+    plane = Image.fromarray(to_uint8(luma))
     return np.asarray(plane.resize(size, Image.Resampling.BICUBIC), dtype=np.float32) / 255
 
 
@@ -21,16 +22,26 @@ def _padded(plane):
     return ImageOps.expand(Image.fromarray(to_uint8(plane)), border=10, fill=int(np.median(edge) * 255))
 
 
+def _line_size(shape):
+    height, width = shape
+    if min(height, width) < 6:
+        raise ValueError("请框选一行完整的文字，选区至少为 6 × 6 像素。")
+    scale = min(3, MAX_LINE_DIMENSION / max(height, width))
+    return tuple(max(1, round(side * scale)) for side in (width, height))
+
+
+def prepare_protected_text_view(luma: np.ndarray) -> Image.Image:
+    """Create a fifth grayscale view with the same geometry as the ordinary enhancement."""
+    return _padded(_resize_luma(luma, _line_size(luma.shape)))
+
+
 def prepare_text_views(original: np.ndarray, enhanced: np.ndarray) -> dict[str, Image.Image]:
     """Keep a common geometry and build reversible or inspectable alternatives."""
     if original.shape != enhanced.shape or original.ndim != 3 or original.shape[2] != 3:
         raise ValueError("文字选区需要同尺寸的原图和增强图。")
-    height, width = original.shape[:2]
-    if min(height, width) < 6:
-        raise ValueError("请框选一行完整的文字，选区至少为 6 × 6 像素。")
-    scale = min(3, MAX_LINE_DIMENSION / max(height, width))
-    size = tuple(max(1, round(side * scale)) for side in (width, height))
-    raw, result = _gray(original, size), _gray(enhanced, size)
+    size = _line_size(original.shape[:2])
+    raw = _resize_luma(rgb_to_gray(original), size)
+    result = _resize_luma(rgb_to_gray(enhanced), size)
 
     # Remove slow background variations and normalize against a noise floor so
     # a region with very weak contrast does not become aggressively sharpened.

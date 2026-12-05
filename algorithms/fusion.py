@@ -193,8 +193,8 @@ def enhance_local_relight(image, params, scale, cache, settings=RelightSettings(
     return _enhance(image, params, scale, cache, FusionSettings(), mode="split", relight=settings)
 
 
-def enhance_auto(image, params, scale, cache, *, stroke_protection: bool | str = "gated"):
-    """Run the deployed confidence gate or a fixed ablation for evaluation."""
+def enhance_auto(image, params, scale, cache, *, stroke_protection: bool | str = False):
+    """Run whole-image automatic enhancement or an explicit historical ablation."""
     from .registry import resolve_parameters
 
     if stroke_protection not in (False, True, "gated"):

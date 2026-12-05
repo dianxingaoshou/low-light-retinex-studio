@@ -195,7 +195,7 @@ def warm_engine(params, engine):
     for x in range(50, 230, 10):
         simulated[66:95, x:x + 3] += 0.07
     outputs, _ = enhance_all(simulated, params, 0, 1)
-    np.testing.assert_array_equal(enhance(simulated, "auto")[0], outputs["gated"][0])
+    np.testing.assert_array_equal(enhance(simulated, "auto")[0], outputs["off"][0])
     roi = np.s_[60:100, 50:230]
     for image, _ in outputs.values():
         read_text_region(simulated[roi], image[roi], engine)

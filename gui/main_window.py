@@ -17,8 +17,9 @@ from algorithms import ALGORITHMS, resolve_parameters
 from algorithms.adaptive import NOISE_VIEW_MAX
 from algorithms.exposure_correction import STOP_LIMIT
 from image_io import IMAGE_FILTER, discover_images
-from processing import Run, batch_process, display_map, export_run, load_preset, metrics_row, save_preset, write_csv
-from text_recognition import read_text_region
+from processing import (
+    Run, batch_process, display_map, export_run, load_preset, metrics_row, read_run_text_region, save_preset, write_csv,
+)
 from .canvas import ImageCanvas, qimage
 from .controls import ParameterPanel, muted_label
 from .dialogs import BatchDialog, CompareDialog, TextReadingDialog
@@ -605,7 +606,7 @@ class MainWindow(QMainWindow):
                 self.statusBar().showMessage("选区文字识读完成")
                 TextReadingDialog(result, self).exec_()
 
-        self._submit("text", "正在识读选区…", lambda _: read_text_region(run.original[roi], run.output[roi]), done)
+        self._submit("text", "正在识读选区…", lambda _: read_run_text_region(run, roi), done)
 
     def _compare(self):
         if self._ready is None or self._running is not None:

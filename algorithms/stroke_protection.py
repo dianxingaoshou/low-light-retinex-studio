@@ -2,7 +2,20 @@
 
 import numpy as np
 
+from .filters import box_filter
 from .local_relight import smooth_transition
+
+
+STROKE_DENOISE_FRACTION = 0.65
+STROKE_ROI_HALO = 8
+
+
+def stroke_contrast_correction(clean_luma, gain, strokes, radius):
+    """Compensate for uneven gain where it flattens an existing stroke."""
+    polarity = np.sign(strokes)
+    local_gain = box_filter(gain, radius)
+    correction = np.clip(polarity * clean_luma * (local_gain - gain), 0, 8 / 255)
+    return 0.55 * strokes * correction
 
 
 def _extreme(plane: np.ndarray, radius: int, reducer) -> np.ndarray:
@@ -102,3 +115,16 @@ def gated_stroke_field(luma, noise, gain, relight, scale) -> np.ndarray | None:
     protected = np.zeros_like(field)
     protected[y[keep], x[keep]] = weight[keep]
     return protected
+
+
+def stroke_roi_luma_delta(luma, noise, gain, relight, denoise, inner):
+    """Compute the protection-only luminance delta inside a padded ROI."""
+    strokes = gated_stroke_field(luma, noise, gain, relight, 1.0)
+    if strokes is None or not np.any(strokes[inner]):
+        return None
+
+    detail = box_filter(luma, 2) - luma
+    before = luma + denoise * detail
+    after = luma + (denoise * (1 - STROKE_DENOISE_FRACTION * np.abs(strokes))) * detail
+    after_lift = gain * after + stroke_contrast_correction(after, gain, strokes, 2)
+    return np.clip(after_lift[inner], 0, 1) - np.clip((gain * before)[inner], 0, 1)

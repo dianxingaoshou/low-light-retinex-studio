@@ -8,6 +8,7 @@ from .color import rgb_to_gray
 from .filters import box_filter
 from .proposed import StageCache, estimate_illumination
 from .sampling import resize_bilinear
+from .stroke_protection import STROKE_DENOISE_FRACTION, stroke_contrast_correction
 
 # One normalized sRGB standard deviation, about five 8-bit levels.
 NOISE_BUDGET = 0.02
@@ -245,7 +246,7 @@ def _denoise_rgb(
     if processing_weight is not None:
         luma_weight *= processing_weight
     if stroke_weight is not None:
-        luma_weight *= 1 - 0.65 * stroke_weight
+        luma_weight *= 1 - STROKE_DENOISE_FRACTION * stroke_weight
     clean_luma = scene.luma + luma_weight * (scene.mean - scene.luma)
     radius = max(1, round(4 * scale))
     red = _denoise_channel(image[..., 0] - scene.luma, scene.profile.at(scene.mean, 1), gain, radius,
@@ -294,11 +295,7 @@ def render_exposure(
     )
     out_luma = gain * clean_luma
     if strokes is not None:
-        # Compensate for spatial gain flattening only in the stroke's own polarity.
-        local_gain = box_filter(gain, max(1, round(2 * scale)))
-        polarity = np.sign(strokes)
-        correction = np.clip(polarity * clean_luma * (local_gain - gain), 0, 8 / 255)
-        out_luma += 0.55 * strokes * correction
+        out_luma += stroke_contrast_correction(clean_luma, gain, strokes, max(1, round(2 * scale)))
     out_luma = np.clip(out_luma, 0, 1)
     saturation = params["saturation"]
     if processing_weight is not None:
