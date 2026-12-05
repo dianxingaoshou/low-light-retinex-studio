@@ -23,9 +23,10 @@ from benchmark_mill_ocr import MODEL_SHA256, digest, write_csv
 from benchmark_stroke_gate import samples
 from benchmark_stroke_roi import enhance_run, make_fixture, score_reading
 from prepare_extended_textocr import ANNOTATIONS_HASH, ROOT
-from processing import read_run_text_region
+from processing import protected_text_luma
 from text_recognition import (
-    MIN_OCR_CONFIDENCE, MIN_RESCUE_CONFIDENCE, _agreement_key, read_text_region, resolve_engine, text_key,
+    MIN_OCR_CONFIDENCE, MIN_RESCUE_CONFIDENCE, _agreement_key, read_text_region, read_text_with_rescue,
+    resolve_engine, text_key,
 )
 
 
@@ -74,7 +75,7 @@ def compare_roi(run, roi, engine, index, repeats):
     original, enhanced = run.original[roi], run.output[roi]
     routes = (
         ("baseline", lambda: read_text_region(original, enhanced, engine)),
-        ("rescue", lambda: read_run_text_region(run, roi, engine)),
+        ("rescue", lambda: read_text_with_rescue(original, enhanced, lambda: protected_text_luma(run, roi), engine)),
     )
     times = {name: [] for name, _ in routes}
     candidate_times = []

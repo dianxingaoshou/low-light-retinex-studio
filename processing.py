@@ -21,7 +21,7 @@ from algorithms.proposed import StageCache
 from algorithms.stroke_protection import STROKE_ROI_HALO, stroke_roi_luma_delta
 from image_io import discover_images, preview_rgb, read_image, save_png
 from metrics import Scores, evaluate
-from text_recognition import Engine, RescueRoute, read_text_with_rescue
+from text_recognition import DEFAULT_PPOCR_POLICY, Engine, PPOCRPolicy, RescueRoute, read_text_with_ppocr
 
 
 @dataclass(frozen=True)
@@ -131,11 +131,11 @@ def protected_text_luma(run: Run, roi: tuple[slice, slice]) -> np.ndarray | None
     return candidate if np.any(candidate != ordinary) else None
 
 
-def read_run_text_region(run: Run, roi: tuple[slice, slice], engine: Engine | None = None) -> RescueRoute:
-    protection = None
-    if run.algorithm == "auto" and not run.preview and run.params["auto_strength"] > 0:
-        protection = lambda: protected_text_luma(run, roi)
-    return read_text_with_rescue(run.original[roi], run.output[roi], protection, engine)
+def read_run_text_region(
+    run: Run, roi: tuple[slice, slice], engine: Engine | None = None,
+    *, ppocr=None, policy: PPOCRPolicy = DEFAULT_PPOCR_POLICY,
+) -> RescueRoute:
+    return read_text_with_ppocr(run.original[roi], run.output[roi], engine, ppocr=ppocr, policy=policy)
 
 
 def display_map(run: Run, key: str) -> np.ndarray:

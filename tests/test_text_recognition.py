@@ -1,11 +1,14 @@
 import unittest
+from pathlib import Path
 from unittest.mock import Mock, patch
 
 import numpy as np
 from PIL import Image
 
 from algorithms.text_views import prepare_rescue_views, prepare_text_views
-from text_recognition import Reading, choose_reading, parse_tsv, read_text_with_protection, read_text_with_rescue
+from ppocr_recognition import PPOCRUnavailable
+from text_recognition import (Engine, PPOCRPolicy, Reading, choose_ppocr_candidate, choose_reading, parse_tsv,
+                              read_text_with_ppocr, read_text_with_protection, read_text_with_rescue)
 
 
 class TextRecognitionTests(unittest.TestCase):
@@ -142,6 +145,43 @@ class TextRecognitionTests(unittest.TestCase):
         self.assertEqual(route.reason, "identical_views")
         self.assertIs(route.result, route.baseline)
         self.assertEqual(ocr.call_count, 4)
+
+    def test_ppocr_uses_separate_blank_and_replacement_rules(self):
+        policy = PPOCRPolicy("enhanced", 85, 95)
+        candidate = (Reading("ppocr_enhanced", "A-12", 90, 0),)
+        self.assertEqual(choose_ppocr_candidate(Reading("raw", "", 0, 0), candidate, policy),
+                         (candidate[0], "rescued"))
+        self.assertEqual(choose_ppocr_candidate(Reading("raw", "A-13", 60, 0), candidate, policy),
+                         (None, "low_confidence"))
+        conflicting = (*candidate, Reading("ppocr_raw", "A12", 99, 0))
+        self.assertEqual(
+            choose_ppocr_candidate(Reading("raw", "", 0, 0), conflicting, PPOCRPolicy("agree", 85, 95)),
+            (None, "disagreement"),
+        )
+
+    def test_ppocr_route_only_calls_second_model_on_weak_reading(self):
+        image = np.full((20, 36, 3), 0.2, dtype=np.float32)
+        engine = Engine(Path("fixed-test-engine"))
+        recognizer = Mock(return_value=("A-12", 98))
+        policy = PPOCRPolicy("enhanced", 85, 95)
+        with patch("text_recognition.recognize", return_value=("A-13", 85, 0)):
+            route = read_text_with_ppocr(image, image, engine, ppocr=recognizer, policy=policy)
+        self.assertEqual(route.reason, "baseline_confident")
+        self.assertIs(route.result, route.baseline)
+        recognizer.assert_not_called()
+        with patch("text_recognition.recognize", return_value=("A-13", 52, 0)):
+            route = read_text_with_ppocr(image, image, engine, ppocr=recognizer, policy=policy)
+        self.assertEqual(route.reason, "rescued")
+        self.assertEqual(route.result.selected.text, "A-12")
+        self.assertEqual(route.ocr_calls, 1)
+        recognizer.assert_called_once()
+        self.assertEqual(recognizer.call_args.args[0].mode, "RGB")
+
+        with patch("text_recognition.recognize", return_value=("A-13", 52, 0)):
+            route = read_text_with_ppocr(image, image, engine, ppocr=Mock(side_effect=PPOCRUnavailable("missing")),
+                                         policy=policy)
+        self.assertEqual(route.reason, "model_unavailable")
+        self.assertIs(route.result, route.baseline)
 
 
 if __name__ == "__main__":

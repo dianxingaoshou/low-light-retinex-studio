@@ -9,7 +9,8 @@ from .filters import box_filter
 
 MAX_LINE_DIMENSION = 1400
 LABELS = {"raw": "原图", "enhanced": "原增强", "local": "局部对比", "binary": "笔画与背景分离",
-          "protected": "选区笔画保护", "rescue_gray": "补救灰度", "rescue_binary": "补救局部二值"}
+          "protected": "选区笔画保护", "rescue_gray": "补救灰度", "rescue_binary": "补救局部二值",
+          "ppocr_raw": "PP-OCR 原图", "ppocr_enhanced": "PP-OCR 增强图"}
 
 
 def _resize_luma(luma, size):

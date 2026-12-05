@@ -3,6 +3,7 @@
 import csv
 import hashlib
 import io
+import math
 import os
 import shutil
 import subprocess
@@ -13,10 +14,12 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from tempfile import gettempdir
 from time import perf_counter
+from typing import Literal
 
 import numpy as np
 from PIL import Image
 
+from algorithms.color import rgb_to_gray, to_uint8
 from algorithms.text_views import prepare_protected_text_view, prepare_rescue_views, prepare_text_views
 
 
@@ -75,6 +78,16 @@ class RescueRoute:
     ocr_calls: int
     candidate_seconds: float
     seconds: float
+
+
+@dataclass(frozen=True)
+class PPOCRPolicy:
+    input_mode: Literal["raw", "enhanced", "agree"]
+    blank_confidence: float
+    replacement_confidence: float
+
+
+DEFAULT_PPOCR_POLICY = PPOCRPolicy("raw", 60, 60)
 
 
 def resolve_engine(executable=None, tessdata=None, language=None) -> Engine:
@@ -278,3 +291,81 @@ def read_text_with_rescue(
     result = TextResult(selected, max((r for r in readings if text_key(r.text)), key=lambda r: r.confidence),
                         readings, len(candidates), False, evidence, perf_counter() - start)
     return finish("rescued", result)
+
+
+def read_ppocr_candidate(image: np.ndarray, ppocr, source: str) -> Reading:
+    start = perf_counter()
+    text, confidence = ppocr(Image.fromarray(to_uint8(image)))
+    return Reading(f"ppocr_{source}", text, float(confidence), perf_counter() - start)
+
+
+def choose_ppocr_candidate(
+    baseline: Reading, candidates: tuple[Reading, ...], policy: PPOCRPolicy,
+) -> tuple[Reading | None, str]:
+    """Decide whether a second recognizer has enough evidence to replace a weak read."""
+    threshold = policy.replacement_confidence if text_key(baseline.text) else policy.blank_confidence
+    if len(candidates) != (2 if policy.input_mode == "agree" else 1) or any(
+        len(text_key(reading.text)) < 2
+        or not math.isfinite(reading.confidence)
+        or reading.confidence < threshold
+        for reading in candidates
+    ):
+        return None, "low_confidence"
+    selected = max(candidates, key=lambda reading: reading.confidence)
+    words = {_agreement_key(reading.text) for reading in candidates}
+    if len(words) != 1:
+        return None, "disagreement"
+    if _agreement_key(selected.text) == _agreement_key(baseline.text):
+        return None, "same_reading"
+    return selected, "rescued"
+
+
+def read_text_with_ppocr(
+    original: np.ndarray, enhanced: np.ndarray, engine: Engine | None = None,
+    *, ppocr=None, policy: PPOCRPolicy = DEFAULT_PPOCR_POLICY,
+) -> RescueRoute:
+    """Keep strong Tesseract reads and invoke optional offline PP-OCR on weak ones."""
+    start = perf_counter()
+    engine = engine or resolve_engine()
+    baseline = _read_text_region(original, enhanced, engine, {})
+    if text_key(baseline.selected.text) and baseline.selected.confidence >= MIN_OCR_CONFIDENCE:
+        return RescueRoute(baseline, baseline, (), "baseline_confident", 0, 0, perf_counter() - start)
+    if engine.language != "eng":
+        return RescueRoute(baseline, baseline, (), "unavailable", 0, 0, perf_counter() - start)
+    threshold = policy.replacement_confidence if text_key(baseline.selected.text) else policy.blank_confidence
+    if threshold > 100:
+        return RescueRoute(baseline, baseline, (), "policy_declined", 0, 0, perf_counter() - start)
+
+    from ppocr_recognition import PPOCRUnavailable, default_ppocr
+
+    candidate_start = perf_counter()
+    candidates = []
+    calls = 0
+
+    def finish(reason, result=baseline):
+        now = perf_counter()
+        return RescueRoute(baseline, result, tuple(candidates), reason, calls, now - candidate_start, now - start)
+
+    images = {"raw": original, "enhanced": enhanced}
+    sources = ("raw", "enhanced") if policy.input_mode == "agree" else (policy.input_mode,)
+    if len(sources) == 2 and np.array_equal(to_uint8(original), to_uint8(enhanced)):
+        return finish("identical_views")
+    try:
+        recognizer = ppocr if ppocr is not None else default_ppocr()
+        for source in sources:
+            candidates.append(read_ppocr_candidate(images[source], recognizer, source))
+            calls += 1
+    except PPOCRUnavailable:
+        return finish("model_unavailable")
+    except (ValueError, OSError):
+        return finish("candidate_error")
+
+    selected, reason = choose_ppocr_candidate(baseline.selected, tuple(candidates), policy)
+    if selected is None:
+        return finish(reason)
+    selected_image = images[selected.view.removeprefix("ppocr_")]
+    evidence = prepare_protected_text_view(rgb_to_gray(selected_image))
+    review = len(candidates) == 1 or bool(text_key(baseline.selected.text))
+    result = TextResult(selected, selected, (*baseline.readings, *candidates), len(candidates),
+                        review, evidence, perf_counter() - start)
+    return finish(reason, result)

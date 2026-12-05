@@ -17,13 +17,16 @@ from .controls import muted_label
 
 
 _TEXT_ROUTES = {
-    "rescued": "两种预处理读法一致，已采纳复核结果。",
-    "baseline_confident": "原识读达到置信度要求，保留原结果。",
-    "unavailable": "保留原识读结果。",
-    "identical_views": "两种预处理图相同，保留原识读结果。",
-    "low_confidence": "补救读法的置信度不足，保留原识读结果。",
-    "disagreement": "两种补救读法不同，保留原识读结果。",
-    "candidate_error": "补救识读未完成，保留原识读结果。",
+    "rescued": "已采用 PP-OCR 的补救读法。",
+    "baseline_confident": "Tesseract 已达到置信度要求，保留首轮读法。",
+    "unavailable": "此语言沿用 Tesseract 读法。",
+    "model_unavailable": "本机 PP-OCR 当前不可用，保留首轮读法。",
+    "policy_declined": "首轮读法适用保留规则。",
+    "low_confidence": "PP-OCR 的读法未达到采纳门槛，保留首轮结果。",
+    "disagreement": "PP-OCR 的两种输入读法不同，保留首轮结果。",
+    "identical_views": "PP-OCR 的两种输入像素相同，保留首轮结果。",
+    "same_reading": "PP-OCR 与首轮读法一致，保留首轮证据。",
+    "candidate_error": "PP-OCR 识读未完成，保留首轮读法。",
 }
 
 
