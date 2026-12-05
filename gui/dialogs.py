@@ -29,6 +29,7 @@ _TEXT_ROUTES = {
     "formatting_difference": "两种读法的文字和数字相同，保留首轮写法。",
     "replacement_disagreement": "两种读法的字符差异未达到替换条件，保留首轮结果。",
     "character_evidence_weak": "分歧字符及多视图证据未达到采纳条件，保留首轮读法。",
+    "calibrated_evidence_weak": "本次字符分歧未达到校准后的替换条件，保留首轮读法。",
     "candidate_error": "PP-OCR 识读未完成，保留首轮读法。",
 }
 

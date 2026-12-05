@@ -8,8 +8,9 @@ from PIL import Image
 from algorithms.text_views import prepare_rescue_views, prepare_text_views
 from ppocr_recognition import PPOCR, PPOCRUnavailable
 from text_recognition import (
-    GUARDED_PPOCR_POLICY, Engine, PPOCRCharacterGuard, PPOCRDisagreement, PPOCRPolicy, PPOCRReplacementGuard,
-    Reading, choose_ppocr_candidate, choose_reading, parse_tsv, ppocr_character_evidence,
+    GUARDED_PPOCR_POLICY, Engine, PPOCRCalibratedGuard, PPOCRCalibratedRule, PPOCRCharacterGuard,
+    PPOCRDisagreement, PPOCRPolicy, PPOCRReplacementGuard, Reading, calibrated_exact_probability,
+    choose_ppocr_candidate, choose_reading, parse_tsv, ppocr_character_evidence,
     ppocr_replacement_difference, read_text_with_ppocr, read_text_with_protection, read_text_with_rescue,
 )
 
@@ -306,6 +307,62 @@ class TextRecognitionTests(unittest.TestCase):
         self.assertEqual((route.reason, route.result.selected.text, route.ocr_calls), ("rescued", "A12", 1))
         recognizer.assert_not_called()
         recognizer.with_characters.assert_called_once()
+
+    def test_calibration_interpolates_only_valid_confidence_scores(self):
+        knots = ((10.0, 0.2), (30.0, 0.6), (90.0, 0.9))
+        self.assertEqual(calibrated_exact_probability(0, knots), 0.2)
+        self.assertAlmostEqual(calibrated_exact_probability(20, knots), 0.4)
+        self.assertEqual(calibrated_exact_probability(30, knots), 0.6)
+        self.assertEqual(calibrated_exact_probability(100, knots), 0.9)
+        for value in (-1, 101, float("nan"), float("inf")):
+            self.assertIsNone(calibrated_exact_probability(value, knots))
+        self.assertIsNone(calibrated_exact_probability(50, ()))
+
+    def test_calibrated_ppocr_uses_independent_rules_for_one_and_multiple_edits(self):
+        calibrated = PPOCRCalibratedGuard(
+            ((0, 0.1), (70, 0.4)), ((30, 0.65), (95, 0.9)),
+            PPOCRCalibratedRule(0.7, 0.35, min_character_confidence=95, max_vote_margin=2),
+            PPOCRCalibratedRule(0.6, 0.3, max_edit_fraction=0.7),
+        )
+        policy = PPOCRPolicy("raw", 60, 60, calibrated_guard=calibrated)
+        baseline = Reading("raw", "A-13", 50, 0)
+        for text, raw_score, scores, reason in (
+            ("A-12", 55, (99, 99, 99, 82), "calibrated_evidence_weak"),
+            ("A-12", 55, (99, 99, 99, 96), "rescued"),
+            ("A-42", 55, (), "rescued"),
+            ("B-42", 90, (), "calibrated_evidence_weak"),
+            ("A13", 55, (), "low_confidence"),
+            ("A13", 90, (), "rescued"),
+        ):
+            with self.subTest(text=text, raw_score=raw_score, scores=scores):
+                candidate = Reading("ppocr_raw", text, raw_score, 0, character_confidences=scores)
+                self.assertEqual(
+                    choose_ppocr_candidate(baseline, (candidate,), policy, tesseract_views=(baseline,))[1],
+                    reason,
+                )
+        empty = Reading("raw", "", 0, 0)
+        for raw_score, reason in ((55, "low_confidence"), (60, "rescued")):
+            candidate = Reading("ppocr_raw", "A12", raw_score, 0)
+            self.assertEqual(choose_ppocr_candidate(empty, (candidate,), policy)[1], reason)
+        bounded = PPOCRCalibratedGuard(
+            calibrated.tesseract_knots, calibrated.ppocr_knots, calibrated.single, calibrated.multiple,
+            min_ppocr_score=30,
+        )
+        self.assertFalse(bounded.accepts(50, 29, 2, 2 / 3))
+        self.assertTrue(bounded.accepts(50, 30, 2, 2 / 3))
+
+    def test_line_only_calibration_runs_ocr_once_without_character_scores(self):
+        image = np.full((20, 36, 3), 0.2, dtype=np.float32)
+        engine = Engine(Path("fixed-test-engine"))
+        rule = PPOCRCalibratedRule(0.5, 0.2)
+        guard = PPOCRCalibratedGuard(((50, 0.2),), ((50, 0.75),), rule, rule)
+        policy = PPOCRPolicy("raw", 60, 60, calibrated_guard=guard)
+        recognizer = Mock(spec=PPOCR, return_value=("A-12", 50))
+        with patch("text_recognition.recognize", return_value=("A-13", 50, 0)):
+            route = read_text_with_ppocr(image, image, engine, ppocr=recognizer, policy=policy)
+        self.assertEqual((route.reason, route.result.selected.text, route.ocr_calls), ("rescued", "A-12", 1))
+        recognizer.assert_called_once()
+        recognizer.with_characters.assert_not_called()
 
 
 if __name__ == "__main__":

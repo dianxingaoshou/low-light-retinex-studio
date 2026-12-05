@@ -1,0 +1,9 @@
+group,method,photographs,chars,edits,cer,accepted,blank_filled,useful_replacements,false_replacements,exact_became_wrong
+all,legacy,384,2146,320,0.14911463187325255,200,30,163,5,2
+all,calibrated_oof,384,2146,286,0.13327120223671948,218,30,177,5,2
+single,legacy,26,137,13,0.0948905109489051,25,0,20,2,2
+single,calibrated_oof,26,137,12,0.08759124087591241,26,0,21,2,2
+multiple,legacy,143,837,208,0.24850657108721624,126,0,114,3,0
+multiple,calibrated_oof,143,837,175,0.20908004778972522,143,0,127,3,0
+blank,legacy,35,189,53,0.2804232804232804,30,30,29,0,0
+blank,calibrated_oof,35,189,53,0.2804232804232804,30,30,29,0,0

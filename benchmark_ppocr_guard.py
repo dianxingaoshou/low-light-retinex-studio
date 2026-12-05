@@ -404,7 +404,7 @@ def save_holdout(args, parser, params, engine, recognizer, warm, roi, metadata):
         parser.error("Holdout repeats must be even and at least two")
     selection_hash = digest(args.selection)
     selection = json.loads(args.selection.read_text(encoding="utf-8"))
-    if {"character_guard": None, **selection["policy"]} != asdict(GUARDED_PPOCR_POLICY):
+    if {"character_guard": None, "calibrated_guard": None, **selection["policy"]} != asdict(GUARDED_PPOCR_POLICY):
         parser.error("The guarded policy must match the frozen development selection")
     for filename in ("development_per_photo", "policy_grid"):
         if digest(args.selection.with_name(filename + ".csv")) != selection[filename + "_sha256"]:

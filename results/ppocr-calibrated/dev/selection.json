@@ -1,0 +1,183 @@
+{
+  "policy": {
+    "input_mode": "raw",
+    "blank_confidence": 60,
+    "replacement_confidence": 60,
+    "replacement_guard": null,
+    "character_guard": null,
+    "calibrated_guard": {
+      "tesseract_knots": [
+        [
+          5.072700571428571,
+          0.003898635477582846
+        ],
+        [
+          20.437257873214286,
+          0.003898635477582846
+        ],
+        [
+          32.01596134821428,
+          0.013157894736842105
+        ],
+        [
+          42.27173408316327,
+          0.013157894736842105
+        ],
+        [
+          49.49384085714286,
+          0.013157894736842105
+        ],
+        [
+          60.91577765293328,
+          0.030820293978188716
+        ]
+      ],
+      "ppocr_knots": [
+        [
+          52.744868346623015,
+          0.14603638726445745
+        ],
+        [
+          76.80637577601841,
+          0.2293697205977908
+        ],
+        [
+          86.35305159432548,
+          0.5627030539311241
+        ],
+        [
+          91.90139961242676,
+          0.6460363872644574
+        ],
+        [
+          97.51254681178501,
+          0.7293697205977908
+        ],
+        [
+          99.68138727648505,
+          0.8718191876086613
+        ]
+      ],
+      "single": {
+        "min_ppocr_probability": 0.2,
+        "min_probability_gap": 0.1,
+        "max_edit_fraction": 1.0,
+        "min_character_confidence": null,
+        "max_vote_margin": null
+      },
+      "multiple": {
+        "min_ppocr_probability": 0.1,
+        "min_probability_gap": 0.1,
+        "max_edit_fraction": 1.0,
+        "min_character_confidence": null,
+        "max_vote_margin": null
+      },
+      "min_ppocr_score": 21.278345108032227
+    }
+  },
+  "selection_domain": 169,
+  "grids": {
+    "single": {
+      "min_ppocr_probability": [
+        0.2,
+        0.35,
+        0.5,
+        0.65
+      ],
+      "min_probability_gap": [
+        0.1,
+        0.25,
+        0.4
+      ],
+      "max_edit_fraction": [
+        1.0
+      ],
+      "local_evidence": [
+        [
+          null,
+          null
+        ],
+        [
+          95,
+          3
+        ],
+        [
+          98,
+          2
+        ]
+      ]
+    },
+    "multiple": {
+      "min_ppocr_probability": [
+        0.03,
+        0.1,
+        0.2,
+        0.35
+      ],
+      "min_probability_gap": [
+        -0.25,
+        -0.1,
+        0.0,
+        0.1
+      ],
+      "max_edit_fraction": [
+        0.5,
+        0.65,
+        0.8,
+        1.0
+      ],
+      "local_evidence": [
+        [
+          null,
+          null
+        ]
+      ]
+    }
+  },
+  "selection_objective": [
+    "minimize increases in correct-to-wrong, misreplacements, and total edits in order",
+    "minimize total edits, correct-to-wrong, and misreplacements in order",
+    "prefer no local constraint, then smaller edit fraction and higher gap and floor on ties"
+  ],
+  "source_observation_sha256": {
+    "prior_development": "85a027e8d12830153e4e04d1d56974522fc55b10c0c8baa4285101f1e1f08fdd",
+    "prior_development_run": "0aa6b84988ae96bbfcc80712ef76f502ccdcbd96b52d46efb540e1a530b981a4",
+    "prior_development_selection": "a5c2e43136e336836f55b79bee2e41a6026d061aa5ad5cd7b1116f2d743a824b",
+    "prior_holdout": "ceea875995b9a2b0d1ba506b14600f07e4dc67daebed7e2704f6ca5cc7e8ff95",
+    "prior_holdout_run": "22e2ee67353cb280778bf246e44abbcfd9fe8b222116f0bda78b4447219b62b4"
+  },
+  "dev_manifests_sha256": {
+    "text-rescue": "f3114f13e79f9a95c8e1b26def27124e4faef0a9939b368d4fcdd0b93b17ced6",
+    "ppocr-routing": "ac288d7a001bbc79565f2482838cb49aeef3ecf447ba4eb0a67e57a566e4e5a7",
+    "ppocr-guard": "640054cfd8544da04c117c9769cb86e20bae555b715ec4910b0a35b43cfb837a",
+    "ppocr-character": "ffc22ffb19c624a585f02334ef39e06d0856b98d2062304bb67a85f8f9fd6329"
+  },
+  "development_files_sha256": {
+    "development_per_photo.csv": "0f30a5e4e8099dcd7ab5f334b4099298eff35cb371018eab632f5808165b7e58",
+    "policy_grid.csv": "14f33dc9a1c69044cbe7ea3c70685b6d51edb04f19beb67a73477ad3c1713499",
+    "calibration_metrics.csv": "95151625d79a9bf4e70643da64fc7debb5fd674dc943b9893c9a92830e8edb9b"
+  },
+  "promotion_gate": {
+    "accuracy": "CER or misreplacements strictly better; neither plus exact-to-wrong can rise",
+    "same_blank_routes": true,
+    "max_mean_roi_latency_increase": 0.05
+  },
+  "ocr_model": {
+    "dataset": "TextOCR v0.1 validation, frozen source photographs",
+    "annotation_sha256": "0d04c1c9f5ba99e90be5b0df9ab34f6237b3fbc55443f263133d5c49b6435918",
+    "max_edge": 800,
+    "auto_parameters": {
+      "auto_strength": 1.0
+    },
+    "trigger_confidence": 70,
+    "tesseract_sha256": "babb405f4366b480d02cd8ff2bac8d497170f6c1711ce6f3d5d8bf0fb7fa6ed9",
+    "tesseract_model_sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+    "ppocr_revision": "3fafbc3b5dcf93dd72add9f48368be8a3a2cd33b",
+    "ppocr_model_sha256": "b5f833dfc5d0eb71da397b4efa06ebeee9b431b690a47d6af40d77d8eabc557f",
+    "ppocr_config_sha256": "27e91d0582f40168aa218303c76e184bc78fa7a5d105aad0cfbad8458b441067",
+    "onnxruntime": "1.24.4",
+    "ocr_language": "eng",
+    "ocr_oem": 1,
+    "ocr_psm": 7
+  }
+}

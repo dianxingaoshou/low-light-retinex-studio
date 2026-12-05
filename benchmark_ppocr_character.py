@@ -397,7 +397,7 @@ def save_holdout(args, parser, params, engine, recognizer, warm, roi, metadata):
         parser.error("Holdout repeats must be even and at least two")
     selection_hash = digest(args.selection)
     selection = json.loads(args.selection.read_text(encoding="utf-8"))
-    if selection["policy"] != asdict(CHARACTER_PPOCR_POLICY):
+    if {"calibrated_guard": None, **selection["policy"]} != asdict(CHARACTER_PPOCR_POLICY):
         parser.error("The character policy must match the frozen development selection")
     if selection["promotion_gate"]["max_mean_roi_latency_increase"] != MAX_MEAN_LATENCY_INCREASE:
         parser.error("The benchmark latency gate must match the frozen promotion gate")

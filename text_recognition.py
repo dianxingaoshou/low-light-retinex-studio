@@ -8,9 +8,11 @@ import os
 import shutil
 import subprocess
 import unicodedata
+from bisect import bisect_right
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, replace
+from operator import itemgetter
 from pathlib import Path
 from tempfile import gettempdir
 from time import perf_counter
@@ -120,6 +122,74 @@ class PPOCRCharacterGuard:
         )
 
 
+def calibrated_exact_probability(score: float, knots: tuple[tuple[float, float], ...]) -> float | None:
+    """Interpolate the learned exact-read rate for a valid raw confidence."""
+    if not knots or not 0 <= score <= 100:
+        return None
+    upper = bisect_right(knots, score, key=itemgetter(0))
+    if upper == 0:
+        return knots[0][1]
+    if upper == len(knots):
+        return knots[-1][1]
+    low_score, low_probability = knots[upper - 1]
+    high_score, high_probability = knots[upper]
+    weight = (score - low_score) / (high_score - low_score)
+    return low_probability + weight * (high_probability - low_probability)
+
+
+@dataclass(frozen=True)
+class PPOCRCalibratedRule:
+    min_ppocr_probability: float
+    min_probability_gap: float
+    max_edit_fraction: float = 1.0
+    min_character_confidence: float | None = None
+    max_vote_margin: int | None = None
+
+    def accepts(
+        self, tesseract_probability: float, ppocr_probability: float, edit_fraction: float,
+        evidence: PPOCRDisagreement | None = None,
+    ) -> bool:
+        if not (
+            ppocr_probability >= self.min_ppocr_probability
+            and ppocr_probability - tesseract_probability >= self.min_probability_gap
+            and edit_fraction <= self.max_edit_fraction
+        ):
+            return False
+        if self.min_character_confidence is not None and (
+            evidence is None or evidence.character_confidence is None
+            or not self.min_character_confidence <= evidence.character_confidence <= 100
+        ):
+            return False
+        if self.max_vote_margin is not None and (
+            evidence is None or evidence.tesseract_votes < 1
+            or evidence.tesseract_votes - evidence.candidate_votes > self.max_vote_margin
+        ):
+            return False
+        return True
+
+
+@dataclass(frozen=True)
+class PPOCRCalibratedGuard:
+    tesseract_knots: tuple[tuple[float, float], ...]
+    ppocr_knots: tuple[tuple[float, float], ...]
+    single: PPOCRCalibratedRule
+    multiple: PPOCRCalibratedRule
+    min_ppocr_score: float = 0.0
+
+    def accepts(
+        self, tesseract_score: float, ppocr_score: float, edits: int, edit_fraction: float,
+        evidence: PPOCRDisagreement | None = None,
+    ) -> bool:
+        if ppocr_score < self.min_ppocr_score:
+            return False
+        tesseract_probability = calibrated_exact_probability(tesseract_score, self.tesseract_knots)
+        ppocr_probability = calibrated_exact_probability(ppocr_score, self.ppocr_knots)
+        if tesseract_probability is None or ppocr_probability is None:
+            return False
+        rule = self.single if edits == 1 else self.multiple
+        return rule.accepts(tesseract_probability, ppocr_probability, edit_fraction, evidence)
+
+
 @dataclass(frozen=True)
 class PPOCRPolicy:
     input_mode: Literal["raw", "enhanced", "agree"]
@@ -127,6 +197,7 @@ class PPOCRPolicy:
     replacement_confidence: float
     replacement_guard: PPOCRReplacementGuard | None = None
     character_guard: PPOCRCharacterGuard | None = None
+    calibrated_guard: PPOCRCalibratedGuard | None = None
 
 
 DEFAULT_PPOCR_POLICY = PPOCRPolicy("raw", 60, 60)
@@ -140,6 +211,31 @@ CHARACTER_PPOCR_POLICY = PPOCRPolicy(
     "raw", 60, 60,
     character_guard=PPOCRCharacterGuard(
         min_character_confidence=99, max_vote_margin=3, require_deletion_support=False,
+    ),
+)
+# Frozen for results/ppocr-calibrated. The calibration curves use four development cohorts.
+CALIBRATED_PPOCR_POLICY = PPOCRPolicy(
+    "raw", 60, 60,
+    calibrated_guard=PPOCRCalibratedGuard(
+        tesseract_knots=(
+            (5.072700571428571, 0.003898635477582846),
+            (20.437257873214286, 0.003898635477582846),
+            (32.01596134821428, 0.013157894736842105),
+            (42.27173408316327, 0.013157894736842105),
+            (49.49384085714286, 0.013157894736842105),
+            (60.91577765293328, 0.030820293978188716),
+        ),
+        ppocr_knots=(
+            (52.744868346623015, 0.14603638726445745),
+            (76.80637577601841, 0.2293697205977908),
+            (86.35305159432548, 0.5627030539311241),
+            (91.90139961242676, 0.6460363872644574),
+            (97.51254681178501, 0.7293697205977908),
+            (99.68138727648505, 0.8718191876086613),
+        ),
+        single=PPOCRCalibratedRule(min_ppocr_probability=0.20, min_probability_gap=0.10),
+        multiple=PPOCRCalibratedRule(min_ppocr_probability=0.10, min_probability_gap=0.10),
+        min_ppocr_score=21.278345108032227,
     ),
 )
 
@@ -416,12 +512,15 @@ def choose_ppocr_candidate(
     has_baseline = bool(text_key(baseline.text))
     threshold = policy.replacement_confidence if has_baseline else policy.blank_confidence
     guard = policy.replacement_guard if has_baseline else None
+    calibrated = policy.calibrated_guard if has_baseline else None
+    minimum = 0 if calibrated else threshold
     if guard and not guard.allows_tesseract_score(baseline.confidence):
         return None, "policy_declined"
     if len(candidates) != (2 if policy.input_mode == "agree" else 1) or any(
         len(text_key(reading.text)) < 2
         or not math.isfinite(reading.confidence)
-        or reading.confidence < threshold
+        or reading.confidence < minimum
+        or (calibrated is not None and reading.confidence > 100)
         for reading in candidates
     ):
         return None, "low_confidence"
@@ -429,10 +528,15 @@ def choose_ppocr_candidate(
     words = {_agreement_key(reading.text) for reading in candidates}
     if len(words) != 1:
         return None, "disagreement"
+    if calibrated and text_key(baseline.text) == text_key(selected.text) and any(
+        reading.confidence < threshold for reading in candidates
+    ):
+        return None, "low_confidence"
     if _agreement_key(selected.text) == _agreement_key(baseline.text):
         return None, "same_reading"
-    if guard:
+    if guard or calibrated:
         edits, fraction = ppocr_replacement_difference(baseline.text, selected.text)
+    if guard:
         if edits == 0:
             return None, "formatting_difference"
         if fraction > guard.max_edit_fraction or (edits == 1 and baseline.confidence > guard.single_edit_tesseract_max):
@@ -441,6 +545,12 @@ def choose_ppocr_candidate(
         evidence = ppocr_character_evidence(baseline, selected, tesseract_views)
         if evidence is not None and not policy.character_guard.accepts(evidence):
             return None, "character_evidence_weak"
+    if calibrated and edits:
+        single = calibrated.single
+        needs_local_evidence = single.min_character_confidence is not None or single.max_vote_margin is not None
+        evidence = ppocr_character_evidence(baseline, selected, tesseract_views) if edits == 1 and needs_local_evidence else None
+        if not calibrated.accepts(baseline.confidence, selected.confidence, edits, fraction, evidence):
+            return None, "calibrated_evidence_weak"
     return selected, "rescued"
 
 
@@ -478,9 +588,14 @@ def read_text_with_ppocr(
         return finish("identical_views")
     try:
         recognizer = ppocr if ppocr is not None else default_ppocr()
+        calibrated = policy.calibrated_guard
+        with_characters = has_baseline and (
+            policy.character_guard is not None
+            or (calibrated is not None and calibrated.single.min_character_confidence is not None)
+        )
         for source in sources:
             candidates.append(read_ppocr_candidate(
-                images[source], recognizer, source, with_characters=has_baseline and policy.character_guard is not None,
+                images[source], recognizer, source, with_characters=with_characters,
             ))
             calls += 1
     except PPOCRUnavailable:

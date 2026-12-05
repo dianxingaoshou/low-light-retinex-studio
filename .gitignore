@@ -28,6 +28,7 @@ results/*
 !results/ppocr-routing/
 !results/ppocr-guard/
 !results/ppocr-character/
+!results/ppocr-calibrated/
 results/*/*
 !results/*/*.md
 !results/*/*.csv
@@ -99,3 +100,9 @@ results/ppocr-character/*/*
 !results/ppocr-character/*/*.csv
 !results/ppocr-character/*/*.json
 !results/ppocr-character/*/*.md
+!results/ppocr-calibrated/holdout/
+!results/ppocr-calibrated/dev/
+results/ppocr-calibrated/*/*
+!results/ppocr-calibrated/*/*.csv
+!results/ppocr-calibrated/*/*.json
+!results/ppocr-calibrated/*/*.md

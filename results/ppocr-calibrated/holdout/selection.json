@@ -1,0 +1,55 @@
+{
+  "dataset": "TextOCR v0.1 validation",
+  "annotations_url": "https://dl.fbaipublicfiles.com/textvqa/data/textocr/TextOCR_0.1_val.json",
+  "annotation_sha256": "0d04c1c9f5ba99e90be5b0df9ab34f6237b3fbc55443f263133d5c49b6435918",
+  "images_url": "https://open-images-dataset.s3.amazonaws.com/train/",
+  "previous_selection_sha256": "e8b5343fdcfb560ca8baa002a034c53db9220b1c1ce39f8f041cf02dfebcdbfb",
+  "previous_pools": [
+    {
+      "rank_prefix": "retinex-textocr-val-v1:",
+      "candidate_images": 240,
+      "candidate_ids_sha256": "f9ae4067f6aedd6f8148de491caffc0926eac198cccfd14af6a9db1d2e0482ce"
+    },
+    {
+      "rank_prefix": "retinex-stroke-gate-holdout-v1:",
+      "candidate_images": 240,
+      "candidate_ids_sha256": "8a0591aa4edd3f5b62a1427d374b649049bd8cfd97e036db1c1435f1177490a9"
+    },
+    {
+      "rank_prefix": "retinex-stroke-roi-holdout-v1:",
+      "candidate_images": 240,
+      "candidate_ids_sha256": "c83d67dca4e0ea10295151145a19f78f637b4440c0e4b327979158e983c89d1d"
+    },
+    {
+      "rank_prefix": "retinex-text-rescue-holdout-v1:",
+      "candidate_images": 240,
+      "candidate_ids_sha256": "82c0811e9184de375ef5ef5e138764ffba86783330cee89bcded8e6abba4f2fd"
+    },
+    {
+      "rank_prefix": "retinex-ppocr-routing-holdout-v1:",
+      "candidate_images": 240,
+      "candidate_ids_sha256": "df7fe37994f77d3ab2d94b07a242667061fcdf97204b267c8b8abad859cd5ee0"
+    },
+    {
+      "rank_prefix": "retinex-ppocr-guard-holdout-v1:",
+      "candidate_images": 240,
+      "candidate_ids_sha256": "96710701d82e4f926a424cc2d557299d88375dc75917e6f5122b2dcc11a85669"
+    },
+    {
+      "rank_prefix": "retinex-ppocr-character-holdout-v1:",
+      "candidate_images": 240,
+      "candidate_ids_sha256": "947629c4bfe473c3ac5f9025b651c0b12ce633671c7be64271e052bb08b02a07"
+    }
+  ],
+  "excluded_prior_images": 1680,
+  "holdout_rank_prefix": "retinex-ppocr-calibrated-holdout-v1:",
+  "holdout_candidate_images": 240,
+  "holdout_candidate_ids_sha256": "02afbaab304dd5dfcb724cfd435edf026c196d6043bf5b3110ce316c5e281d85",
+  "eligible_images": 213,
+  "duplicate_distance_inclusive": 8,
+  "images_rejected_as_duplicates_before_cutoff": 0,
+  "selected_images": 96,
+  "minimum_selected_phash_distance": 12,
+  "cutoff_roi_median_luma": 0.2635725736618042,
+  "manifest_sha256": "cc177b9be2862ac51c0bda673fdb6fb00c96cb73573ea1e33803c18444267b91"
+}
