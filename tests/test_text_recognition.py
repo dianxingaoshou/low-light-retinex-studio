@@ -7,8 +7,11 @@ from PIL import Image
 
 from algorithms.text_views import prepare_rescue_views, prepare_text_views
 from ppocr_recognition import PPOCRUnavailable
-from text_recognition import (Engine, PPOCRPolicy, Reading, choose_ppocr_candidate, choose_reading, parse_tsv,
-                              read_text_with_ppocr, read_text_with_protection, read_text_with_rescue)
+from text_recognition import (
+    DEFAULT_PPOCR_POLICY, Engine, PPOCRPolicy, PPOCRReplacementGuard, Reading,
+    choose_ppocr_candidate, choose_reading, parse_tsv,
+    ppocr_replacement_difference, read_text_with_ppocr, read_text_with_protection, read_text_with_rescue,
+)
 
 
 class TextRecognitionTests(unittest.TestCase):
@@ -182,6 +185,64 @@ class TextRecognitionTests(unittest.TestCase):
                                          policy=policy)
         self.assertEqual(route.reason, "model_unavailable")
         self.assertIs(route.result, route.baseline)
+
+    def test_ppocr_nonempty_replacements_check_both_scores_and_character_difference(self):
+        # Use a fixed example policy to check the gate independently of calibration.
+        policy = PPOCRPolicy("raw", 60, 85, PPOCRReplacementGuard(45, 20, 0.5))
+        cases = [
+            ("", 0, "A-12", 60, "rescued"),
+            ("A-13", 45.1, "AW12", 98, "policy_declined"),
+            ("A-13", float("nan"), "AW12", 98, "policy_declined"),
+            ("A-13", 40, "AW12", 84.9, "low_confidence"),
+            ("A-13", 10, "a13", 99, "formatting_difference"),
+            ("A-13", 10, "B-78", 99, "replacement_disagreement"),
+            ("A-13", 20.1, "A-12", 99, "replacement_disagreement"),
+            ("A-13", 20, "A-12", 85, "rescued"),
+            ("A-13", 45, "AW12", 85, "rescued"),
+        ]
+        for before, tess_score, after, pp_score, reason in cases:
+            with self.subTest(before=before, tess_score=tess_score, after=after, pp_score=pp_score):
+                candidate = Reading("ppocr_raw", after, pp_score, 0)
+                expected = candidate if reason == "rescued" else None
+                self.assertEqual(
+                    choose_ppocr_candidate(Reading("raw", before, tess_score, 0), (candidate,), policy),
+                    (expected, reason),
+                )
+
+    def test_ppocr_cutoff_skips_inference_or_keeps_exact_first_result(self):
+        image = np.full((20, 36, 3), 0.2, dtype=np.float32)
+        engine = Engine(Path("fixed-test-engine"))
+        policy = PPOCRPolicy("raw", 60, 85, PPOCRReplacementGuard(45, 20, 0.5))
+        recognizer = Mock(return_value=("A-12", 99))
+        with patch("text_recognition.recognize", return_value=("A-13", 46, 0)):
+            route = read_text_with_ppocr(image, image, engine, ppocr=recognizer, policy=policy)
+        self.assertIs(route.result, route.baseline)
+        self.assertEqual((route.reason, route.ocr_calls), ("policy_declined", 0))
+        recognizer.assert_not_called()
+
+        with patch("text_recognition.recognize", return_value=("A-13", 45, 0)):
+            route = read_text_with_ppocr(image, image, engine, ppocr=recognizer, policy=policy)
+        self.assertIs(route.result, route.baseline)
+        self.assertEqual((route.reason, route.ocr_calls), ("replacement_disagreement", 1))
+        self.assertEqual(route.candidates[0].text, "A-12")
+
+        with patch("text_recognition.recognize", return_value=("", 0, 0)):
+            route = read_text_with_ppocr(image, image, engine, ppocr=recognizer, policy=policy)
+        self.assertEqual((route.reason, route.ocr_calls), ("rescued", 1))
+        self.assertTrue(route.result.needs_review)
+
+    def test_ppocr_edit_fraction_uses_the_longer_normalized_read(self):
+        self.assertEqual(ppocr_replacement_difference("Ａ-12", "a12"), (0, 0))
+        self.assertEqual(ppocr_replacement_difference("A-12", "a123"), (1, 0.25))
+        self.assertEqual(ppocr_replacement_difference("", ""), (0, 0))
+
+    def test_ppocr_default_preserves_one_character_differences(self):
+        baseline = Reading("raw", "A-13", 27, 0)
+        for text in ("A-12", "A-132", "A-1"):
+            with self.subTest(text=text):
+                candidate = Reading("ppocr_raw", text, 99, 0)
+                self.assertEqual(choose_ppocr_candidate(baseline, (candidate,), DEFAULT_PPOCR_POLICY),
+                                 (None, "replacement_disagreement"))
 
 
 if __name__ == "__main__":

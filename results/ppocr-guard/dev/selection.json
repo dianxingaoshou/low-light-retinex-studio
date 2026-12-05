@@ -1,0 +1,77 @@
+{
+  "policy": {
+    "input_mode": "raw",
+    "blank_confidence": 60,
+    "replacement_confidence": 60,
+    "replacement_guard": {
+      "tesseract_max": 60,
+      "single_edit_tesseract_max": -1,
+      "max_edit_fraction": 1
+    }
+  },
+  "development_summary": {
+    "kind": "guarded",
+    "input_mode": "raw",
+    "blank_confidence": 60,
+    "replacement_confidence": 60,
+    "tesseract_max": 60,
+    "single_edit_tesseract_max": -1,
+    "max_edit_fraction": 1,
+    "photographs": 192,
+    "chars": 1118,
+    "baseline_edits": 463,
+    "edits": 158,
+    "cer": 0.1413237924865832,
+    "baseline_exact": 80,
+    "exact": 126,
+    "ppocr_calls": 109,
+    "accepted": 84,
+    "blank_filled": 15,
+    "improved": 79,
+    "worsened": 2,
+    "exact_became_wrong": 0
+  },
+  "grid_size": 698,
+  "grid": {
+    "tesseract_max": [
+      25,
+      35,
+      45,
+      50,
+      55,
+      60
+    ],
+    "replacement_confidence": [
+      60,
+      75,
+      80,
+      85,
+      90,
+      95
+    ],
+    "max_edit_fraction": [
+      0.3333333333333333,
+      0.5,
+      0.6666666666666666,
+      1
+    ],
+    "single_edit_tesseract_max": [
+      -1,
+      10,
+      20,
+      30
+    ]
+  },
+  "objective": [
+    "minimum exact-to-wrong changes",
+    "minimum character edits",
+    "minimum worsened photographs",
+    "minimum PP-OCR calls",
+    "smaller maximum edit fraction",
+    "lower Tesseract score cap",
+    "lower single-edit Tesseract score cap",
+    "higher PP-OCR replacement score floor"
+  ],
+  "development_per_photo_sha256": "f328a7102c7dbf4b3dfd5a13a47ac0f00020d5a3291a181e11257959390b7105",
+  "policy_grid_sha256": "355b4f8ee4e8bc26c840763c7ff20f5abb5acf01ae1f22b28a2b6fed1cdc0ab6"
+}

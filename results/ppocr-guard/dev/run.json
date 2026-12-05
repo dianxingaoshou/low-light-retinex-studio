@@ -1,0 +1,35 @@
+{
+  "dataset": "TextOCR v0.1 validation, frozen source photographs",
+  "annotation_sha256": "0d04c1c9f5ba99e90be5b0df9ab34f6237b3fbc55443f263133d5c49b6435918",
+  "max_edge": 800,
+  "auto_parameters": {
+    "auto_strength": 1.0
+  },
+  "trigger_confidence": 70,
+  "system": "Windows",
+  "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+  "python": "3.12.6",
+  "numpy": "2.5.5",
+  "tesseract": "tesseract v5.4.0.20240606",
+  "tesseract_sha256": "babb405f4366b480d02cd8ff2bac8d497170f6c1711ce6f3d5d8bf0fb7fa6ed9",
+  "tesseract_model_sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+  "ppocr_source": "https://huggingface.co/PaddlePaddle/en_PP-OCRv5_mobile_rec_onnx/resolve/3fafbc3b5dcf93dd72add9f48368be8a3a2cd33b",
+  "ppocr_revision": "3fafbc3b5dcf93dd72add9f48368be8a3a2cd33b",
+  "ppocr_model_sha256": "b5f833dfc5d0eb71da397b4efa06ebeee9b431b690a47d6af40d77d8eabc557f",
+  "ppocr_config_sha256": "27e91d0582f40168aa218303c76e184bc78fa7a5d105aad0cfbad8458b441067",
+  "onnxruntime": "1.24.4",
+  "ocr_language": "eng",
+  "ocr_oem": 1,
+  "ocr_psm": 7,
+  "legacy_policy": {
+    "input_mode": "raw",
+    "blank_confidence": 60,
+    "replacement_confidence": 60
+  },
+  "phase": "development",
+  "photographs": 192,
+  "manifests_sha256": {
+    "text-rescue": "f3114f13e79f9a95c8e1b26def27124e4faef0a9939b368d4fcdd0b93b17ced6",
+    "ppocr-routing": "ac288d7a001bbc79565f2482838cb49aeef3ecf447ba4eb0a67e57a566e4e5a7"
+  }
+}

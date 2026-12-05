@@ -81,13 +81,30 @@ class RescueRoute:
 
 
 @dataclass(frozen=True)
+class PPOCRReplacementGuard:
+    """Additional requirements for replacing a nonempty first read."""
+
+    tesseract_max: float
+    single_edit_tesseract_max: float
+    max_edit_fraction: float
+
+    def allows_tesseract_score(self, score: float) -> bool:
+        return math.isfinite(score) and 0 <= score <= self.tesseract_max
+
+
+@dataclass(frozen=True)
 class PPOCRPolicy:
     input_mode: Literal["raw", "enhanced", "agree"]
     blank_confidence: float
     replacement_confidence: float
+    replacement_guard: PPOCRReplacementGuard | None = None
 
 
-DEFAULT_PPOCR_POLICY = PPOCRPolicy("raw", 60, 60)
+# Frozen on the development photographs in results/ppocr-guard/dev/selection.json.
+DEFAULT_PPOCR_POLICY = PPOCRPolicy(
+    "raw", 60, 60,
+    PPOCRReplacementGuard(tesseract_max=60, single_edit_tesseract_max=-1, max_edit_fraction=1),
+)
 
 
 def resolve_engine(executable=None, tessdata=None, language=None) -> Engine:
@@ -120,6 +137,20 @@ def resolve_engine(executable=None, tessdata=None, language=None) -> Engine:
 
 def text_key(text: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFKC", text).casefold() if c.isalnum())
+
+
+def ppocr_replacement_difference(first: str, second: str) -> tuple[int, float]:
+    """Return the unit-cost edit count and its fraction of the longer read."""
+    first, second = text_key(first), text_key(second)
+    previous = list(range(len(second) + 1))
+    for index, char in enumerate(first, 1):
+        current = [index]
+        for column, other in enumerate(second, 1):
+            current.append(min(current[-1] + 1, previous[column] + 1, previous[column - 1] + (char != other)))
+        previous = current
+    edits = previous[-1]
+    length = max(len(first), len(second))
+    return edits, edits / length if length else 0.0
 
 
 def _agreement_key(text: str) -> str:
@@ -303,7 +334,11 @@ def choose_ppocr_candidate(
     baseline: Reading, candidates: tuple[Reading, ...], policy: PPOCRPolicy,
 ) -> tuple[Reading | None, str]:
     """Decide whether a second recognizer has enough evidence to replace a weak read."""
-    threshold = policy.replacement_confidence if text_key(baseline.text) else policy.blank_confidence
+    has_baseline = bool(text_key(baseline.text))
+    threshold = policy.replacement_confidence if has_baseline else policy.blank_confidence
+    guard = policy.replacement_guard if has_baseline else None
+    if guard and not guard.allows_tesseract_score(baseline.confidence):
+        return None, "policy_declined"
     if len(candidates) != (2 if policy.input_mode == "agree" else 1) or any(
         len(text_key(reading.text)) < 2
         or not math.isfinite(reading.confidence)
@@ -317,6 +352,12 @@ def choose_ppocr_candidate(
         return None, "disagreement"
     if _agreement_key(selected.text) == _agreement_key(baseline.text):
         return None, "same_reading"
+    if guard:
+        edits, fraction = ppocr_replacement_difference(baseline.text, selected.text)
+        if edits == 0:
+            return None, "formatting_difference"
+        if fraction > guard.max_edit_fraction or (edits == 1 and baseline.confidence > guard.single_edit_tesseract_max):
+            return None, "replacement_disagreement"
     return selected, "rescued"
 
 
@@ -328,12 +369,14 @@ def read_text_with_ppocr(
     start = perf_counter()
     engine = engine or resolve_engine()
     baseline = _read_text_region(original, enhanced, engine, {})
-    if text_key(baseline.selected.text) and baseline.selected.confidence >= MIN_OCR_CONFIDENCE:
+    has_baseline = bool(text_key(baseline.selected.text))
+    if has_baseline and baseline.selected.confidence >= MIN_OCR_CONFIDENCE:
         return RescueRoute(baseline, baseline, (), "baseline_confident", 0, 0, perf_counter() - start)
     if engine.language != "eng":
         return RescueRoute(baseline, baseline, (), "unavailable", 0, 0, perf_counter() - start)
-    threshold = policy.replacement_confidence if text_key(baseline.selected.text) else policy.blank_confidence
-    if threshold > 100:
+    threshold = policy.replacement_confidence if has_baseline else policy.blank_confidence
+    guard = policy.replacement_guard if has_baseline else None
+    if threshold > 100 or (guard and not guard.allows_tesseract_score(baseline.selected.confidence)):
         return RescueRoute(baseline, baseline, (), "policy_declined", 0, 0, perf_counter() - start)
 
     from ppocr_recognition import PPOCRUnavailable, default_ppocr
@@ -365,7 +408,7 @@ def read_text_with_ppocr(
         return finish(reason)
     selected_image = images[selected.view.removeprefix("ppocr_")]
     evidence = prepare_protected_text_view(rgb_to_gray(selected_image))
-    review = len(candidates) == 1 or bool(text_key(baseline.selected.text))
+    review = len(candidates) == 1 or has_baseline
     result = TextResult(selected, selected, (*baseline.readings, *candidates), len(candidates),
                         review, evidence, perf_counter() - start)
     return finish(reason, result)

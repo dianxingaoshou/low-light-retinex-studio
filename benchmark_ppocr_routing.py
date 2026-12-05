@@ -25,11 +25,12 @@ from benchmark_stroke_gate import samples
 from benchmark_stroke_roi import enhance_run, make_fixture, score_reading
 from benchmark_text_rescue import analyze_pairs, summarize_latency, summarize_ocr
 from prepare_extended_textocr import ANNOTATIONS_HASH, ROOT
-from text_recognition import MIN_OCR_CONFIDENCE, _agreement_key, read_text_region, resolve_engine, text_key
+from text_recognition import MIN_OCR_CONFIDENCE, PPOCRPolicy, _agreement_key, read_text_region, resolve_engine, text_key
 
 
 THRESHOLDS = (50, 60, 70, 75, 80, 85, 90, 95, 97, 99, 101)
 INPUTS = ("raw", "enhanced", "agree")
+LEGACY_POLICY = PPOCRPolicy("raw", 60, 60)
 PROJECT = Path(__file__).resolve().parent
 DEV_MANIFEST = PROJECT / "results/text-rescue/holdout/manifest.csv"
 SOURCES = (
@@ -142,7 +143,7 @@ def compare_roi(run, roi, engine, recognizer, index, repeats):
 
     routes = (
         ("baseline", lambda: read_text_region(run.original[roi], run.output[roi], engine)),
-        ("rescue", lambda: read_run_text_region(run, roi, engine, ppocr=recognizer)),
+        ("rescue", lambda: read_run_text_region(run, roi, engine, ppocr=recognizer, policy=LEGACY_POLICY)),
     )
     times = {name: [] for name, _ in routes}
     candidate_times = []
@@ -234,8 +235,6 @@ def main():
         write_csv(args.output / "policy_grid.csv", ranked)
         details = dict(photographs=len(rows), threshold_grid=THRESHOLDS, development_rank_inputs=INPUTS)
     else:
-        from text_recognition import DEFAULT_PPOCR_POLICY
-
         compare_roi(warm, roi, engine, recognizer, 0, args.repeats)
         scores, timings = holdout(data, params, engine, recognizer, args.repeats)
         paired_ocr, paired_latency = analyze_pairs(scores, timings)
@@ -247,7 +246,7 @@ def main():
             ("outcomes.csv", [dict(outcome=k, photographs=v) for k, v in sorted(outcomes.items())]),
         ):
             write_csv(args.output / filename, rows)
-        details = dict(photographs=len(timings), policy=asdict(DEFAULT_PPOCR_POLICY),
+        details = dict(photographs=len(timings), policy=asdict(LEGACY_POLICY),
                        repeats=args.repeats, timing="warmed PP-OCR CPU session; balanced ROI order; no I/O or full enhancement")
     if hashes != {file: digest(PROJECT / file) for file in SOURCES} or manifest_hash != digest(args.manifest):
         raise ValueError("The benchmark code or input manifest changed during the run")
