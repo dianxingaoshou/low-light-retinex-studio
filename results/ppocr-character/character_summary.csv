@@ -1,0 +1,13 @@
+group,method,photographs,chars,baseline_edits,edits,cer,baseline_exact,exact,ppocr_calls,accepted,blank_filled,improved,false_replacements,exact_became_wrong,one_edit_eligible,one_edit_accepted
+all,legacy,96,533,240,96,0.1801125703564728,36,67,63,51,6,42,1,0,8,8
+all,character,96,533,240,99,0.18574108818011256,36,64,63,48,6,39,1,0,8,5
+blank,legacy,7,37,37,11,0.2972972972972973,0,4,7,6,6,6,0,0,0,0
+blank,character,7,37,37,11,0.2972972972972973,0,4,7,6,6,6,0,0,0,0
+eligible_one_edit,legacy,8,40,10,3,0.075,0,7,8,8,0,7,0,0,8,8
+eligible_one_edit,character,8,40,10,6,0.15,0,4,8,5,0,4,0,0,8,5
+substitution,legacy,3,17,3,0,0.0,0,3,3,3,0,3,0,0,3,3
+substitution,character,3,17,3,1,0.058823529411764705,0,2,3,2,0,2,0,0,3,2
+insertion,legacy,3,11,3,0,0.0,0,3,3,3,0,3,0,0,3,3
+insertion,character,3,11,3,2,0.18181818181818182,0,1,3,1,0,1,0,0,3,1
+deletion,legacy,2,12,4,3,0.25,0,1,2,2,0,1,0,0,2,2
+deletion,character,2,12,4,3,0.25,0,1,2,2,0,1,0,0,2,2

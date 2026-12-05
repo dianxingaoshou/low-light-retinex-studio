@@ -1,0 +1,16 @@
+group,method,photographs,chars,edits,cer,exact,empty,ppocr_calls,accepted,improved_vs_baseline,false_replacements,exact_became_wrong,blank_filled,blank_became_exact
+all,baseline,96,533,240,0.450281425891182,36,7,0,0,0,0,0,0,0
+all,legacy,96,533,96,0.1801125703564728,67,1,63,51,42,1,0,6,4
+all,guarded,96,533,99,0.18574108818011256,64,1,63,48,39,1,0,6,4
+triggered,baseline,63,368,232,0.6304347826086957,7,7,0,0,0,0,0,0,0
+triggered,legacy,63,368,88,0.2391304347826087,38,1,63,51,42,1,0,6,4
+triggered,guarded,63,368,91,0.24728260869565216,35,1,63,48,39,1,0,6,4
+weak_nonempty,baseline,56,331,195,0.5891238670694864,7,0,0,0,0,0,0,0,0
+weak_nonempty,legacy,56,331,77,0.2326283987915408,34,0,56,45,36,1,0,0,0
+weak_nonempty,guarded,56,331,80,0.24169184290030213,31,0,56,42,33,1,0,0,0
+blank,baseline,7,37,37,1.0,0,7,0,0,0,0,0,0,0
+blank,legacy,7,37,11,0.2972972972972973,4,1,7,6,6,0,0,6,4
+blank,guarded,7,37,11,0.2972972972972973,4,1,7,6,6,0,0,6,4
+not_triggered,baseline,33,165,8,0.048484848484848485,29,0,0,0,0,0,0,0,0
+not_triggered,legacy,33,165,8,0.048484848484848485,29,0,0,0,0,0,0,0,0
+not_triggered,guarded,33,165,8,0.048484848484848485,29,0,0,0,0,0,0,0,0
