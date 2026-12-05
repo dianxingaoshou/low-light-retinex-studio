@@ -1,0 +1,18 @@
+{
+  "dataset": "TextOCR v0.1 validation",
+  "annotations_url": "https://dl.fbaipublicfiles.com/textvqa/data/textocr/TextOCR_0.1_val.json",
+  "annotation_sha256": "0d04c1c9f5ba99e90be5b0df9ab34f6237b3fbc55443f263133d5c49b6435918",
+  "images_url": "https://open-images-dataset.s3.amazonaws.com/train/",
+  "holdout_rank_prefix": "retinex-stroke-gate-holdout-v1:",
+  "holdout_candidate_images": 240,
+  "development_rank_prefix": "retinex-textocr-val-v1:",
+  "excluded_development_ids": 240,
+  "prior_candidate_ids_sha256": "f9ae4067f6aedd6f8148de491caffc0926eac198cccfd14af6a9db1d2e0482ce",
+  "holdout_candidate_ids_sha256": "8a0591aa4edd3f5b62a1427d374b649049bd8cfd97e036db1c1435f1177490a9",
+  "eligible_images": 200,
+  "duplicate_distance_inclusive": 8,
+  "images_rejected_as_duplicates_before_cutoff": 0,
+  "selected_images": 96,
+  "cutoff_roi_median_luma": 0.21696078777313232,
+  "manifest_sha256": "940924481e8f9c72d5d0953fc629681a31a8895ddbca7ed3e29087e5a0eceb04"
+}

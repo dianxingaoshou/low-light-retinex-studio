@@ -1,0 +1,43 @@
+{
+  "dataset": "TextOCR v0.1 validation",
+  "samples": 96,
+  "manifest_sha256": "940924481e8f9c72d5d0953fc629681a31a8895ddbca7ed3e29087e5a0eceb04",
+  "annotation_sha256": "0d04c1c9f5ba99e90be5b0df9ab34f6237b3fbc55443f263133d5c49b6435918",
+  "source_sha256": {
+    "algorithms/fusion.py": "faf9b4d9b3daf77fe3eb1e63bbca5108a4a866fbb651558501b34cecfa84807d",
+    "algorithms/stroke_protection.py": "faa0943afb0117d782cc95c458081b536ce86a12cbefdb849b2ac349293384db",
+    "algorithms/adaptive.py": "c160dbc80f126cbde7c3299690303e2cb342ac082a437d2ee616948c123af7fd",
+    "text_recognition.py": "d68b7625fdcb68ede6589e59885d3d74957a2f092fbd872a9e3f83a821e5fe9d",
+    "algorithms/text_views.py": "6d091183e1fa9b308c75179e2397bf1a7acfc228913f431f61f71e5bdbb01049"
+  },
+  "methods": {
+    "off": false,
+    "legacy": true,
+    "gated": "gated"
+  },
+  "auto_parameters": {
+    "auto_strength": 1.0
+  },
+  "max_edge": 800,
+  "repeats": 2,
+  "timing": "warmed; six method orders cycled across photos, reversed every repeat; excludes image I/O and resizing",
+  "four_view_total": "fresh-cache enhancement median plus one fixed four-view OCR pass",
+  "bootstrap": {
+    "unit": "source photograph",
+    "seed": 117,
+    "draws": 5000
+  },
+  "system": "Windows",
+  "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+  "python": "3.12.6",
+  "numpy": "2.5.5",
+  "pillow": "12.3.0",
+  "tesseract": "tesseract v5.4.0.20240606",
+  "tesseract_sha256": "babb405f4366b480d02cd8ff2bac8d497170f6c1711ce6f3d5d8bf0fb7fa6ed9",
+  "model_sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+  "openblas_threads": 1,
+  "numba_threads": 1,
+  "ocr_threads": 1,
+  "ocr_oem": 1,
+  "ocr_psm": 7
+}

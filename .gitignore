@@ -22,6 +22,7 @@ results/*
 !results/text-recovery/
 !results/stroke-protection/
 !results/stroke-extended/
+!results/stroke-gated/
 results/*/*
 !results/*/*.md
 !results/*/*.csv
@@ -60,3 +61,8 @@ results/stroke-extended/*/*/*
 !results/stroke-extended/*/*/*.csv
 !results/stroke-extended/*/*/*.json
 !results/stroke-extended/*/*/*.md
+!results/stroke-gated/*/
+results/stroke-gated/*/*
+!results/stroke-gated/*/*.csv
+!results/stroke-gated/*/*.json
+!results/stroke-gated/*/*.md

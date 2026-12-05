@@ -1,6 +1,6 @@
 # 自动增强中的文字笔画保护
 
-桌面和 CLI 默认使用 `auto`。笔画保护在生成整图结果时自动运行，用户导入夜间标牌或设备铭牌照片就能看到效果。框选一行后可用现有「识读选区」功能读取同一增强图。增强在 CPU 上离线进行，识读需要本机 Tesseract 和语言文件。
+这里记录提交 `43bd104` 的初版笔画保护。桌面和 CLI 的当前自动增强已采用按置信度启用的策略，可在对应报告查看新的实拍对照。增强在 CPU 上离线进行，框选后使用本机 Tesseract 识读。[当前门控和实拍结果](../stroke-gated/README.md)
 
 ## 论文依据与算法
 
@@ -14,7 +14,7 @@ Chengpei Xu 等的 *Seeing Text Clearly in the Dark: Unifying Localization and E
 
 ## 对照试验
 
-逐张配对比较自动增强的笔画保护关闭与开启，曝光、区域 CNN 去噪、自动白平衡、OCR 模型等共用相同设置。关闭保护对应加入模块前的自动增强（`ba3c1a6`），开启为桌面和 CLI 当前默认。保护的固定阈值和幅度在本轮运行前设定，未用实测转录调参。MILL 与 ESTR 都曾用于前序功能评估，本轮属于固定测试集回归。
+逐张配对比较自动增强的笔画保护关闭与开启，曝光、区域 CNN 去噪、自动白平衡、OCR 模型等共用相同设置。关闭保护对应加入模块前的自动增强（`ba3c1a6`），开启对应该版本的笔画保护（`43bd104`）。保护的固定阈值和幅度在本轮运行前设定，未用实测转录调参。MILL 与 ESTR 都曾用于前序功能评估，本轮属于固定测试集回归。
 
 - **MILL-s 整图。** 8 个实物场景，由 Nikon D5200 和 Samsung Galaxy S7 在不同照度拍摄。使用官方测试的 159 张 600 × 400 低照帧和对应最高照度参照，以 RGB PSNR、SSIM、CIE76 色差和处理时延为主。公开逐图差值、设备和照度分组以及按物理场景聚合的差值。同场景的设备和照度重复拍摄应作为相关观测。[固定测试范围](../mill/data/README.md) · [MILL 论文，CVPR Findings 2026](https://openaccess.thecvf.com/content/CVPR2026F/papers/Pilligua_Evaluating_Low-Light_Image_Enhancement_Across_Multiple_Intensity_Levels_CVPRF_2026_paper.pdf#page=1)
 - **MILL-s 识读。** 两种方案先增强完整图，再裁切已冻结的 10 个文字框。不同设备和照度合计 99 个框与帧组合，来自 3 个物理场景。裁切后以相同的灰度转换和双三次插值放大 3 倍，再识读同一坐标。该组主要用于观察背景、光源和曝光一起变化时的识读差异。[固定标注](../mill-ocr/annotations.csv)

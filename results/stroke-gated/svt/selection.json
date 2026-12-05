@@ -1,0 +1,18 @@
+{
+  "dataset": "Bekhouche/SVT_STR",
+  "revision": "be1df69b7cbc16f0a4deefbd82ca3e4b89d339cb",
+  "file": "data/test-00000-of-00001-6be831af3395fbf6.parquet",
+  "file_sha256": "33e589665288546c4cd28cede42ec3c41916183893ef9252eacb5e0eb82a967a",
+  "official_split": "test",
+  "test_records": 647,
+  "eligible": 647,
+  "selected": 64,
+  "selection": "Median decoded RGB luma, darkest first, tie broken by source row index",
+  "duplicate_pixel_candidates_skipped": 0,
+  "near_duplicate_candidates_skipped": 0,
+  "phash_max_duplicate_distance": 8,
+  "luma_min": 0.03635686635971069,
+  "luma_max": 0.16949020326137543,
+  "luma_median": 0.1352705955505371,
+  "manifest_sha256": "73f6e64e9225e53ab730f219889da13873853f7e941433397b7c8570cc24c58f"
+}
