@@ -24,8 +24,8 @@ from benchmark_mill_ocr import MODEL_SHA256, digest, write_csv
 from benchmark_stroke_gate import samples
 from benchmark_stroke_protection import summarize_ocr, text_score
 from prepare_extended_textocr import ANNOTATIONS_HASH, ROOT
-from processing import Run, protected_text_luma, read_run_text_region
-from text_recognition import Reading, read_text_region, recognize, resolve_engine, text_key
+from processing import Run, protected_text_luma
+from text_recognition import Reading, read_text_region, read_text_with_protection, recognize, resolve_engine, text_key
 
 
 BOOTSTRAP_SEED = 648
@@ -114,7 +114,7 @@ def compare_roi(run, roi, engine, index, repeats):
     original, output = run.original[roi], run.output[roi]
     callbacks = (
         ("baseline", lambda: read_text_region(original, output, engine)),
-        ("guarded", lambda: read_run_text_region(run, roi, engine)),
+        ("guarded", lambda: read_text_with_protection(original, output, lambda: protected_text_luma(run, roi), engine)),
     )
     elapsed = {name: [] for name, _ in callbacks}
     candidates = []

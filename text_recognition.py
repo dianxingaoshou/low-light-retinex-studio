@@ -17,10 +17,11 @@ from time import perf_counter
 import numpy as np
 from PIL import Image
 
-from algorithms.text_views import prepare_protected_text_view, prepare_text_views
+from algorithms.text_views import prepare_protected_text_view, prepare_rescue_views, prepare_text_views
 
 
 MIN_OCR_CONFIDENCE = 70
+MIN_RESCUE_CONFIDENCE = 80
 
 
 @dataclass(frozen=True)
@@ -61,6 +62,17 @@ class TextRoute:
     result: TextResult
     protected: Reading | None
     reason: str
+    candidate_seconds: float
+    seconds: float
+
+
+@dataclass(frozen=True)
+class RescueRoute:
+    baseline: TextResult
+    result: TextResult
+    candidates: tuple[Reading, ...]
+    reason: str
+    ocr_calls: int
     candidate_seconds: float
     seconds: float
 
@@ -148,8 +160,12 @@ def choose_reading(readings: tuple[Reading, ...]) -> tuple[Reading, Reading, int
     return top, confidence_only, votes, review
 
 
-def _read_view(name, image, engine, observations):
-    digest = (image.size, image.mode, hashlib.sha256(image.tobytes()).digest())
+def _image_digest(image):
+    return image.size, image.mode, hashlib.sha256(image.tobytes()).digest()
+
+
+def _read_view(name, image, engine, observations, digest=None):
+    digest = _image_digest(image) if digest is None else digest
     distinct = digest not in observations
     if distinct:
         observations[digest] = recognize(image, engine)
@@ -211,3 +227,54 @@ def read_text_with_protection(
     result = replace(baseline, selected=replace(protected, text=baseline.selected.text),
                      readings=(*baseline.readings, protected), evidence=image)
     return finish("accepted", protected, result)
+
+
+def read_text_with_rescue(
+    original: np.ndarray, enhanced: np.ndarray,
+    protection: Callable[[], np.ndarray | None] | None,
+    engine: Engine | None = None,
+) -> RescueRoute:
+    """Retry weak OCR only when two distinct preprocessing views agree."""
+    start = perf_counter()
+    engine = engine or resolve_engine()
+    observations = {}
+    baseline = _read_text_region(original, enhanced, engine, observations)
+    if protection is None:
+        return RescueRoute(baseline, baseline, (), "unavailable", 0, 0, perf_counter() - start)
+    if text_key(baseline.selected.text) and baseline.selected.confidence >= MIN_OCR_CONFIDENCE:
+        return RescueRoute(baseline, baseline, (), "baseline_confident", 0, 0, perf_counter() - start)
+
+    candidate_start = perf_counter()
+    candidates = []
+    calls = 0
+
+    def finish(reason, result=baseline):
+        now = perf_counter()
+        return RescueRoute(baseline, result, tuple(candidates), reason, calls, now - candidate_start, now - start)
+
+    try:
+        gray, binary = prepare_rescue_views(original, enhanced, protection())
+    except (ValueError, OSError):
+        return finish("candidate_error")
+    digests = _image_digest(gray), _image_digest(binary)
+    if digests[0] == digests[1]:
+        return finish("identical_views")
+
+    for name, image, digest in zip(("rescue_gray", "rescue_binary"), (gray, binary), digests):
+        calls += int(digest not in observations)
+        try:
+            reading = _read_view(name, image, engine, observations, digest)
+        except (ValueError, OSError):
+            return finish("candidate_error")
+        candidates.append(reading)
+        if not text_key(reading.text) or not reading.confidence >= MIN_RESCUE_CONFIDENCE:
+            return finish("low_confidence")
+
+    if _agreement_key(candidates[0].text) != _agreement_key(candidates[1].text):
+        return finish("disagreement")
+    selected = max(candidates, key=lambda reading: reading.confidence)
+    evidence = gray if selected.view == "rescue_gray" else binary
+    readings = (*baseline.readings, *candidates)
+    result = TextResult(selected, max((r for r in readings if text_key(r.text)), key=lambda r: r.confidence),
+                        readings, len(candidates), False, evidence, perf_counter() - start)
+    return finish("rescued", result)

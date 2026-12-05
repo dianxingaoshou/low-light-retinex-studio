@@ -9,7 +9,7 @@ from .filters import box_filter
 
 MAX_LINE_DIMENSION = 1400
 LABELS = {"raw": "原图", "enhanced": "原增强", "local": "局部对比", "binary": "笔画与背景分离",
-          "protected": "选区笔画保护"}
+          "protected": "选区笔画保护", "rescue_gray": "补救灰度", "rescue_binary": "补救局部二值"}
 
 
 def _resize_luma(luma, size):
@@ -33,6 +33,31 @@ def _line_size(shape):
 def prepare_protected_text_view(luma: np.ndarray) -> Image.Image:
     """Create a fifth grayscale view with the same geometry as the ordinary enhancement."""
     return _padded(_resize_luma(luma, _line_size(luma.shape)))
+
+
+def _contrast_with_dark_ink(plane):
+    """Normalize polarity and widen the useful range with a fixed gain limit."""
+    low, high = np.percentile(plane, (5, 95))
+    midpoint = (low + high) / 2
+    edge = np.r_[plane[0], plane[-1], plane[:, 0], plane[:, -1]]
+    direction = 1 if np.median(edge) >= midpoint else -1
+    return np.clip(0.5 + direction * (plane - midpoint) / max(high - low, 0.12), 0, 1)
+
+
+def prepare_rescue_views(
+    original: np.ndarray, enhanced: np.ndarray, protected_luma: np.ndarray | None,
+) -> tuple[Image.Image, Image.Image]:
+    """Pair contrast-stretched enhanced grayscale with locally thresholded raw luma."""
+    size = _line_size(original.shape[:2])
+    enhanced_luma = rgb_to_gray(enhanced) if protected_luma is None else protected_luma
+    contrast = _contrast_with_dark_ink(_resize_luma(enhanced_luma, size))
+    raw = _contrast_with_dark_ink(_resize_luma(rgb_to_gray(original), size))
+    radius = min(32, max(3, round(size[1] / 4)))
+    mean = box_filter(raw, radius)
+    std = np.sqrt(np.maximum(box_filter(raw * raw, radius) - mean * mean, 0))
+    threshold = mean * (1 + 0.20 * (std / 0.5 - 1))
+    binary = (raw >= threshold).astype(np.float32)
+    return _padded(contrast), _padded(binary)
 
 
 def prepare_text_views(original: np.ndarray, enhanced: np.ndarray) -> dict[str, Image.Image]:

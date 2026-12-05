@@ -4,8 +4,8 @@ from unittest.mock import Mock, patch
 import numpy as np
 from PIL import Image
 
-from algorithms.text_views import prepare_text_views
-from text_recognition import Reading, choose_reading, parse_tsv, read_text_with_protection
+from algorithms.text_views import prepare_rescue_views, prepare_text_views
+from text_recognition import Reading, choose_reading, parse_tsv, read_text_with_protection, read_text_with_rescue
 
 
 class TextRecognitionTests(unittest.TestCase):
@@ -84,6 +84,62 @@ class TextRecognitionTests(unittest.TestCase):
               patch("text_recognition.recognize", return_value=("EXIT", 90, 0)) as ocr):
             route = read_text_with_protection(None, None, candidate, object())
         self.assertEqual(route.reason, "unchanged")
+        self.assertIs(route.result, route.baseline)
+        self.assertEqual(ocr.call_count, 4)
+
+    def test_rescue_views_share_geometry_and_use_different_pixel_transforms(self):
+        image = np.broadcast_to(np.linspace(0.08, 0.3, 36, dtype=np.float32)[None, :, None],
+                                (20, 36, 3)).copy()
+        image[4:16, 12:15] -= 0.05
+        gray, binary = prepare_rescue_views(image, image, None)
+        self.assertEqual(gray.size, binary.size)
+        self.assertGreater(np.unique(gray).size, 2)
+        self.assertEqual(set(np.unique(binary)), {0, 255})
+
+    def test_weak_baseline_is_replaced_only_by_two_matching_confident_readings(self):
+        views = {name: Image.new("L", (8, 8), idx)
+                 for idx, name in enumerate(("raw", "enhanced", "local", "binary"))}
+        gray, binary = Image.new("L", (8, 8), 6), Image.new("L", (8, 8), 7)
+        original = [("A-10", 61, 0)] * 4
+        cases = [
+            (("A-18", 92, 0), ("A-18", 85, 0), "rescued", 2),
+            (("A-18", 92, 0), ("A18", 86, 0), "disagreement", 2),
+            (("A-18", 79, 0), ("A-18", 92, 0), "low_confidence", 1),
+            (("A-18", 92, 0), ("A-18", 79, 0), "low_confidence", 2),
+            (("A-18", 92, 0), ValueError("failed OCR"), "candidate_error", 2),
+        ]
+        for first, second, reason, calls in cases:
+            with (self.subTest(reason=reason),
+                  patch("text_recognition.prepare_text_views", return_value=views),
+                  patch("text_recognition.prepare_rescue_views", return_value=(gray, binary)),
+                  patch("text_recognition.recognize", side_effect=[*original, first, second])):
+                route = read_text_with_rescue(None, None, lambda: None, object())
+                self.assertEqual(route.reason, reason)
+                self.assertEqual(route.ocr_calls, calls)
+                if reason == "rescued":
+                    self.assertEqual(route.result.selected.text, "A-18")
+                    self.assertFalse(route.result.needs_review)
+                    self.assertIs(route.result.evidence, gray)
+                else:
+                    self.assertIs(route.result, route.baseline)
+
+    def test_rescue_does_not_retry_strong_baselines_or_two_identical_images(self):
+        views = {name: Image.new("L", (8, 8), idx)
+                 for idx, name in enumerate(("raw", "enhanced", "local", "binary"))}
+        candidate = Mock()
+        with (patch("text_recognition.prepare_text_views", return_value=views),
+              patch("text_recognition.recognize", return_value=("EXIT", 70, 0))):
+            route = read_text_with_rescue(None, None, candidate, object())
+        self.assertEqual(route.reason, "baseline_confident")
+        self.assertIs(route.result, route.baseline)
+        candidate.assert_not_called()
+
+        same = Image.new("L", (8, 8), 6)
+        with (patch("text_recognition.prepare_text_views", return_value=views),
+              patch("text_recognition.prepare_rescue_views", return_value=(same, same.copy())),
+              patch("text_recognition.recognize", return_value=("", 0, 0)) as ocr):
+            route = read_text_with_rescue(None, None, candidate, object())
+        self.assertEqual(route.reason, "identical_views")
         self.assertIs(route.result, route.baseline)
         self.assertEqual(ocr.call_count, 4)
 

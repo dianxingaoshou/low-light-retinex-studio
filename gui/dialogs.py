@@ -17,61 +17,57 @@ from .controls import muted_label
 
 
 _TEXT_ROUTES = {
-    "accepted": "读法一致，显示选区的笔画保护图。",
-    "unchanged": "选区未出现可用的笔画保护改动，沿用原增强。",
-    "unavailable": "选区沿用原增强。",
-    "baseline_review": "原读法需核对，沿用原增强。",
-    "low_confidence": "比对置信度不足，沿用原增强。",
-    "disagreement": "两种读法不一致，沿用原增强。",
-    "lower_confidence": "笔画保护的读法置信度较低，沿用原增强。",
-    "candidate_error": "笔画保护图未完成识读，沿用原增强。",
+    "rescued": "两种预处理读法一致，已采纳复核结果。",
+    "baseline_confident": "原识读达到置信度要求，保留原结果。",
+    "unavailable": "保留原识读结果。",
+    "identical_views": "两种预处理图相同，保留原识读结果。",
+    "low_confidence": "补救读法的置信度不足，保留原识读结果。",
+    "disagreement": "两种补救读法不同，保留原识读结果。",
+    "candidate_error": "补救识读未完成，保留原识读结果。",
 }
 
 
 class TextReadingDialog(QDialog):
     def __init__(self, selection, parent):
         super().__init__(parent)
-        baseline = selection.baseline
-        evidence_result = selection.result if selection.reason == "accepted" else baseline
+        result = selection.result
         self.setWindowTitle("选区文字识读")
         self.resize(510, 400)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(16, 16, 16, 16)
         layout.setSpacing(10)
 
-        if not baseline.selected.text:
+        if not result.selected.text:
             status = "未读出文字，可重新框选完整的一行。"
-        elif baseline.needs_review:
+        elif result.needs_review:
             status = "待核对。建议对照下方选区和各候选读法。"
         else:
-            status = f"有 {baseline.agreement} 种处理得到相同的候选读法。"
+            status = f"有 {result.agreement} 种处理得到相同的候选读法。"
         layout.addWidget(muted_label(status))
         layout.addWidget(muted_label(_TEXT_ROUTES[selection.reason]))
 
-        selected = QLineEdit(baseline.selected.text)
+        selected = QLineEdit(result.selected.text)
         selected.setAccessibleName("候选读法")
         selected.setPlaceholderText("暂无候选")
         selected.setReadOnly(True)
         layout.addWidget(selected)
 
-        layout.addWidget(muted_label(f"候选来自「{LABELS[baseline.selected.view]}」"))
+        layout.addWidget(muted_label(f"候选来自「{LABELS[result.selected.view]}」"))
         evidence = QLabel()
         evidence.setAlignment(Qt.AlignCenter)
-        pixmap = QPixmap.fromImage(qimage(np.asarray(evidence_result.evidence)))
+        pixmap = QPixmap.fromImage(qimage(np.asarray(result.evidence)))
         evidence.setPixmap(pixmap.scaled(460, 140, Qt.KeepAspectRatio, Qt.SmoothTransformation))
         layout.addWidget(evidence)
 
         layout.addWidget(muted_label("各处理结果"))
         readings = QPlainTextEdit()
         readings.setReadOnly(True)
-        observations = baseline.readings
-        if selection.protected is not None:
-            observations = (*observations, selection.protected)
+        observations = (*selection.baseline.readings, *selection.candidates)
         readings.setPlainText("\n".join(
             f"{LABELS[item.view]}　{item.text or '未读出'}" + (f"（{item.confidence:.0f}）" if item.text else "")
             for item in observations
         ))
-        readings.setMinimumHeight(4 * readings.fontMetrics().lineSpacing() + 20)
+        readings.setMinimumHeight(len(observations) * readings.fontMetrics().lineSpacing() + 20)
         layout.addWidget(readings, 1)
 
         buttons = QDialogButtonBox(QDialogButtonBox.Close)
@@ -79,8 +75,8 @@ class TextReadingDialog(QDialog):
         buttons.rejected.connect(self.reject)
         copy = buttons.addButton("复制文字", QDialogButtonBox.ActionRole)
         copy.setProperty("primary", True)
-        copy.setEnabled(bool(baseline.selected.text))
-        copy.clicked.connect(lambda: QApplication.clipboard().setText(baseline.selected.text))
+        copy.setEnabled(bool(result.selected.text))
+        copy.clicked.connect(lambda: QApplication.clipboard().setText(result.selected.text))
         layout.addWidget(buttons)
 
 
