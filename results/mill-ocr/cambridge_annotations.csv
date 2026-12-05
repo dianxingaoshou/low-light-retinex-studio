@@ -1,0 +1,15 @@
+device,scene,roi_id,x,y,width,height,text
+Canon,Cambridge-01,title_first,150,32,51,31,THE
+Canon,Cambridge-01,title_second,145,54,186,54,BIGGEST
+Canon,Cambridge-01,title_third,220,92,116,62,BEAR
+Canon,Cambridge-01,author,279,199,47,18,Adam Relf
+Canon,Cambridge-01,publisher,201,213,74,12,SCHOLASTIC
+Canon,Cambridge-02,software,264,206,31,9,Software
+Canon,Cambridge-02,engineering,259,214,41,10,Engineering
+Canon,Cambridge-02,java,239,237,43,12,Absolute Java
+Canon,Cambridge-02,programming_language,205,261,84,11,PROGRAMMING LANGUAGE
+Canon,Cambridge-02,pragmatics,224,269,50,9,PRAGMATICS
+Canon,Cambridge-02,lamp_logo,692,193,27,10,OSRAM
+Canon,Cambridge-03,bottle_logo,638,309,35,15,care
+Canon,Cambridge-04,cover_first,479,447,50,14,WORLD
+Canon,Cambridge-04,cover_second,479,458,49,11,JOURNEY

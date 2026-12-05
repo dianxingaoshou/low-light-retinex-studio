@@ -9,7 +9,7 @@ import numpy as np
 from .adaptive import enhance_adaptive
 from .color import gray_to_rgb
 from .exposure_correction import enhance_cnn, enhance_constrained_cnn, enhance_rule
-from .fusion import enhance_local_cnn, enhance_local_rule, enhance_unified
+from .fusion import enhance_local_cnn, enhance_local_rule, enhance_split_chroma, enhance_unified
 from .histogram import apply_luminance_map, clahe, equalize_histogram, gamma_correction
 from .proposed import StageCache, enhance_retinex
 from .retinex import multiscale_retinex
@@ -118,6 +118,12 @@ REGIONAL_PARAMETERS = (
                "按区域调节亮度和彩噪平滑；0 恢复原自动融合输出。"),
     )),
 ) + FUSION_PARAMETERS
+SPLIT_PARAMETERS = (
+    ("亮度与色度分离去噪", (
+        Number("chroma_strength", "独立彩噪抑制", 1.0, 0.0, 1.0, 0.05,
+               "提高彩噪较重处的色度平滑。0 还原区域 CNN；亮度去噪和曝光保持一致。"),
+    )),
+) + REGIONAL_PARAMETERS
 PROPOSED_PARAMETERS = (
     ("光照估计", (
         Number("radius_small", "小尺度半径", 8, 1, 128, 1),
@@ -152,6 +158,7 @@ ALGORITHMS = {
     "adaptive_unified": Algorithm("自适应 Retinex · 自动融合", FUSION_PARAMETERS, enhance_unified),
     "unified_local_rule": Algorithm("自动融合 · 区域规则去噪", REGIONAL_PARAMETERS, enhance_local_rule),
     "unified_local_cnn": Algorithm("自动融合 · 区域 CNN 去噪", REGIONAL_PARAMETERS, enhance_local_cnn),
+    "unified_split_chroma": Algorithm("自动融合 · 亮度色度分离去噪", SPLIT_PARAMETERS, enhance_split_chroma),
     "exposure_rule": Algorithm("规则曝光校正 · Retinex", EXPOSURE_PARAMETERS, enhance_rule),
     "exposure_cnn": Algorithm("轻量 CNN 曝光校正 · Retinex", EXPOSURE_PARAMETERS, enhance_cnn),
     "constrained_cnn": Algorithm("规则约束 CNN · Retinex", EXPOSURE_PARAMETERS, enhance_constrained_cnn),

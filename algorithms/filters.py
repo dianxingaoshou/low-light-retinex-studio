@@ -95,9 +95,17 @@ def guided_filter_scales(
     guide: np.ndarray, source: np.ndarray, radii: Sequence[int], epsilon: float
 ) -> Iterator[np.ndarray]:
     """Grayscale guidance with a shared initial statistics table."""
-    statistics = np.stack((guide, source, guide * guide, guide * source), axis=-1)
+    self_guided = guide is source
+    if self_guided:
+        statistics = np.stack((guide, guide * guide), axis=-1)
+    else:
+        statistics = np.stack((guide, source, guide * guide, guide * source), axis=-1)
     for radius, means in zip(radii, box_means(statistics, radii)):
-        mean_g, mean_p, mean_gg, mean_gp = np.moveaxis(means, -1, 0)
+        if self_guided:
+            mean_g, mean_gg = np.moveaxis(means, -1, 0)
+            mean_p, mean_gp = mean_g, mean_gg
+        else:
+            mean_g, mean_p, mean_gg, mean_gp = np.moveaxis(means, -1, 0)
         variance = np.maximum(mean_gg - mean_g * mean_g, 0)
         a = (mean_gp - mean_g * mean_p) / (variance + epsilon)
         b = mean_p - a * mean_g

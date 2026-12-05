@@ -1,0 +1,71 @@
+device,scene,level,roi,method,reference,recognized,reference_normalized,recognized_normalized,characters,edits,exact
+Canon,Cambridge-01,11,title_first,reference,THE,yHE,the,yhe,3,1,0
+Canon,Cambridge-01,11,title_second,reference,BIGGEST,QiGGE ss,biggest,qiggess,7,2,0
+Canon,Cambridge-01,11,title_third,reference,BEAR,Bray,bear,bray,4,2,0
+Canon,Cambridge-01,11,author,reference,Adam Relf,Adam Retf,adamrelf,adamretf,8,1,0
+Canon,Cambridge-01,11,publisher,reference,SCHOLASTIC,OLASTIC.,scholastic,olastic,10,3,0
+Canon,Cambridge-01,1,title_first,raw,THE,,the,,3,3,0
+Canon,Cambridge-01,1,title_second,raw,BIGGEST,,biggest,,7,7,0
+Canon,Cambridge-01,1,title_third,raw,BEAR,Belay,bear,belay,4,2,0
+Canon,Cambridge-01,1,author,raw,Adam Relf,Adam Reif,adamrelf,adamreif,8,1,0
+Canon,Cambridge-01,1,publisher,raw,SCHOLASTIC,,scholastic,,10,10,0
+Canon,Cambridge-01,1,title_first,unified_local_cnn,THE,,the,,3,3,0
+Canon,Cambridge-01,1,title_second,unified_local_cnn,BIGGEST,,biggest,,7,7,0
+Canon,Cambridge-01,1,title_third,unified_local_cnn,BEAR,RB:,bear,rb,4,4,0
+Canon,Cambridge-01,1,author,unified_local_cnn,Adam Relf,Adam Relf,adamrelf,adamrelf,8,0,1
+Canon,Cambridge-01,1,publisher,unified_local_cnn,SCHOLASTIC,OLASTIC,scholastic,olastic,10,3,0
+Canon,Cambridge-01,1,title_first,unified_split_chroma,THE,,the,,3,3,0
+Canon,Cambridge-01,1,title_second,unified_split_chroma,BIGGEST,,biggest,,7,7,0
+Canon,Cambridge-01,1,title_third,unified_split_chroma,BEAR,PB,bear,pb,4,4,0
+Canon,Cambridge-01,1,author,unified_split_chroma,Adam Relf,Adam Relf,adamrelf,adamrelf,8,0,1
+Canon,Cambridge-01,1,publisher,unified_split_chroma,SCHOLASTIC,OLASTIC,scholastic,olastic,10,3,0
+Canon,Cambridge-01,1,title_first,multinex_nano,THE,SHE,the,she,3,1,0
+Canon,Cambridge-01,1,title_second,multinex_nano,BIGGEST,,biggest,,7,7,0
+Canon,Cambridge-01,1,title_third,multinex_nano,BEAR,,bear,,4,4,0
+Canon,Cambridge-01,1,author,multinex_nano,Adam Relf,Adam Reif,adamrelf,adamreif,8,1,0
+Canon,Cambridge-01,1,publisher,multinex_nano,SCHOLASTIC,MSCHOEXSsT7¢,scholastic,mschoexsst7,10,6,0
+Canon,Cambridge-02,11,software,reference,Software,oteo,software,oteo,8,6,0
+Canon,Cambridge-02,11,engineering,reference,Engineering,9 9,engineering,99,11,11,0
+Canon,Cambridge-02,11,java,reference,Absolute Java,,absolutejava,,12,12,0
+Canon,Cambridge-02,11,programming_language,reference,PROGRAMMING LANGUAGE,PROGRAMMING LANGUAGE,programminglanguage,programminglanguage,19,0,1
+Canon,Cambridge-02,11,pragmatics,reference,PRAGMATICS,PRAGMATICS,pragmatics,pragmatics,10,0,1
+Canon,Cambridge-02,11,lamp_logo,reference,OSRAM,OSRAM,osram,osram,5,0,1
+Canon,Cambridge-02,1,software,raw,Software,Sotwore,software,sotwore,8,2,0
+Canon,Cambridge-02,1,engineering,raw,Engineering,Engineering,engineering,engineering,11,0,1
+Canon,Cambridge-02,1,java,raw,Absolute Java,,absolutejava,,12,12,0
+Canon,Cambridge-02,1,programming_language,raw,PROGRAMMING LANGUAGE,PROGRAMMING LANGUAGE,programminglanguage,programminglanguage,19,0,1
+Canon,Cambridge-02,1,pragmatics,raw,PRAGMATICS,peaerarics —,pragmatics,peaerarics,10,4,0
+Canon,Cambridge-02,1,lamp_logo,raw,OSRAM,OSRAM,osram,osram,5,0,1
+Canon,Cambridge-02,1,software,unified_local_cnn,Software,Soteore,software,soteore,8,3,0
+Canon,Cambridge-02,1,engineering,unified_local_cnn,Engineering,ingneeing,engineering,ingneeing,11,3,0
+Canon,Cambridge-02,1,java,unified_local_cnn,Absolute Java,Aneta eo,absolutejava,anetaeo,12,9,0
+Canon,Cambridge-02,1,programming_language,unified_local_cnn,PROGRAMMING LANGUAGE,,programminglanguage,,19,19,0
+Canon,Cambridge-02,1,pragmatics,unified_local_cnn,PRAGMATICS,i ae,pragmatics,iae,10,9,0
+Canon,Cambridge-02,1,lamp_logo,unified_local_cnn,OSRAM,OSRAM,osram,osram,5,0,1
+Canon,Cambridge-02,1,software,unified_split_chroma,Software,Soteore,software,soteore,8,3,0
+Canon,Cambridge-02,1,engineering,unified_split_chroma,Engineering,ingneeing,engineering,ingneeing,11,3,0
+Canon,Cambridge-02,1,java,unified_split_chroma,Absolute Java,Aetta eo,absolutejava,aettaeo,12,9,0
+Canon,Cambridge-02,1,programming_language,unified_split_chroma,PROGRAMMING LANGUAGE,,programminglanguage,,19,19,0
+Canon,Cambridge-02,1,pragmatics,unified_split_chroma,PRAGMATICS,i ae,pragmatics,iae,10,9,0
+Canon,Cambridge-02,1,lamp_logo,unified_split_chroma,OSRAM,OSRAM,osram,osram,5,0,1
+Canon,Cambridge-02,1,software,multinex_nano,Software,Sotwore,software,sotwore,8,2,0
+Canon,Cambridge-02,1,engineering,multinex_nano,Engineering,Engineering,engineering,engineering,11,0,1
+Canon,Cambridge-02,1,java,multinex_nano,Absolute Java,,absolutejava,,12,12,0
+Canon,Cambridge-02,1,programming_language,multinex_nano,PROGRAMMING LANGUAGE,PROGRAMMING LANGUAGE,programminglanguage,programminglanguage,19,0,1
+Canon,Cambridge-02,1,pragmatics,multinex_nano,PRAGMATICS,PeAgMatiCS,pragmatics,peagmatics,10,1,0
+Canon,Cambridge-02,1,lamp_logo,multinex_nano,OSRAM,OSRAM,osram,osram,5,0,1
+Canon,Cambridge-03,11,bottle_logo,reference,care,Foore],care,foore,4,3,0
+Canon,Cambridge-03,1,bottle_logo,raw,care,oor,care,oor,4,3,0
+Canon,Cambridge-03,1,bottle_logo,unified_local_cnn,care,Ge,care,ge,4,3,0
+Canon,Cambridge-03,1,bottle_logo,unified_split_chroma,care,Ge,care,ge,4,3,0
+Canon,Cambridge-03,1,bottle_logo,multinex_nano,care,oor e],care,oore,4,2,0
+Canon,Cambridge-04,11,cover_first,reference,WORLD,,world,,5,5,0
+Canon,Cambridge-04,11,cover_second,reference,JOURNEY,,journey,,7,7,0
+Canon,Cambridge-04,1,cover_first,raw,WORLD,AOncog,world,aoncog,5,5,0
+Canon,Cambridge-04,1,cover_second,raw,JOURNEY,,journey,,7,7,0
+Canon,Cambridge-04,1,cover_first,unified_local_cnn,WORLD,,world,,5,5,0
+Canon,Cambridge-04,1,cover_second,unified_local_cnn,JOURNEY,,journey,,7,7,0
+Canon,Cambridge-04,1,cover_first,unified_split_chroma,WORLD,,world,,5,5,0
+Canon,Cambridge-04,1,cover_second,unified_split_chroma,JOURNEY,,journey,,7,7,0
+Canon,Cambridge-04,1,cover_first,multinex_nano,WORLD,,world,,5,5,0
+Canon,Cambridge-04,1,cover_second,multinex_nano,JOURNEY,,journey,,7,7,0

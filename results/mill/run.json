@@ -1,0 +1,27 @@
+{
+  "methods": [
+    "raw",
+    "unified_local_cnn",
+    "unified_split_chroma",
+    "multinex_nano",
+    "mill_policy_single",
+    "mill_policy_consistent"
+  ],
+  "input_frames": 159,
+  "physical_scenes": 8,
+  "stability_levels": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    10
+  ],
+  "manifest_sha256": "87a5a8d87378ffa69deafc27783d0fb47614be359f0c57fe42b87287b6a015d1",
+  "python": "3.12.6",
+  "numpy": "2.5.5",
+  "processor": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD"
+}

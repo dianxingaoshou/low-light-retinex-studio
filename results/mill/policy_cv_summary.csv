@@ -1,0 +1,4 @@
+﻿method,groups,abs_log_odds_error,log_odds_sd
+unified_split_chroma,36,0.526277002529234,0.22134286116191176
+mill_policy_single,36,0.48367290979715005,0.2206783624608983
+mill_policy_consistent,36,0.4895155505567059,0.14071982681088852

@@ -19,6 +19,7 @@ class Regions:
     features: np.ndarray
     rule: np.ndarray
     guide: np.ndarray
+    amplified_chroma: np.ndarray
 
 
 def analyse_regions(image: np.ndarray, scene: Scene, gain: np.ndarray, hidden: np.ndarray) -> Regions:
@@ -50,7 +51,7 @@ def analyse_regions(image: np.ndarray, scene: Scene, gain: np.ndarray, hidden: n
     pressure = np.clip((color_noise + amplified) / 0.045, 0, 1)
     support = np.clip((local_gain - 1) / 2, 0, 1)
     rule = 0.5 + support * (0.48 * flat * pressure - 0.30 * (1 - flat))
-    return Regions(np.concatenate((hidden, local), axis=-1), rule, guide)
+    return Regions(np.concatenate((hidden, local), axis=-1), rule, guide, color_noise)
 
 
 @lru_cache(maxsize=1)
@@ -65,22 +66,41 @@ def predict_control(features: np.ndarray, weights: dict) -> np.ndarray:
     return 0.5 + 0.5 * np.tanh((hidden @ weights["w2"] + weights["b2"])[..., 0])
 
 
-def pixel_control(control, guide_grid: np.ndarray, scene: Scene, gain: np.ndarray, strength: float):
-    """Map [0, 1] grid values to signed pixel adjustments; 0.5 gives zero."""
+def _upsample_delta(control, guide_grid: np.ndarray, guide: np.ndarray):
     if np.ndim(control) == 0:
-        delta = np.full_like(gain, 2 * float(control) - 1)
-    else:
-        # Fit local slopes on the grid only. Correct the bilinear control where
-        # the actual guide departs from its coarse reconstruction.
-        mean_g = box_filter(guide_grid, 1)
-        covariance = box_filter(guide_grid * control, 1) - mean_g * box_filter(control, 1)
-        variance = np.maximum(box_filter(guide_grid * guide_grid, 1) - mean_g * mean_g, 0)
-        slope = np.clip(covariance / (variance + 0.0025), -3, 3)
-        full = resize_bilinear(control, gain.shape)
-        full = full + resize_bilinear(slope, gain.shape) * (scene.guide - resize_bilinear(guide_grid, gain.shape))
-        delta = 2 * np.clip(full, control.min(), control.max()) - 1
-    # Thin text crossing a coarse cell should not inherit strong wall smoothing.
+        return np.full_like(guide, 2 * float(control) - 1)
+    # Fit slopes on the grid. Correct the bilinear control with the full-resolution guide.
+    mean_g = box_filter(guide_grid, 1)
+    covariance = box_filter(guide_grid * control, 1) - mean_g * box_filter(control, 1)
+    variance = np.maximum(box_filter(guide_grid * guide_grid, 1) - mean_g * mean_g, 0)
+    slope = np.clip(covariance / (variance + 0.0025), -3, 3)
+    full = resize_bilinear(control, guide.shape)
+    full = full + resize_bilinear(slope, guide.shape) * (guide - resize_bilinear(guide_grid, guide.shape))
+    return 2 * np.clip(full, control.min(), control.max()) - 1
+
+
+def _luma_control(delta: np.ndarray, scene: Scene, support: np.ndarray) -> np.ndarray:
     noise_power = np.square(2 * scene.sigma + 2 / 255)
     flat = noise_power / (noise_power + scene.variance)
-    delta = np.minimum(delta, 0) + np.maximum(delta, 0) * flat
-    return delta * (strength * np.clip((gain - 1) / 2, 0, 1))
+    return (np.minimum(delta, 0) + np.maximum(delta, 0) * flat) * support
+
+
+def pixel_control(control, guide_grid: np.ndarray, scene: Scene, gain: np.ndarray, strength: float):
+    """Map [0, 1] grid values to signed luma-gated adjustments."""
+    delta = _upsample_delta(control, guide_grid, scene.guide)
+    return _luma_control(delta, scene, strength * np.clip((gain - 1) / 2, 0, 1))
+
+
+def split_control(control, regions: Regions, scene: Scene, gain: np.ndarray,
+                  strength: float, chroma_strength: float) -> tuple[np.ndarray, np.ndarray]:
+    """Use local chroma noise to increase color smoothing independently of luma edges."""
+    delta = _upsample_delta(control, regions.guide, scene.guide)
+    support = strength * np.clip((gain - 1) / 2, 0, 1)
+    luma = _luma_control(delta, scene, support)
+    # The sampled Haar magnitude is in the output domain. Use a soft threshold
+    # around three 8-bit levels and protect chroma edges during channel filtering.
+    noise = resize_bilinear(regions.amplified_chroma, gain.shape)
+    evidence = noise / (noise + 3 / 255)
+    chroma_candidate = support * (delta + 0.5 * (1 - delta) * evidence)
+    chroma = luma + chroma_strength * evidence * np.maximum(chroma_candidate - luma, 0)
+    return luma, chroma

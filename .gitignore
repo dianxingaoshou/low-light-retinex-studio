@@ -12,6 +12,10 @@ results/*
 !results/fusion-development/
 !results/region-development/
 !results/region-denoise/
+!results/noise-split-data/
+!results/noise-split/
+!results/mill/
+!results/mill-ocr/
 results/*/*
 !results/*/*.md
 !results/*/*.csv
@@ -21,3 +25,9 @@ results/*/*
 !results/unified/render_public_examples.py
 !results/unified/view_test_examples.ipynb
 !results/region-denoise/figures/
+!results/noise-split/new-scenes/
+!results/noise-split/historical/
+!results/mill/data/
+!results/mill/figures/
+!results/mill-ocr/example.png
+!results/mill-ocr/cambridge/

@@ -1,0 +1,249 @@
+{
+  "dataset": "LSRW",
+  "revision": "73482cc0cd72f391b265e25e7334fd4acfc69405",
+  "position": 0.125,
+  "historical_count": 689,
+  "maximum_duplicate_distance": 8,
+  "candidates": [
+    {
+      "scene": "Huawei-00026",
+      "device": "Huawei",
+      "bin": 1,
+      "rank": 1,
+      "phash": "7f8308e381c3a3ce",
+      "historical_distance": 18,
+      "previous_selection_distance": 63,
+      "accepted": true
+    },
+    {
+      "scene": "Huawei-00230",
+      "device": "Huawei",
+      "bin": 2,
+      "rank": 1,
+      "phash": "956c7a6c80ffa580",
+      "historical_distance": 20,
+      "previous_selection_distance": 32,
+      "accepted": true
+    },
+    {
+      "scene": "Huawei-00434",
+      "device": "Huawei",
+      "bin": 3,
+      "rank": 1,
+      "phash": "fcbd9d981141b0e2",
+      "historical_distance": 20,
+      "previous_selection_distance": 28,
+      "accepted": true
+    },
+    {
+      "scene": "Huawei-00638",
+      "device": "Huawei",
+      "bin": 4,
+      "rank": 1,
+      "phash": "2b3fd2d484890fd8",
+      "historical_distance": 20,
+      "previous_selection_distance": 30,
+      "accepted": true
+    },
+    {
+      "scene": "Huawei-00842",
+      "device": "Huawei",
+      "bin": 5,
+      "rank": 1,
+      "phash": "183ce6e7129b985c",
+      "historical_distance": 16,
+      "previous_selection_distance": 26,
+      "accepted": true
+    },
+    {
+      "scene": "Huawei-01046",
+      "device": "Huawei",
+      "bin": 6,
+      "rank": 1,
+      "phash": "793913339262e64e",
+      "historical_distance": 20,
+      "previous_selection_distance": 24,
+      "accepted": true
+    },
+    {
+      "scene": "Huawei-01251",
+      "device": "Huawei",
+      "bin": 7,
+      "rank": 1,
+      "phash": "b1210f8ed2f16666",
+      "historical_distance": 14,
+      "previous_selection_distance": 22,
+      "accepted": true
+    },
+    {
+      "scene": "Huawei-01455",
+      "device": "Huawei",
+      "bin": 8,
+      "rank": 1,
+      "phash": "d52a60d53a48f7b0",
+      "historical_distance": 18,
+      "previous_selection_distance": 28,
+      "accepted": true
+    },
+    {
+      "scene": "Huawei-01659",
+      "device": "Huawei",
+      "bin": 9,
+      "rank": 1,
+      "phash": "e556e366931492a6",
+      "historical_distance": 20,
+      "previous_selection_distance": 30,
+      "accepted": true
+    },
+    {
+      "scene": "Huawei-01863",
+      "device": "Huawei",
+      "bin": 10,
+      "rank": 1,
+      "phash": "7362997ba6412dd0",
+      "historical_distance": 18,
+      "previous_selection_distance": 26,
+      "accepted": true
+    },
+    {
+      "scene": "Huawei-02067",
+      "device": "Huawei",
+      "bin": 11,
+      "rank": 1,
+      "phash": "db331da1278466e2",
+      "historical_distance": 20,
+      "previous_selection_distance": 26,
+      "accepted": true
+    },
+    {
+      "scene": "Huawei-02271",
+      "device": "Huawei",
+      "bin": 12,
+      "rank": 1,
+      "phash": "a0da41b4967b237a",
+      "historical_distance": 18,
+      "previous_selection_distance": 28,
+      "accepted": true
+    },
+    {
+      "scene": "Nikon-34",
+      "device": "Nikon",
+      "bin": 1,
+      "rank": 1,
+      "phash": "1c62d327b89368da",
+      "historical_distance": 18,
+      "previous_selection_distance": 24,
+      "accepted": true
+    },
+    {
+      "scene": "Nikon-296",
+      "device": "Nikon",
+      "bin": 2,
+      "rank": 1,
+      "phash": "29389982e6a799ba",
+      "historical_distance": 20,
+      "previous_selection_distance": 26,
+      "accepted": true
+    },
+    {
+      "scene": "Nikon-559",
+      "device": "Nikon",
+      "bin": 3,
+      "rank": 1,
+      "phash": "374836c1f8696aa6",
+      "historical_distance": 22,
+      "previous_selection_distance": 26,
+      "accepted": true
+    },
+    {
+      "scene": "Nikon-821",
+      "device": "Nikon",
+      "bin": 4,
+      "rank": 1,
+      "phash": "8702796a87fc38b8",
+      "historical_distance": 20,
+      "previous_selection_distance": 24,
+      "accepted": true
+    },
+    {
+      "scene": "Nikon-1084",
+      "device": "Nikon",
+      "bin": 5,
+      "rank": 1,
+      "phash": "ae74d580f525f190",
+      "historical_distance": 22,
+      "previous_selection_distance": 22,
+      "accepted": true
+    },
+    {
+      "scene": "Nikon-1346",
+      "device": "Nikon",
+      "bin": 6,
+      "rank": 1,
+      "phash": "8d83303c4dcbc6bc",
+      "historical_distance": 18,
+      "previous_selection_distance": 28,
+      "accepted": true
+    },
+    {
+      "scene": "Nikon-1609",
+      "device": "Nikon",
+      "bin": 7,
+      "rank": 1,
+      "phash": "20ff728c99669ca2",
+      "historical_distance": 20,
+      "previous_selection_distance": 26,
+      "accepted": true
+    },
+    {
+      "scene": "Nikon-1871",
+      "device": "Nikon",
+      "bin": 8,
+      "rank": 1,
+      "phash": "0bf2044bf1364bf4",
+      "historical_distance": 20,
+      "previous_selection_distance": 28,
+      "accepted": true
+    },
+    {
+      "scene": "Nikon-2134",
+      "device": "Nikon",
+      "bin": 9,
+      "rank": 1,
+      "phash": "2be2e1e0f1e1e1e0",
+      "historical_distance": 18,
+      "previous_selection_distance": 20,
+      "accepted": true
+    },
+    {
+      "scene": "Nikon-2396",
+      "device": "Nikon",
+      "bin": 10,
+      "rank": 1,
+      "phash": "e5b03aaf81407c5e",
+      "historical_distance": 20,
+      "previous_selection_distance": 24,
+      "accepted": true
+    },
+    {
+      "scene": "Nikon-2659",
+      "device": "Nikon",
+      "bin": 11,
+      "rank": 1,
+      "phash": "9697692907276b0e",
+      "historical_distance": 18,
+      "previous_selection_distance": 26,
+      "accepted": true
+    },
+    {
+      "scene": "Nikon-2921",
+      "device": "Nikon",
+      "bin": 12,
+      "rank": 1,
+      "phash": "c76722b55ac82c74",
+      "historical_distance": 20,
+      "previous_selection_distance": 22,
+      "accepted": true
+    }
+  ]
+}

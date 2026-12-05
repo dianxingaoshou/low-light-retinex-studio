@@ -1,0 +1,24 @@
+{
+  "upstream": "https://github.com/albrateanu/multinex",
+  "revision": "e15790a963935569fff1ba6a8b0d33a791765749",
+  "source_sha256": {
+    "basicsr/models/archs/MultinexNano_arch.py": "0a2d94f12e7de799b5e13f46905dd9e5c3f7cf005dee40412d18ec6b1adf2cdf",
+    "Options/Multinex-Nano_LOL-v2-synthetic.yaml": "2b52c9184272c21ff94c0330d5ea4204a834d68601afe89db5ccbbb9b308bb2d",
+    "pretrained_weights/Multinex-Nano_dagger_NoRef.pth": "1275181922cbf862a2d165f40d075370184cb29a8f6517fa5effecff3a183823"
+  },
+  "license": "PolyForm Noncommercial 1.0.0",
+  "checkpoint": "pretrained_weights/Multinex-Nano_dagger_NoRef.pth",
+  "device": "cpu",
+  "dtype": "float32",
+  "repeats": 3,
+  "threads": 1,
+  "padding_multiple": 32,
+  "self_ensemble": false,
+  "parameter_count": 696,
+  "frames": 159,
+  "manifest_sha256": "87a5a8d87378ffa69deafc27783d0fb47614be359f0c57fe42b87287b6a015d1",
+  "python": "3.12.6",
+  "torch": "2.6.0+cpu",
+  "numpy": "2.5.4",
+  "timing": "decode and write excluded"
+}

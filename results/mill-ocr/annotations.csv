@@ -1,0 +1,11 @@
+device,scene,roi_id,x,y,width,height,text
+DSLR,Test13,bottle_name,225,267,96,50,ESTRELLA
+DSLR,Test17,detergent_name,180,136,64,27,norit
+DSLR,Test17,detergent_type,195,153,53,18,delicado
+DSLR,Test19,tonic_name,403,77,45,23,Schweppes
+DSLR,Test19,tonic_type,407,97,39,14,TÓNICA
+smartphone,Test13,bottle_name,286,247,90,42,ESTRELLA
+smartphone,Test17,detergent_name,226,122,65,28,norit
+smartphone,Test17,detergent_type,242,139,53,17,delicado
+smartphone,Test19,tonic_name,435,73,46,22,Schweppes
+smartphone,Test19,tonic_type,438,91,36,13,TÓNICA

@@ -182,6 +182,7 @@ MAP_FILES = (
     ("exposure_correction", "exposure_correction.png"),
     ("denoise_weight", "denoise_weight.png"),
     ("regional_denoise_control", "regional_denoise_control.png"),
+    ("regional_chroma_control", "regional_chroma_control.png"),
     ("amplified_noise", "amplified_noise.png"),
     ("denoised", "denoised.png"),
 )

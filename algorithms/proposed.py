@@ -32,7 +32,7 @@ def estimate_illumination(
     shape = fit_shape(initial.shape, 1400)
     scale = max(shape) / max(initial.shape)
     sampled_guide = resize_bilinear(guide, shape)
-    sampled_initial = resize_bilinear(initial, shape)
+    sampled_initial = sampled_guide if initial is guide else resize_bilinear(initial, shape)
     radii = tuple(max(1, round(r * scale)) for r in radii)
     gradient = box_filter(sobel_magnitude(sampled_guide), 2)
     normalizer = max(float(np.percentile(gradient, 98)), 1e-4)

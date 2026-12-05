@@ -9,7 +9,7 @@ from .exposure_correction import (
     apply_exposure_field, constrained_prediction, constraint_settings, meter_scene, noise_floor_scene,
 )
 from .proposed import StageCache
-from .regional_denoise import analyse_regions, pixel_control, predict_control, regional_weights
+from .regional_denoise import analyse_regions, pixel_control, predict_control, regional_weights, split_control
 
 
 @dataclass(frozen=True)
@@ -97,10 +97,10 @@ def _prepare_fusion(image, params, scale, cache, settings):
     return FusionFrame(scene, gain_key, gain, correction, exposure, evidence, damping, hidden)
 
 
-def _render(image, params, scale, cache, frame, delta=None, key=()):
+def _render(image, params, scale, cache, frame, delta=None, key=(), chroma=None):
     output, diagnostics = render_exposure(image, params, scale, cache, frame.scene, frame.gain_key, frame.gain,
                                          frame.exposure, chroma_damping=frame.chroma_damping,
-                                         regional_delta=delta, control_key=key)
+                                         regional_delta=delta, control_key=key, chroma_delta=chroma)
     diagnostics.update(exposure_correction=frame.correction, fusion_noise_confidence=frame.evidence)
     return output, diagnostics
 
@@ -113,18 +113,27 @@ def _enhance(image, params, scale, cache, settings, mode=None):
     if strength == 0:
         output, diagnostics = _render(image, params, scale, cache, frame)
         diagnostics["regional_denoise_control"] = np.full_like(frame.gain, 0.5)
+        if mode == "split":
+            diagnostics["regional_chroma_control"] = diagnostics["regional_denoise_control"]
         return output, diagnostics
     regions = cache.resolve("fusion_regions", frame.gain_key,
                             lambda: analyse_regions(image, frame.scene, frame.gain, frame.hidden))
-    key = (frame.gain_key, mode, strength)
+    chroma_strength = params["chroma_strength"] if mode == "split" else 0.0
+    key = (frame.gain_key, mode, strength, chroma_strength)
 
     def make_control():
         grid = regions.rule if mode == "rule" else predict_control(regions.features, regional_weights())
-        return pixel_control(grid, regions.guide, frame.scene, frame.gain, strength)
+        if chroma_strength > 0:
+            return split_control(grid, regions, frame.scene, frame.gain, strength, chroma_strength)
+        return pixel_control(grid, regions.guide, frame.scene, frame.gain, strength), None
 
-    delta = cache.resolve("regional_delta", key, make_control)
-    output, diagnostics = _render(image, params, scale, cache, frame, delta, key)
+    delta, chroma = cache.resolve("regional_delta", key, make_control)
+    output, diagnostics = _render(image, params, scale, cache, frame, delta, key, chroma)
     diagnostics["regional_denoise_control"] = 0.5 + 0.5 * delta
+    if mode == "split":
+        diagnostics["regional_chroma_control"] = (
+            0.5 + 0.5 * chroma if chroma is not None else diagnostics["regional_denoise_control"]
+        )
     return output, diagnostics
 
 
@@ -138,6 +147,10 @@ def enhance_local_rule(image, params, scale, cache):
 
 def enhance_local_cnn(image, params, scale, cache):
     return _enhance(image, params, scale, cache, FusionSettings(), mode="cnn")
+
+
+def enhance_split_chroma(image, params, scale, cache):
+    return _enhance(image, params, scale, cache, FusionSettings(), mode="split")
 
 
 def prepare_regional_training(image):

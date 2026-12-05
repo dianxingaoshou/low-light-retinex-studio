@@ -5,6 +5,7 @@ import numpy as np
 
 from algorithms import DEFAULT_ALGORITHM, enhance
 from algorithms import exposure_correction
+from algorithms.color import rgb_to_gray
 from algorithms.proposed import StageCache
 
 
@@ -34,8 +35,25 @@ class RegionalDenoiseTests(unittest.TestCase):
     def test_shared_exposure_encoder_runs_once(self):
         predictor = exposure_correction._exposure_prediction
         with patch.object(exposure_correction, "_exposure_prediction", wraps=predictor) as wrapped:
-            enhance(self.image, "unified_local_cnn")
-            self.assertEqual(wrapped.call_count, 1)
+            for method in ("unified_local_cnn", "unified_split_chroma"):
+                with self.subTest(method=method):
+                    wrapped.reset_mock()
+                    enhance(self.image, method)
+                    self.assertEqual(wrapped.call_count, 1)
+
+    def test_chroma_changes_do_not_change_exposure_or_luma(self):
+        cache = StageCache(self.image)
+        shared, baseline = enhance(self.image, "unified_local_cnn", cache=cache)
+        split, maps = enhance(self.image, "unified_split_chroma", cache=cache)
+        for key in ("gain", "denoise_weight", "regional_denoise_control"):
+            np.testing.assert_array_equal(maps[key], baseline[key])
+        control = maps["regional_chroma_control"]
+        self.assertTrue(np.all((control >= maps["regional_denoise_control"]) & (control <= 1)))
+        self.assertGreater(float(np.max(np.abs(split - shared))), 0)
+        np.testing.assert_allclose(rgb_to_gray(split), rgb_to_gray(shared), rtol=0, atol=2e-7)
+        neutral, maps = enhance(self.image, "unified_split_chroma", {"chroma_strength": 0}, cache=cache)
+        np.testing.assert_array_equal(neutral, shared)
+        np.testing.assert_array_equal(maps["regional_denoise_control"], maps["regional_chroma_control"])
 
 
 if __name__ == "__main__":

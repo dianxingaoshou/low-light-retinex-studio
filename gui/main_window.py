@@ -538,8 +538,13 @@ class MainWindow(QMainWindow):
                 if "regional_denoise_control" in run.intermediates:
                     key = "regional_denoise_control"
                     control = self._view_image(key, lambda: display_map(run, key))
-                    panels.append(("实际区域调节 · 中灰为原融合", control))
+                    split = "regional_chroma_control" in run.intermediates
+                    panels.append(("亮度区域调节" if split else "实际区域调节 · 中灰为原融合", control))
                     self.canvas_hint.setText("框选同一区域放大。调节图越亮，去噪相对原融合越强；越暗则保留更多细节。")
+                    if split:
+                        key = "regional_chroma_control"
+                        control = self._view_image(key, lambda: display_map(run, key))
+                        panels.append(("色度区域调节", control))
                 self.map_info.setText(legend)
                 self.canvas.set_content(panels)
             else:

@@ -1,0 +1,56 @@
+{
+  "scenes": 24,
+  "repeats": 3,
+  "python": "3.12.6",
+  "numpy": "2.5.5",
+  "processor": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+  "openblas_num_threads": "1",
+  "methods": {
+    "unified_local_cnn": {
+      "regional_strength": 1.0,
+      "fusion_strength": 1.0,
+      "target": 0.5,
+      "max_gain": 20.0,
+      "highlight_protection": 0.85,
+      "local_adaptation": 0.85,
+      "denoise_strength": 1.0,
+      "saturation": 0.0
+    },
+    "unified_split_chroma": {
+      "chroma_strength": 1.0,
+      "regional_strength": 1.0,
+      "fusion_strength": 1.0,
+      "target": 0.5,
+      "max_gain": 20.0,
+      "highlight_protection": 0.85,
+      "local_adaptation": 0.85,
+      "denoise_strength": 1.0,
+      "saturation": 0.0
+    }
+  },
+  "sha256": {
+    "test.csv": "ddfe61aed53a527e70e2e265ed7783b277d955468ea6e99d6be121484be6e13a",
+    "benchmark_noise_split.py": "4854c2091b3de7ee92ebdc5b5e8a1a4ac4f4c96effef58f323b0138486874a13",
+    "__init__.py": "02a8bc72292e153aaa884b67ef01cbc09ec647864869c6577a36c830956d5be3",
+    "adaptive.py": "14d3eb90473d567ae577f0572399be265ca8a43aefce1368583984ab4bfeeafa",
+    "color.py": "1c181a7d8f1df18d96acd4b85238c5d09edb4caeafc1ed3362659b85861aa0c0",
+    "denoise.py": "49bf69a3719c6e5d6a09cb33164f5d1e40cff7113e2a89b2598d71bae855688b",
+    "exposure_correction.py": "cfb70093df9a4096e52df67a20f66639c03d17e44dc64b23cf966be1d720ac7d",
+    "filters.py": "ba20008172e3fb73fd475b8bea9e5117fb45c658a1d3e1a35ddeeb3c2c942f28",
+    "fusion.py": "eb2df576c32073f165d77330d38f438ac65fd0429a595fe5963e2ebc0d1f4ef1",
+    "histogram.py": "0b013eb37e730d17f9dd18092ac299ee52f844bdbb3f81ee75adc163e219f6a3",
+    "proposed.py": "7c8f0306937da01e39902c23192327ee71010623eddea6058b75def0ca8de274",
+    "regional_denoise.py": "3b5d4af4326209b98d9613ab047d10de2e15a2b606cc41c4255d4a1568b5a2be",
+    "registry.py": "331cbb43f6124b9c99b038c446e9f7b392bbbc4eb3aca05314a3dcb13b2a99db",
+    "retinex.py": "05b84979402b200842c5ee5be688fce5b2f422a9ecb9f014f6cc8a0b30840e60",
+    "sampling.py": "88946527d02afaaed06f2fb9ca2a0a8a850079e36268e397cb6d720e9d31faef",
+    "regional_denoise.npz": "19ea94df614ef7fff6ec2af5df557a5d65a1c847c253272193356ab5fc7d047c",
+    "exposure_cnn.npz": "3856b589a2b1dd1e82ace4d72f85d197cf4b966fb5b64aaa9f50b6ab70c2c327",
+    "exposure_constraints.json": "b359e18775405f836568e4864721c2a78ff0feeeb623ca11e757e2a4136f8885"
+  },
+  "equal_diagnostics": [
+    "gain",
+    "denoise_weight",
+    "regional_denoise_control"
+  ]
+}
