@@ -25,6 +25,7 @@ results/*
 !results/stroke-gated/
 !results/stroke-roi/
 !results/text-rescue/
+!results/ppocr-routing/
 results/*/*
 !results/*/*.md
 !results/*/*.csv
@@ -78,3 +79,9 @@ results/text-rescue/holdout/*
 !results/text-rescue/holdout/*.csv
 !results/text-rescue/holdout/*.json
 !results/text-rescue/holdout/*.md
+!results/ppocr-routing/holdout/
+!results/ppocr-routing/dev/
+results/ppocr-routing/*/*
+!results/ppocr-routing/*/*.csv
+!results/ppocr-routing/*/*.json
+!results/ppocr-routing/*/*.md

@@ -3,6 +3,15 @@
 import sys
 from pathlib import Path
 
+# Load the optional native runtime before Qt on Windows. The reverse order
+# can prevent ONNX Runtime's DLL from initializing in the desktop process.
+# The recognition session and its weights are still loaded on demand.
+if sys.platform == "win32":
+    try:
+        __import__("onnxruntime")
+    except (ImportError, OSError):
+        pass
+
 import PyQt5
 from PyQt5.QtCore import QCoreApplication, Qt
 from PyQt5.QtGui import QFont

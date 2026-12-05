@@ -1,0 +1,4 @@
+group,photographs,edits_delta,cer_delta_pp,ci95_low_pp,ci95_high_pp,improved,worsened,tied,accepted,changed_transcript,false_replacements,exact_became_wrong,wrong_became_exact,empty_became_read,empty_became_exact
+all,96,-124,-23.61904761904762,-31.015342995854418,-16.54666229841406,38,4,54,50,50,4,2,20,7,4
+triggered,59,-124,-38.62928348909657,-48.60681114551084,-28.526645768025077,38,4,17,50,50,4,2,20,7,4
+not_triggered,37,0,0.0,0.0,0.0,0,0,37,0,0,0,0,0,0,0
