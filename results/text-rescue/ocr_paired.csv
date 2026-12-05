@@ -1,0 +1,4 @@
+group,photographs,edits_delta,cer_delta_pp,ci95_low_pp,ci95_high_pp,improved,worsened,tied,accepted,changed_transcript,false_replacements,exact_became_wrong,wrong_became_exact,empty_became_read,empty_became_exact
+all,96,0,0.0,0.0,0.0,0,0,96,0,0,0,0,0,0,0
+triggered,64,0,0.0,0.0,0.0,0,0,64,0,0,0,0,0,0,0
+not_triggered,32,0,0.0,0.0,0.0,0,0,32,0,0,0,0,0,0,0

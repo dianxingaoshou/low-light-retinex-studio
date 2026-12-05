@@ -1,0 +1,45 @@
+{
+  "dataset": "TextOCR v0.1 validation, source-photo holdout",
+  "photographs": 96,
+  "manifest_sha256": "f3114f13e79f9a95c8e1b26def27124e4faef0a9939b368d4fcdd0b93b17ced6",
+  "annotation_sha256": "0d04c1c9f5ba99e90be5b0df9ab34f6237b3fbc55443f263133d5c49b6435918",
+  "source_sha256": {
+    "benchmark_text_rescue.py": "aad92c8849337511fa70ef87fe38414f3d13d68cbf28f10b0ef8eae14ac89c33",
+    "benchmark_stroke_gate.py": "5122996da99e251432a3c4b3a942597c737d06f3d98cca1b44eec3fc98a5add5",
+    "benchmark_stroke_roi.py": "842e66a83c1170489d8e8720dc359eae8da4dc41b07681a0a7acb5e402c202f6",
+    "algorithms/adaptive.py": "b59221107b22a0aae33ff89c03a2e5e18d20017534f2fb977b37e3d7f470b963",
+    "algorithms/fusion.py": "d329aa654663c1ed2171387182cc5daabffc9c94b0fe4ab495a895be3ff77e35",
+    "algorithms/stroke_protection.py": "0eba859465bbe68950aa0add3683bd481e78374675efccd8414fccc392f07d1c",
+    "algorithms/text_views.py": "c6ea54c2bb81f92474025b900d82b0d33be0320185c4ec3e307275927da8cfc4",
+    "processing.py": "a4e2bb2067fe7387747665179a905830968ad9699271844253289a537187f3d3",
+    "text_recognition.py": "a0bbf67d09b650af49d6c0795be9dcea7bed4482fbbffe7b2a1b71b774edb2d2"
+  },
+  "auto_parameters": {
+    "auto_strength": 1.0
+  },
+  "max_edge": 800,
+  "repeats": 2,
+  "timing": "warmed ROI routes alternated per photograph and repeat; excludes I/O, resizing and full auto",
+  "full_auto_timing": "one fresh full-frame automatic enhancement per photograph, outside ROI timings",
+  "trigger_confidence": 70,
+  "acceptance_confidence": 80,
+  "false_replacement": "an accepted transcript whose edit distance to the reference increased",
+  "bootstrap": {
+    "unit": "source photograph",
+    "seed": 713,
+    "draws": 5000
+  },
+  "system": "Windows",
+  "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+  "python": "3.12.6",
+  "numpy": "2.5.5",
+  "pillow": "12.3.0",
+  "tesseract": "tesseract v5.4.0.20240606",
+  "tesseract_sha256": "babb405f4366b480d02cd8ff2bac8d497170f6c1711ce6f3d5d8bf0fb7fa6ed9",
+  "model_sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+  "openblas_threads": 1,
+  "numba_threads": 1,
+  "ocr_threads": 1,
+  "ocr_oem": 1,
+  "ocr_psm": 7
+}

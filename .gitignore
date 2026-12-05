@@ -24,6 +24,7 @@ results/*
 !results/stroke-extended/
 !results/stroke-gated/
 !results/stroke-roi/
+!results/text-rescue/
 results/*/*
 !results/*/*.md
 !results/*/*.csv
@@ -72,3 +73,8 @@ results/stroke-roi/holdout/*
 !results/stroke-roi/holdout/*.csv
 !results/stroke-roi/holdout/*.json
 !results/stroke-roi/holdout/*.md
+!results/text-rescue/holdout/
+results/text-rescue/holdout/*
+!results/text-rescue/holdout/*.csv
+!results/text-rescue/holdout/*.json
+!results/text-rescue/holdout/*.md

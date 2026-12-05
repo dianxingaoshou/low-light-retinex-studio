@@ -1,0 +1,7 @@
+group,method,photographs,chars,edits,cer,exact,empty,review
+all,baseline,96,593,250,0.42158516020236086,37,9,66
+all,rescue,96,593,250,0.42158516020236086,37,9,66
+triggered,baseline,64,380,246,0.6473684210526316,7,9,64
+triggered,rescue,64,380,246,0.6473684210526316,7,9,64
+not_triggered,baseline,32,213,4,0.018779342723004695,30,0,2
+not_triggered,rescue,32,213,4,0.018779342723004695,30,0,2
