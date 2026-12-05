@@ -23,6 +23,7 @@ results/*
 !results/stroke-protection/
 !results/stroke-extended/
 !results/stroke-gated/
+!results/stroke-roi/
 results/*/*
 !results/*/*.md
 !results/*/*.csv
@@ -66,3 +67,8 @@ results/stroke-gated/*/*
 !results/stroke-gated/*/*.csv
 !results/stroke-gated/*/*.json
 !results/stroke-gated/*/*.md
+!results/stroke-roi/holdout/
+results/stroke-roi/holdout/*
+!results/stroke-roi/holdout/*.csv
+!results/stroke-roi/holdout/*.json
+!results/stroke-roi/holdout/*.md

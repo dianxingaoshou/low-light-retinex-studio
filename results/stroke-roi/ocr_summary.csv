@@ -1,0 +1,5 @@
+device,band,mode,method,observations,scene_ids,chars,edits,cer,exact,empty,ocr_mean_ms,total_mean_ms,needs_review
+all,all,enhanced_view,original_enhancement,96,96,508,266,0.5236220472440944,30,22,90.54139791730147,,
+all,all,enhanced_view,protected_enhancement,96,96,508,269,0.5295275590551181,30,22,91.24251770898202,,
+all,all,four_views,baseline,96,96,508,208,0.4094488188976378,38,9,91.43089166733868,,70
+all,all,four_views,guarded,96,96,508,208,0.4094488188976378,38,9,91.49062395871017,,70

@@ -1,0 +1,3 @@
+comparison,mode,photographs,edits_delta,cer_delta_pp,ci95_low_pp,ci95_high_pp,improved,regressed,tied
+protected_enhancement-original_enhancement,enhanced_view,96,3,0.5905511811023622,0.0,1.5535494615719427,0,2,94
+guarded-baseline,four_views,96,0,0.0,0.0,0.0,0,0,96

@@ -1,0 +1,2 @@
+comparison,photographs,mean_delta_ms,median_delta_ms,mean_delta_percent,ci95_low_ms,ci95_high_ms,ci95_low_percent,ci95_high_percent
+guarded_roi-baseline_roi,96,10.157331770794068,1.3356750023376662,2.765890494031337,4.3007667575542055,16.430883163766907,1.1631800586368997,4.532458187029701
