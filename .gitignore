@@ -27,6 +27,7 @@ results/*
 !results/text-rescue/
 !results/ppocr-routing/
 !results/ppocr-guard/
+!results/ppocr-character/
 results/*/*
 !results/*/*.md
 !results/*/*.csv
@@ -92,3 +93,9 @@ results/ppocr-guard/*/*
 !results/ppocr-guard/*/*.csv
 !results/ppocr-guard/*/*.json
 !results/ppocr-guard/*/*.md
+!results/ppocr-character/holdout/
+!results/ppocr-character/dev/
+results/ppocr-character/*/*
+!results/ppocr-character/*/*.csv
+!results/ppocr-character/*/*.json
+!results/ppocr-character/*/*.md

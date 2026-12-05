@@ -104,29 +104,58 @@ def _input_tensor(image: Image.Image | np.ndarray) -> np.ndarray:
     return tensor
 
 
-def _ctc_reading(probabilities: np.ndarray, characters: tuple[str, ...]) -> tuple[str, float]:
+def _decode_ctc(
+    probabilities: np.ndarray, characters: tuple[str, ...], *, with_characters: bool = False,
+) -> tuple[str, float, tuple[float, ...]]:
     tokens = np.argmax(probabilities, axis=1)
     keep = tokens != 0
     keep[1:] &= tokens[1:] != tokens[:-1]
-    if not np.any(keep):
-        return "", 0.0
-    text = "".join(characters[index] for index in tokens[keep]).strip()
-    scores = probabilities[np.flatnonzero(keep), tokens[keep]]
-    return text, float(scores.mean() * 100) if text else 0.0
+    positions = np.flatnonzero(keep)
+    labels = tokens[positions]
+    pieces = tuple(characters[label] for label in labels)
+    raw_text = "".join(pieces)
+    text = raw_text.strip()
+    if not text:
+        return "", 0.0, ()
+    # Preserve the original line score from the first frame of each emitted token.
+    score = float(probabilities[positions, labels].mean() * 100)
+    if not with_characters:
+        return text, score, ()
+    # Blank frames split runs, including two runs of the same character.
+    run_starts = np.r_[0, np.flatnonzero(tokens[1:] != tokens[:-1]) + 1]
+    frame_scores = probabilities[np.arange(tokens.size), tokens]
+    peaks = np.maximum.reduceat(frame_scores, run_starts)[tokens[run_starts] != 0]
+    character_scores = tuple(
+        float(peak) * 100 for piece, peak in zip(pieces, peaks, strict=True) for _ in piece
+    )
+    start = len(raw_text) - len(raw_text.lstrip())
+    return text, score, character_scores[start:start + len(text)]
+
+
+def _ctc_reading(probabilities: np.ndarray, characters: tuple[str, ...]) -> tuple[str, float]:
+    text, score, _ = _decode_ctc(probabilities, characters)
+    return text, score
 
 
 @dataclass(frozen=True)
 class PPOCR:
     directory: Path
 
-    def __call__(self, image: Image.Image | np.ndarray) -> tuple[str, float]:
+    def _infer(self, image: Image.Image | np.ndarray) -> tuple[np.ndarray, tuple[str, ...]]:
         session, input_name, characters = _load_engine(self.directory.resolve())
         tensor = _input_tensor(image)
         try:
             probabilities = session.run(None, {input_name: tensor})[0][0]
         except Exception as error:
             raise PPOCRUnavailable("PP-OCR 无法识读此选区。") from error
-        return _ctc_reading(probabilities, characters)
+        return probabilities, characters
+
+    def __call__(self, image: Image.Image | np.ndarray) -> tuple[str, float]:
+        return _ctc_reading(*self._infer(image))
+
+    def with_characters(self, image: Image.Image | np.ndarray) -> tuple[str, float, tuple[float, ...]]:
+        """Return the reading and the CTC run peak for each character on one pass."""
+        return _decode_ctc(*self._infer(image), with_characters=True)
 
 
 def default_ppocr() -> PPOCR:

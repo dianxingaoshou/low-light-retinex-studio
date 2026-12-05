@@ -6,10 +6,10 @@ import numpy as np
 from PIL import Image
 
 from algorithms.text_views import prepare_rescue_views, prepare_text_views
-from ppocr_recognition import PPOCRUnavailable
+from ppocr_recognition import PPOCR, PPOCRUnavailable
 from text_recognition import (
-    DEFAULT_PPOCR_POLICY, GUARDED_PPOCR_POLICY, Engine, PPOCRPolicy, PPOCRReplacementGuard, Reading,
-    choose_ppocr_candidate, choose_reading, parse_tsv,
+    GUARDED_PPOCR_POLICY, Engine, PPOCRCharacterGuard, PPOCRDisagreement, PPOCRPolicy, PPOCRReplacementGuard,
+    Reading, choose_ppocr_candidate, choose_reading, parse_tsv, ppocr_character_evidence,
     ppocr_replacement_difference, read_text_with_ppocr, read_text_with_protection, read_text_with_rescue,
 )
 
@@ -243,8 +243,69 @@ class TextRecognitionTests(unittest.TestCase):
                 candidate = Reading("ppocr_raw", text, 99, 0)
                 self.assertEqual(choose_ppocr_candidate(baseline, (candidate,), GUARDED_PPOCR_POLICY),
                                  (None, "replacement_disagreement"))
-                self.assertEqual(choose_ppocr_candidate(baseline, (candidate,), DEFAULT_PPOCR_POLICY),
+                self.assertEqual(choose_ppocr_candidate(baseline, (candidate,), PPOCRPolicy("raw", 60, 60)),
                                  (candidate, "rescued"))
+
+    def test_ppocr_uses_disputed_character_score_and_distinct_view_votes(self):
+        baseline = Reading("raw", "Ａ-01", 40, 0)
+        views = (
+            baseline, Reading("enhanced", "A01", 40, 0), Reading("local", "A02", 30, 0),
+            Reading("binary", "Ａ-01", 40, 0, distinct=False),
+        )
+        policy = PPOCRPolicy("raw", 60, 60, character_guard=PPOCRCharacterGuard(90, 1, True))
+        for score, outcome in ((82, "character_evidence_weak"), (94, "rescued")):
+            with self.subTest(score=score):
+                candidate = Reading("ppocr_raw", "a02", 99, 0, character_confidences=(99, 99, score))
+                self.assertEqual(ppocr_character_evidence(baseline, candidate, views),
+                                 PPOCRDisagreement("substitution", 2, 1, score))
+                self.assertEqual(choose_ppocr_candidate(baseline, (candidate,), policy, tesseract_views=views)[1],
+                                 outcome)
+        self.assertEqual(choose_ppocr_candidate(baseline, (candidate,), policy, tesseract_views=views[:2])[1],
+                         "character_evidence_weak")
+
+    def test_ppocr_repeated_characters_use_all_alignments_and_deletion_anchors(self):
+        short = Reading("raw", "A1", 40, 0)
+        long = Reading("ppocr_raw", "AA1", 96, 0, character_confidences=(95, 78, 97))
+        self.assertEqual(ppocr_character_evidence(short, long, (short,)),
+                         PPOCRDisagreement("insertion", 1, 0, 78))
+        pp_short = Reading("ppocr_raw", "A1", 96, 0, character_confidences=(98, 95))
+        tess_long = Reading("raw", "AA1", 40, 0)
+        evidence = ppocr_character_evidence(tess_long, pp_short, (tess_long, short))
+        guard = PPOCRCharacterGuard(90, 2, True)
+        self.assertEqual(evidence, PPOCRDisagreement("deletion", 1, 1, 95))
+        self.assertTrue(guard.accepts(evidence))
+        self.assertFalse(guard.accepts(ppocr_character_evidence(tess_long, pp_short, (tess_long,))))
+        missing = Reading("ppocr_raw", "AB1", 99, 0)
+        self.assertIsNone(ppocr_character_evidence(tess_long, missing, (tess_long,)).character_confidence)
+
+    def test_ppocr_requests_details_only_for_nonempty_first_read(self):
+        image = np.full((20, 36, 3), 0.2, dtype=np.float32)
+        engine = Engine(Path("fixed-test-engine"))
+        policy = PPOCRPolicy("raw", 60, 60, character_guard=PPOCRCharacterGuard(90, 2, False))
+        recognizer = Mock(spec=PPOCR, return_value=("A12", 95))
+        recognizer.with_characters.return_value = ("A12", 95, (99, 99, 95))
+        with patch("text_recognition.recognize", return_value=("", 0, 0)):
+            route = read_text_with_ppocr(image, image, engine, ppocr=recognizer, policy=policy)
+        self.assertEqual((route.reason, route.ocr_calls), ("rescued", 1))
+        recognizer.assert_called_once()
+        recognizer.with_characters.assert_not_called()
+        recognizer.reset_mock()
+
+        with patch("text_recognition.recognize", return_value=("B34", 50, 0)):
+            route = read_text_with_ppocr(image, image, engine, ppocr=recognizer, policy=policy)
+        self.assertEqual((route.reason, route.ocr_calls), ("rescued", 1))
+        recognizer.assert_not_called()
+        recognizer.with_characters.assert_called_once()
+
+        repeated_view = Image.new("L", (8, 8))
+        views = dict.fromkeys(("raw", "enhanced", "local", "binary"), repeated_view)
+        recognizer.reset_mock()
+        with (patch("text_recognition.prepare_text_views", return_value=views),
+              patch("text_recognition.recognize", return_value=("A13", 50, 0))):
+            route = read_text_with_ppocr(image, image, engine, ppocr=recognizer, policy=policy)
+        self.assertEqual((route.reason, route.result.selected.text, route.ocr_calls), ("rescued", "A12", 1))
+        recognizer.assert_not_called()
+        recognizer.with_characters.assert_called_once()
 
 
 if __name__ == "__main__":

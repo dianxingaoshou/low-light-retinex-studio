@@ -1,0 +1,123 @@
+{
+  "policy": {
+    "input_mode": "raw",
+    "blank_confidence": 60,
+    "replacement_confidence": 60,
+    "replacement_guard": null,
+    "character_guard": {
+      "min_character_confidence": 99,
+      "max_vote_margin": 3,
+      "require_deletion_support": false
+    }
+  },
+  "grid": {
+    "min_character_confidence": [
+      75,
+      85,
+      90,
+      94,
+      97,
+      99
+    ],
+    "max_vote_margin": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "require_deletion_support": [
+      false,
+      true
+    ]
+  },
+  "grid_size": 61,
+  "selected": {
+    "rank": 3,
+    "kind": "character",
+    "min_character_confidence": 99,
+    "max_vote_margin": 3,
+    "require_deletion_support": false,
+    "photographs": 288,
+    "chars": 1613,
+    "baseline_edits": 643,
+    "edits": 225,
+    "cer": 0.13949163050216987,
+    "baseline_exact": 122,
+    "exact": 198,
+    "ppocr_calls": 176,
+    "accepted": 143,
+    "blank_filled": 24,
+    "improved": 118,
+    "false_replacements": 2,
+    "exact_became_wrong": 0,
+    "one_edit_eligible": 17,
+    "one_edit_accepted": 11
+  },
+  "legacy": {
+    "rank": 61,
+    "kind": "legacy",
+    "min_character_confidence": "",
+    "max_vote_margin": "",
+    "require_deletion_support": "",
+    "photographs": 288,
+    "chars": 1613,
+    "baseline_edits": 643,
+    "edits": 224,
+    "cer": 0.138871667699938,
+    "baseline_exact": 122,
+    "exact": 198,
+    "ppocr_calls": 176,
+    "accepted": 149,
+    "blank_filled": 24,
+    "improved": 121,
+    "false_replacements": 4,
+    "exact_became_wrong": 2,
+    "one_edit_eligible": 17,
+    "one_edit_accepted": 17
+  },
+  "character_only_ablation": {
+    "rank": 1,
+    "kind": "character",
+    "min_character_confidence": 99,
+    "max_vote_margin": 4,
+    "require_deletion_support": false,
+    "photographs": 288,
+    "chars": 1613,
+    "baseline_edits": 643,
+    "edits": 224,
+    "cer": 0.138871667699938,
+    "baseline_exact": 122,
+    "exact": 199,
+    "ppocr_calls": 176,
+    "accepted": 144,
+    "blank_filled": 24,
+    "improved": 119,
+    "false_replacements": 2,
+    "exact_became_wrong": 0,
+    "one_edit_eligible": 17,
+    "one_edit_accepted": 12
+  },
+  "previously_blocked_repairs": {
+    "blocked": 7,
+    "restored": 5,
+    "prior_evidence_sha256": "afeaf8cd48e0d0baf326785fcbfb263ec73d703d26662286986368cab805cddc"
+  },
+  "combined_selection": "best ranked active character floor and max_vote_margin < 4",
+  "objective": [
+    "minimum exact-to-wrong changes",
+    "minimum character edits",
+    "minimum false replacements",
+    "guarded rule on tie",
+    "higher character floor",
+    "lower vote margin",
+    "deletion consensus on tie"
+  ],
+  "promotion_gate": {
+    "accuracy": "CER or false replacements strictly better; CER, false replacements and exact-to-wrong all non-inferior",
+    "blank_rescue": "same outputs on each baseline-empty ROI",
+    "max_mean_roi_latency_increase": 0.05
+  },
+  "development_per_photo_sha256": "85a027e8d12830153e4e04d1d56974522fc55b10c0c8baa4285101f1e1f08fdd",
+  "policy_grid_sha256": "349bee46594187c946a4bb4da88ee0459f2f5d7ffeb076b0d488d2bb2aeb1969"
+}

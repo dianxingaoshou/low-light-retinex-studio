@@ -46,6 +46,7 @@ class Reading:
     confidence: float
     seconds: float
     distinct: bool = True
+    character_confidences: tuple[float, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -93,11 +94,39 @@ class PPOCRReplacementGuard:
 
 
 @dataclass(frozen=True)
+class PPOCRDisagreement:
+    kind: Literal["substitution", "insertion", "deletion"]
+    tesseract_votes: int
+    candidate_votes: int
+    character_confidence: float | None
+
+
+@dataclass(frozen=True)
+class PPOCRCharacterGuard:
+    """Requirements for accepting a PP-OCR reading one edit from Tesseract."""
+
+    min_character_confidence: float
+    max_vote_margin: int
+    require_deletion_support: bool
+
+    def accepts(self, evidence: PPOCRDisagreement) -> bool:
+        confidence = evidence.character_confidence
+        return (
+            confidence is not None
+            and self.min_character_confidence <= confidence <= 100
+            and evidence.tesseract_votes > 0
+            and evidence.tesseract_votes - evidence.candidate_votes <= self.max_vote_margin
+            and (evidence.kind != "deletion" or not self.require_deletion_support or evidence.candidate_votes > 0)
+        )
+
+
+@dataclass(frozen=True)
 class PPOCRPolicy:
     input_mode: Literal["raw", "enhanced", "agree"]
     blank_confidence: float
     replacement_confidence: float
     replacement_guard: PPOCRReplacementGuard | None = None
+    character_guard: PPOCRCharacterGuard | None = None
 
 
 DEFAULT_PPOCR_POLICY = PPOCRPolicy("raw", 60, 60)
@@ -105,6 +134,13 @@ DEFAULT_PPOCR_POLICY = PPOCRPolicy("raw", 60, 60)
 GUARDED_PPOCR_POLICY = PPOCRPolicy(
     "raw", 60, 60,
     PPOCRReplacementGuard(tesseract_max=60, single_edit_tesseract_max=-1, max_edit_fraction=1),
+)
+# Frozen for results/ppocr-character based on the development photographs.
+CHARACTER_PPOCR_POLICY = PPOCRPolicy(
+    "raw", 60, 60,
+    character_guard=PPOCRCharacterGuard(
+        min_character_confidence=99, max_vote_margin=3, require_deletion_support=False,
+    ),
 )
 
 
@@ -152,6 +188,41 @@ def ppocr_replacement_difference(first: str, second: str) -> tuple[int, float]:
     edits = previous[-1]
     length = max(len(first), len(second))
     return edits, edits / length if length else 0.0
+
+
+def ppocr_character_evidence(
+    baseline: Reading, candidate: Reading, views: tuple[Reading, ...],
+) -> PPOCRDisagreement | None:
+    """Collect Tesseract votes and PP-OCR scores for a single normalized edit."""
+    first, second = text_key(baseline.text), text_key(candidate.text)
+    if len(first) == len(second):
+        kind = "substitution"
+        positions = [index for index, (left, right) in enumerate(zip(first, second)) if left != right]
+        if len(positions) != 1:
+            return None
+    elif abs(len(first) - len(second)) == 1:
+        kind = "insertion" if len(first) < len(second) else "deletion"
+        shorter, longer = (first, second) if kind == "insertion" else (second, first)
+        positions = [index for index in range(len(longer)) if longer[:index] + longer[index + 1:] == shorter]
+        if not positions:
+            return None
+        if kind == "deletion":
+            # An omitted symbol has no PP-OCR score. Use the neighboring emitted symbols.
+            positions = sorted({anchor for index in positions for anchor in (index - 1, index)
+                                if 0 <= anchor < len(second)})
+    else:
+        return None
+
+    votes = Counter(text_key(view.text) for view in views if view.distinct)
+    score = None
+    if positions and len(candidate.text) == len(candidate.character_confidences):
+        pieces = [text_key(char) for char in candidate.text]
+        if "".join(pieces) == second:
+            scores = [value for piece, value in zip(pieces, candidate.character_confidences) for _ in piece]
+            disputed = [scores[index] for index in positions]
+            if all(math.isfinite(value) and 0 <= value <= 100 for value in disputed):
+                score = min(disputed)
+    return PPOCRDisagreement(kind, votes[first] if first else 0, votes[second] if second else 0, score)
 
 
 def _agreement_key(text: str) -> str:
@@ -325,14 +396,21 @@ def read_text_with_rescue(
     return finish("rescued", result)
 
 
-def read_ppocr_candidate(image: np.ndarray, ppocr, source: str) -> Reading:
+def read_ppocr_candidate(image: np.ndarray, ppocr, source: str, *, with_characters: bool = False) -> Reading:
     start = perf_counter()
-    text, confidence = ppocr(Image.fromarray(to_uint8(image)))
-    return Reading(f"ppocr_{source}", text, float(confidence), perf_counter() - start)
+    pixels = Image.fromarray(to_uint8(image))
+    detailed = getattr(ppocr, "with_characters", None) if with_characters else None
+    if detailed is not None:
+        text, confidence, scores = detailed(pixels)
+    else:
+        text, confidence = ppocr(pixels)
+        scores = ()
+    return Reading(f"ppocr_{source}", text, float(confidence), perf_counter() - start, character_confidences=scores)
 
 
 def choose_ppocr_candidate(
     baseline: Reading, candidates: tuple[Reading, ...], policy: PPOCRPolicy,
+    *, tesseract_views: tuple[Reading, ...] = (),
 ) -> tuple[Reading | None, str]:
     """Decide whether a second recognizer has enough evidence to replace a weak read."""
     has_baseline = bool(text_key(baseline.text))
@@ -359,6 +437,10 @@ def choose_ppocr_candidate(
             return None, "formatting_difference"
         if fraction > guard.max_edit_fraction or (edits == 1 and baseline.confidence > guard.single_edit_tesseract_max):
             return None, "replacement_disagreement"
+    if has_baseline and policy.character_guard:
+        evidence = ppocr_character_evidence(baseline, selected, tesseract_views)
+        if evidence is not None and not policy.character_guard.accepts(evidence):
+            return None, "character_evidence_weak"
     return selected, "rescued"
 
 
@@ -397,14 +479,18 @@ def read_text_with_ppocr(
     try:
         recognizer = ppocr if ppocr is not None else default_ppocr()
         for source in sources:
-            candidates.append(read_ppocr_candidate(images[source], recognizer, source))
+            candidates.append(read_ppocr_candidate(
+                images[source], recognizer, source, with_characters=has_baseline and policy.character_guard is not None,
+            ))
             calls += 1
     except PPOCRUnavailable:
         return finish("model_unavailable")
     except (ValueError, OSError):
         return finish("candidate_error")
 
-    selected, reason = choose_ppocr_candidate(baseline.selected, tuple(candidates), policy)
+    selected, reason = choose_ppocr_candidate(
+        baseline.selected, tuple(candidates), policy, tesseract_views=baseline.readings,
+    )
     if selected is None:
         return finish(reason)
     selected_image = images[selected.view.removeprefix("ppocr_")]
