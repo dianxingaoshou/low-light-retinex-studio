@@ -27,8 +27,8 @@ from benchmark_stroke_roi import enhance_run, make_fixture
 from benchmark_text_rescue import BOOTSTRAP_DRAWS, BOOTSTRAP_SEED
 from prepare_extended_textocr import ANNOTATIONS_HASH, ROOT
 from text_recognition import (
-    MIN_OCR_CONFIDENCE, PPOCRPolicy, PPOCRReplacementGuard, _agreement_key, ppocr_replacement_difference,
-    read_ppocr_candidate, read_text_region, resolve_engine, text_key,
+    GUARDED_PPOCR_POLICY, MIN_OCR_CONFIDENCE, PPOCRPolicy, PPOCRReplacementGuard, _agreement_key,
+    ppocr_replacement_difference, read_ppocr_candidate, read_text_region, resolve_engine, text_key,
 )
 
 
@@ -249,7 +249,7 @@ def compare_roi(run, roi, engine, recognizer, index, repeats):
 
     routes = (
         ("legacy", lambda: read_run_text_region(run, roi, engine, ppocr=recognizer, policy=LEGACY_POLICY)),
-        ("guarded", lambda: read_run_text_region(run, roi, engine, ppocr=recognizer)),
+        ("guarded", lambda: read_run_text_region(run, roi, engine, ppocr=recognizer, policy=GUARDED_PPOCR_POLICY)),
     )
     times = {name: [] for name, _ in routes}
     candidates = {name: [] for name, _ in routes}
@@ -398,16 +398,14 @@ def repository_revision():
 
 
 def save_holdout(args, parser, params, engine, recognizer, warm, roi, metadata):
-    from text_recognition import DEFAULT_PPOCR_POLICY
-
     if args.manifest is None or args.selection is None:
         parser.error("Holdout requires a separate --manifest and frozen development --selection")
     if args.repeats < 2 or args.repeats % 2:
         parser.error("Holdout repeats must be even and at least two")
     selection_hash = digest(args.selection)
     selection = json.loads(args.selection.read_text(encoding="utf-8"))
-    if selection["policy"] != asdict(DEFAULT_PPOCR_POLICY):
-        parser.error("The production policy must match the frozen development selection")
+    if selection["policy"] != asdict(GUARDED_PPOCR_POLICY):
+        parser.error("The guarded policy must match the frozen development selection")
     for filename in ("development_per_photo", "policy_grid"):
         if digest(args.selection.with_name(filename + ".csv")) != selection[filename + "_sha256"]:
             parser.error(f"Frozen development evidence changed: {filename}.csv")
@@ -421,7 +419,7 @@ def save_holdout(args, parser, params, engine, recognizer, warm, roi, metadata):
     compare_roi(warm, roi, engine, recognizer, 0, args.repeats)
     scores, timings = holdout(
         samples(args.root, args.manifest, args.max_edge, labels_path=None),
-        params, engine, recognizer, args.repeats, DEFAULT_PPOCR_POLICY,
+        params, engine, recognizer, args.repeats, GUARDED_PPOCR_POLICY,
     )
     if (manifest_hash != digest(args.manifest) or selection_hash != digest(args.selection)
             or hashes != {name: digest(PROJECT / name) for name in SOURCES}):
@@ -434,7 +432,7 @@ def save_holdout(args, parser, params, engine, recognizer, warm, roi, metadata):
         write_csv(args.output / filename, rows)
     metadata.update(
         phase="holdout", photographs=len(scores), manifest_sha256=manifest_hash,
-        policy_selection_sha256=selection_hash, source_sha256=hashes, policy=asdict(DEFAULT_PPOCR_POLICY),
+        policy_selection_sha256=selection_hash, source_sha256=hashes, policy=asdict(GUARDED_PPOCR_POLICY),
         git_revision=revision,
         repeats=args.repeats, bootstrap_draws=BOOTSTRAP_DRAWS, bootstrap_seed=BOOTSTRAP_SEED,
         timing="warmed CPU sessions; paired ROI wall time with alternating order; full auto and I/O excluded",

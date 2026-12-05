@@ -8,7 +8,7 @@ from PIL import Image
 from algorithms.text_views import prepare_rescue_views, prepare_text_views
 from ppocr_recognition import PPOCRUnavailable
 from text_recognition import (
-    DEFAULT_PPOCR_POLICY, Engine, PPOCRPolicy, PPOCRReplacementGuard, Reading,
+    DEFAULT_PPOCR_POLICY, GUARDED_PPOCR_POLICY, Engine, PPOCRPolicy, PPOCRReplacementGuard, Reading,
     choose_ppocr_candidate, choose_reading, parse_tsv,
     ppocr_replacement_difference, read_text_with_ppocr, read_text_with_protection, read_text_with_rescue,
 )
@@ -236,13 +236,15 @@ class TextRecognitionTests(unittest.TestCase):
         self.assertEqual(ppocr_replacement_difference("A-12", "a123"), (1, 0.25))
         self.assertEqual(ppocr_replacement_difference("", ""), (0, 0))
 
-    def test_ppocr_default_preserves_one_character_differences(self):
+    def test_ppocr_guard_preserves_one_character_differences(self):
         baseline = Reading("raw", "A-13", 27, 0)
         for text in ("A-12", "A-132", "A-1"):
             with self.subTest(text=text):
                 candidate = Reading("ppocr_raw", text, 99, 0)
-                self.assertEqual(choose_ppocr_candidate(baseline, (candidate,), DEFAULT_PPOCR_POLICY),
+                self.assertEqual(choose_ppocr_candidate(baseline, (candidate,), GUARDED_PPOCR_POLICY),
                                  (None, "replacement_disagreement"))
+                self.assertEqual(choose_ppocr_candidate(baseline, (candidate,), DEFAULT_PPOCR_POLICY),
+                                 (candidate, "rescued"))
 
 
 if __name__ == "__main__":

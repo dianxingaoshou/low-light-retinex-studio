@@ -100,8 +100,9 @@ class PPOCRPolicy:
     replacement_guard: PPOCRReplacementGuard | None = None
 
 
-# Frozen on the development photographs in results/ppocr-guard/dev/selection.json.
-DEFAULT_PPOCR_POLICY = PPOCRPolicy(
+DEFAULT_PPOCR_POLICY = PPOCRPolicy("raw", 60, 60)
+# Frozen for the paired evaluation in results/ppocr-guard/dev/selection.json.
+GUARDED_PPOCR_POLICY = PPOCRPolicy(
     "raw", 60, 60,
     PPOCRReplacementGuard(tesseract_max=60, single_edit_tesseract_max=-1, max_edit_fraction=1),
 )
