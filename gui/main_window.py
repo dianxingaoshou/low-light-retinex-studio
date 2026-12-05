@@ -559,6 +559,9 @@ class MainWindow(QMainWindow):
                         key = "regional_chroma_control"
                         control = self._view_image(key, lambda: display_map(run, key))
                         panels.append(("色度区域调节", control))
+                if "stroke_protection" in run.intermediates:
+                    strokes = self._view_image("stroke_protection", lambda: display_map(run, "stroke_protection"))
+                    panels.append(("笔画保护 · 越亮越强", strokes))
                 self.map_info.setText(legend)
                 self.canvas.set_content(panels)
             else:

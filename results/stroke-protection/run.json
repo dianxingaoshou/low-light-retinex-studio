@@ -1,0 +1,55 @@
+{
+  "devices": "CPU only",
+  "methods": [
+    "before",
+    "after"
+  ],
+  "enhancement": "auto",
+  "automatic_parameters": {
+    "auto_strength": 1.0
+  },
+  "repeats": 2,
+  "timing_order": "alternate per image and repeat",
+  "enhancement_timing": "warmed API, excludes I/O and OCR",
+  "python": "3.12.6",
+  "numpy": "2.5.5",
+  "numba": "0.68.1",
+  "pillow": "12.3.0",
+  "processor": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+  "system": "Windows",
+  "openblas_threads": "1",
+  "numba_threads": 1,
+  "tesseract": "tesseract v5.4.0.20240606",
+  "tesseract_sha256": "babb405f4366b480d02cd8ff2bac8d497170f6c1711ce6f3d5d8bf0fb7fa6ed9",
+  "model_sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+  "ocr_language": "eng",
+  "ocr_psm": 7,
+  "ocr_oem": 1,
+  "ocr_threads": 1,
+  "mill_manifest_sha256": "87a5a8d87378ffa69deafc27783d0fb47614be359f0c57fe42b87287b6a015d1",
+  "mill_annotations_sha256": "fb1a8b42525bb8ca3e081d7e6b493bed2e0386b0275ac176995977519571cfbf",
+  "estr_manifest_sha256": "fa2a4694a1776e35192ce7076d182cb9edeb750b92fbe00ce5439d36da1f5aa7",
+  "mill_figure_cases": [
+    [
+      "DSLR",
+      "Test13",
+      1
+    ],
+    [
+      "DSLR",
+      "Test13",
+      5
+    ],
+    [
+      "DSLR",
+      "Test13",
+      10
+    ]
+  ],
+  "estr_figure_cases": [
+    "l001",
+    "l002",
+    "l003",
+    "l004"
+  ]
+}

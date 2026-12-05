@@ -1,0 +1,241 @@
+scene,method,mode,reference,prediction,chars,edits,exact,empty,ocr_ms,needs_review,total_ms
+l001,before,enhanced_view,Perill,Perill,6,0,1,0,74.92979999733507,,
+l001,before,four_views,Perill,Perill,6,0,1,0,307.0618999990984,0,311.1605999984022
+l001,after,enhanced_view,Perill,Perill,6,0,1,0,93.80030000102124,,
+l001,after,four_views,Perill,Perill,6,0,1,0,320.51870000213967,0,325.0119000022096
+l002,after,enhanced_view,muerte,muerte,6,0,1,0,76.71800000025542,,
+l002,after,four_views,muerte,muerte,6,0,1,0,309.39829999988433,0,314.1037999976106
+l002,before,enhanced_view,muerte,muerte,6,0,1,0,77.37550000092597,,
+l002,before,four_views,muerte,muerte,6,0,1,0,306.2069000006886,0,310.23540000023786
+l003,before,enhanced_view,64402,64402,5,0,1,0,89.78919999935897,,
+l003,before,four_views,64402,64402,5,0,1,0,366.891099998611,0,385.1078499974392
+l003,after,enhanced_view,64402,64402,5,0,1,0,92.12449999904493,,
+l003,after,four_views,64402,64402,5,0,1,0,368.85610000172164,0,387.3538000007102
+l004,after,enhanced_view,personal,personal,8,0,1,0,77.71100000172737,,
+l004,after,four_views,personal,personal,8,0,1,0,314.33519999700366,0,320.08194999616535
+l004,before,enhanced_view,personal,personal,8,0,1,0,77.46650000262889,,
+l004,before,four_views,personal,personal,8,0,1,0,314.2913999981829,0,319.1793499991036
+l005,before,enhanced_view,Disney,eS,6,5,0,0,92.77239999937592,,
+l005,before,four_views,Disney,eS,6,5,0,0,349.1915999984485,1,366.2851499993849
+l005,after,enhanced_view,Disney,eS,6,5,0,0,93.43799999987823,,
+l005,after,four_views,Disney,eS,6,5,0,0,351.8179999991844,1,369.6801499991125
+l006,after,enhanced_view,CAMPEONES,CAMPEONES,9,0,1,0,83.62080000006245,,
+l006,after,four_views,CAMPEONES,CAMPEONES,9,0,1,0,334.17310000004363,0,342.4240500007727
+l006,before,enhanced_view,CAMPEONES,CAMPEONES,9,0,1,0,85.27070000127424,,
+l006,before,four_views,CAMPEONES,CAMPEONES,9,0,1,0,339.4411000008404,0,346.91564999957336
+l007,before,enhanced_view,enero,,5,5,0,1,72.31730000057723,,
+l007,before,four_views,enero,enero,5,0,1,0,300.65969999850495,0,305.01339999864285
+l007,after,enhanced_view,enero,,5,5,0,1,72.83660000030068,,
+l007,after,four_views,enero,enero,5,0,1,0,308.0093999997189,0,312.38445000053616
+l008,after,enhanced_view,desde,desde:,5,0,1,0,76.80949999848963,,
+l008,after,four_views,desde,desde,5,0,1,0,309.13780000264524,1,313.44020000142336
+l008,before,enhanced_view,desde,desde:,5,0,1,0,77.40220000050613,,
+l008,before,four_views,desde,desde,5,0,1,0,310.2074000016728,1,313.8556000030803
+l009,before,enhanced_view,JCDecaux,JCDecaux,8,0,1,0,87.71049999995739,,
+l009,before,four_views,JCDecaux,JCDecaux,8,0,1,0,357.0595000019239,0,370.5624500016711
+l009,after,enhanced_view,JCDecaux,JC Decaux,8,0,1,0,86.44880000065314,,
+l009,after,four_views,JCDecaux,JCDecaux,8,0,1,0,355.46270000122604,0,368.70079999971495
+l010,after,enhanced_view,DRAMA,,5,5,0,1,72.95000000158325,,
+l010,after,four_views,DRAMA,DRAMA,5,0,1,0,308.8492999995651,1,314.4806000000244
+l010,before,enhanced_view,DRAMA,,5,5,0,1,75.86069999888423,,
+l010,before,four_views,DRAMA,DRAMA,5,0,1,0,311.75530000109575,1,316.89229999938107
+l011,before,enhanced_view,PARTIDA,PARTON,7,3,0,0,127.53539999903296,,
+l011,before,four_views,PARTIDA,"PARTON,",7,3,0,0,522.6844000026176,1,567.7532000008796
+l011,after,enhanced_view,PARTIDA,PARTON,7,3,0,0,125.22440000248025,,
+l011,after,four_views,PARTIDA,"PARTON,",7,3,0,0,518.3655000000726,1,567.0756999988953
+l012,after,enhanced_view,DIVERTIDO,DIVERTIDO.,9,0,1,0,83.30279999790946,,
+l012,after,four_views,DIVERTIDO,DIVERTIDO.,9,0,1,0,330.82419999846024,0,338.0224000011367
+l012,before,enhanced_view,DIVERTIDO,DIVERTIDO.,9,0,1,0,81.84500000061234,,
+l012,before,four_views,DIVERTIDO,DIVERTIDO.,9,0,1,0,330.9028000003309,0,337.4612999996316
+l013,before,enhanced_view,ROC,Ro cc,3,1,0,0,85.32670000204234,,
+l013,before,four_views,ROC,Ro Cc,3,1,0,0,331.49450000200886,1,345.173950001481
+l013,after,enhanced_view,ROC,Ro cc,3,1,0,0,83.07779999813647,,
+l013,after,four_views,ROC,Ro Cc,3,1,0,0,328.30679999824497,1,342.22589999990305
+l014,after,enhanced_view,romper,romper,6,0,1,0,80.11379999879864,,
+l014,after,four_views,romper,romper,6,0,1,0,311.0028999981296,0,315.8006999983627
+l014,before,enhanced_view,romper,romper,6,0,1,0,78.56119999996736,,
+l014,before,four_views,romper,romper,6,0,1,0,309.20640000113053,0,313.49560000126075
+l015,before,enhanced_view,libres,libres,6,0,1,0,77.8625999992073,,
+l015,before,four_views,libres,libres,6,0,1,0,305.8791999974346,0,310.1510499982396
+l015,after,enhanced_view,libres,libres,6,0,1,0,75.65690000046743,,
+l015,after,four_views,libres,libres,6,0,1,0,308.8008999984595,0,313.300949997938
+l016,after,enhanced_view,RIOJA,"RIOJA,",5,0,1,0,78.4246000002895,,
+l016,after,four_views,RIOJA,"RIOJA,",5,0,1,0,314.50829999812413,0,319.63469999755034
+l016,before,enhanced_view,RIOJA,"RIOJA,",5,0,1,0,76.38729999962379,,
+l016,before,four_views,RIOJA,"RIOJA,",5,0,1,0,315.7080999990285,0,320.3260999980557
+l017,before,enhanced_view,AMB,AMB,3,0,1,0,74.55629999822122,,
+l017,before,four_views,AMB,AMB,3,0,1,0,303.85459999888553,0,307.97379999967234
+l017,after,enhanced_view,AMB,AMB',3,0,1,0,74.77090000247699,,
+l017,after,four_views,AMB,AMB,3,0,1,0,302.04629999934696,1,305.9825999989698
+l018,after,enhanced_view,Badia,Sate,5,4,0,0,76.40170000013313,,
+l018,after,four_views,Badia,Sate,5,4,0,0,297.6553000007698,1,301.47765000037907
+l018,before,enhanced_view,Badia,Sate,5,4,0,0,75.92429999931483,,
+l018,before,four_views,Badia,Sate,5,4,0,0,303.7646000011591,1,306.92595000255096
+l019,before,enhanced_view,NATURALEZA,NATURALEZA,10,0,1,0,78.5174000011466,,
+l019,before,four_views,NATURALEZA,NATURALEZA,10,0,1,0,319.1555999983393,0,324.9724499964941
+l019,after,enhanced_view,NATURALEZA,NATURALEZA,10,0,1,0,77.38280000194209,,
+l019,after,four_views,NATURALEZA,NATURALEZA,10,0,1,0,317.30940000124974,0,322.96675000179675
+l020,after,enhanced_view,CON,CON,3,0,1,0,73.13900000008289,,
+l020,after,four_views,CON,CON,3,0,1,0,299.2050000029849,0,303.26735000198823
+l020,before,enhanced_view,CON,CON,3,0,1,0,73.28979999874718,,
+l020,before,four_views,CON,CON,3,0,1,0,297.0748999978241,0,300.5558999993809
+l021,before,enhanced_view,LD,‘ie,2,2,0,0,90.57780000148341,,
+l021,before,four_views,LD,ir pet 7,2,6,0,0,352.3827999997593,1,373.90140000024985
+l021,after,enhanced_view,LD,ie,2,2,0,0,91.5698999997403,,
+l021,after,four_views,LD,ir pet 7,2,6,0,0,353.63560000041616,1,375.35139999999956
+l022,after,enhanced_view,13:00,13:00,4,0,1,0,74.9831000030099,,
+l022,after,four_views,13:00,13:00,4,0,1,0,305.73440000080154,0,310.4903000003105
+l022,before,enhanced_view,13:00,13:00,4,0,1,0,75.50049999917974,,
+l022,before,four_views,13:00,13:00,4,0,1,0,303.61070000071777,0,307.87804999999935
+l023,before,enhanced_view,09:30,09:30,4,0,1,0,75.31209999797284,,
+l023,before,four_views,09:30,09:30,4,0,1,0,306.62849999862374,0,311.0790499995346
+l023,after,enhanced_view,09:30,09:30,4,0,1,0,75.08089999828371,,
+l023,after,four_views,09:30,09:30,4,0,1,0,302.51940000016475,0,306.9180500006041
+l024,after,enhanced_view,VIERNES,VIERNES,7,0,1,0,75.63869999648887,,
+l024,after,four_views,VIERNES,VIERNES,7,0,1,0,304.4308999997156,0,310.0075500024104
+l024,before,enhanced_view,VIERNES,VIERNES,7,0,1,0,78.46609999978682,,
+l024,before,four_views,VIERNES,VIERNES,7,0,1,0,312.64480000027106,0,317.74919999952544
+l025,before,enhanced_view,OFICINA,"O,ICINA",7,1,0,0,84.5727000014449,,
+l025,before,four_views,OFICINA,"O, ICINA",7,1,0,0,342.7597000008973,1,356.7524500012951
+l025,after,enhanced_view,OFICINA,"O,ICINA",7,1,0,0,94.4420000014361,,
+l025,after,four_views,OFICINA,"O,ICINA",7,1,0,0,350.19420000026,1,364.3653000017366
+l026,after,enhanced_view,CERRADA,CERRADA,7,0,1,0,87.07870000216644,,
+l026,after,four_views,CERRADA,CERRADA,7,0,1,0,345.1789999999164,0,358.5117499987973
+l026,before,enhanced_view,CERRADA,CERRADA,7,0,1,0,85.88800000143237,,
+l026,before,four_views,CERRADA,CERRADA,7,0,1,0,345.01600000294275,0,356.91070000211766
+l027,before,enhanced_view,16:00,16:00,4,0,1,0,82.59379999799421,,
+l027,before,four_views,16:00,16:00,4,0,1,0,321.88059999680263,0,329.8728499958088
+l027,after,enhanced_view,16:00,16:00,4,0,1,0,78.27790000010282,,
+l027,after,four_views,16:00,16:00,4,0,1,0,317.60039999790024,0,325.6459000003815
+l028,after,enhanced_view,A.T.,A. T.,2,0,1,0,74.02889999866602,,
+l028,after,four_views,A.T.,A. T.,2,0,1,0,300.6342000007862,1,305.5050000020856
+l028,before,enhanced_view,A.T.,A. I.,2,1,0,0,73.60789999802364,,
+l028,before,four_views,A.T.,A. I.,2,1,0,0,298.9382999985537,0,303.0605999974796
+l029,before,enhanced_view,mep,,3,3,0,1,82.08190000004834,,
+l029,before,four_views,mep,nee,3,2,0,0,366.95269999836455,1,383.9056499982689
+l029,after,enhanced_view,mep,,3,3,0,1,82.00399999986985,,
+l029,after,four_views,mep,nee,3,2,0,0,364.33670000042184,1,381.4886000000115
+l030,after,enhanced_view,limpio,,6,6,0,1,73.2097000000067,,
+l030,after,four_views,limpio,"""OS an ad",6,6,0,0,302.3618999977771,1,307.2837999970943
+l030,before,enhanced_view,limpio,,6,6,0,1,72.735300000204,,
+l030,before,four_views,limpio,"""OS an ad",6,6,0,0,304.12120000255527,1,308.4214000027714
+l031,before,enhanced_view,BADIA,BADIA,5,0,1,0,83.0229999992298,,
+l031,before,four_views,BADIA,BADIA,5,0,1,0,338.40280000003986,0,349.56065000005765
+l031,after,enhanced_view,BADIA,BADIA,5,0,1,0,86.04200000263518,,
+l031,after,four_views,BADIA,BADIA,5,0,1,0,340.8144999993965,0,351.67729999920994
+l032,after,enhanced_view,MUSICAL,ae,7,6,0,0,93.5578999997233,,
+l032,after,four_views,MUSICAL,a,7,6,0,0,379.6512000008079,1,397.5378000013734
+l032,before,enhanced_view,MUSICAL,ae,7,6,0,0,93.56040000056964,,
+l032,before,four_views,MUSICAL,a,7,6,0,0,375.44960000013816,1,391.8675000004441
+l033,before,enhanced_view,Hora:,Hora:,4,0,1,0,74.28989999971236,,
+l033,before,four_views,Hora:,Hora:,4,0,1,0,300.3201999999874,0,304.0459500007273
+l033,after,enhanced_view,Hora:,Hora:,4,0,1,0,75.07670000268263,,
+l033,after,four_views,Hora:,Hora:,4,0,1,0,301.85010000059265,0,305.4434500008938
+l034,after,enhanced_view,Ajuntament,,10,10,0,1,73.35450000027777,,
+l034,after,four_views,Ajuntament,"Ajuntament,",10,0,1,0,298.86160000023665,1,302.86584999885235
+l034,before,enhanced_view,Ajuntament,,10,10,0,1,72.40549999914947,,
+l034,before,four_views,Ajuntament,"Ajuntament,",10,0,1,0,299.3352000012237,1,302.82790000092064
+l035,before,enhanced_view,ayuntamiento,ayuntamiento,12,0,1,0,79.34580000073765,,
+l035,before,four_views,ayuntamiento,ayuntamiento,12,0,1,0,325.207899997622,0,329.82539999829896
+l035,after,enhanced_view,ayuntamiento,ayuntamiento,12,0,1,0,78.06549999804702,,
+l035,after,four_views,ayuntamiento,ayuntamiento,12,0,1,0,313.1498000002466,0,318.10515000142914
+l036,after,enhanced_view,RALUY,,5,5,0,1,96.95850000207429,,
+l036,after,four_views,RALUY,,5,5,0,1,435.3062000009231,1,478.9280500008317
+l036,before,enhanced_view,RALUY,,5,5,0,1,95.37080000154674,,
+l036,before,four_views,RALUY,,5,5,0,1,424.7450000002573,1,466.0889500009944
+l037,before,enhanced_view,CIRC,,4,4,0,1,76.3729999998759,,
+l037,before,four_views,CIRC,‘(CIBG:,4,2,0,0,332.937099999981,1,342.8628999990906
+l037,after,enhanced_view,CIRC,,4,4,0,1,75.93009999982314,,
+l037,after,four_views,CIRC,‘(CIBG:,4,2,0,0,334.1260000015609,1,344.347550002567
+l038,after,enhanced_view,HISTORIC,HISTORIC,8,0,1,0,99.36770000058459,,
+l038,after,four_views,HISTORIC,HISTORIC,8,0,1,0,388.89620000190916,0,403.74955000152113
+l038,before,enhanced_view,HISTORIC,HISTORIC,8,0,1,0,98.09339999992517,,
+l038,before,four_views,HISTORIC,HISTORIC,8,0,1,0,385.5714999990596,0,398.8436499985255
+l039,before,enhanced_view,BLANK,BUAN K,5,1,0,0,106.81939999994938,,
+l039,before,four_views,BLANK,BUAN K,5,1,0,0,390.1096999979927,1,410.7725499980006
+l039,after,enhanced_view,BLANK,BUAN K,5,1,0,0,107.22739999982878,,
+l039,after,four_views,BLANK,BUAN K,5,1,0,0,396.6712999972515,1,418.1421999983286
+l040,after,enhanced_view,WC,WC,2,0,1,0,81.04389999789419,,
+l040,after,four_views,WC,WC,2,0,1,0,321.6546000003291,0,330.8569000018906
+l040,before,enhanced_view,WC,WC,2,0,1,0,81.21720000053756,,
+l040,before,four_views,WC,WC,2,0,1,0,319.9185000012221,0,328.26605000082054
+l041,before,enhanced_view,PAPEL,,5,5,0,1,74.78039999841712,,
+l041,before,four_views,PAPEL,"F 4 5, 7",5,5,0,0,313.26350000017555,1,320.5057000013767
+l041,after,enhanced_view,PAPEL,,5,5,0,1,75.88779999787221,,
+l041,after,four_views,PAPEL,"F 4 5, 7",5,5,0,0,311.79600000177743,1,318.9228000010189
+l042,after,enhanced_view,100,,3,3,0,1,74.50600000083796,,
+l042,after,four_views,100,,3,3,0,1,305.47569999907864,1,312.4806499999977
+l042,before,enhanced_view,100,,3,3,0,1,73.58539999768254,,
+l042,before,four_views,100,,3,3,0,1,304.5454000020982,1,311.00695000168344
+l043,before,enhanced_view,HIGIENICO,,9,9,0,1,74.15460000265739,,
+l043,before,four_views,HIGIENICO,,9,9,0,1,306.425599999784,1,312.96945000030973
+l043,after,enhanced_view,HIGIENICO,,9,9,0,1,76.37659999818425,,
+l043,after,four_views,HIGIENICO,,9,9,0,1,310.34989999898244,1,319.33229999776813
+l044,after,enhanced_view,Ejercicio,Ejercicio,9,0,1,0,79.83470000181114,,
+l044,after,four_views,Ejercicio,Ejercicio,9,0,1,0,310.8572999990429,0,315.7495499999641
+l044,before,enhanced_view,Ejercicio,Ejercicio,9,0,1,0,88.21489999900223,,
+l044,before,four_views,Ejercicio,Ejercicio,9,0,1,0,325.701099998696,0,330.09055000002263
+l045,before,enhanced_view,HOMBRO,HOMBRO,6,0,1,0,76.4205999985279,,
+l045,before,four_views,HOMBRO,HOMBRO,6,0,1,0,312.64630000077887,0,317.5187500000902
+l045,after,enhanced_view,HOMBRO,HOMBRO,6,0,1,0,76.6953000020294,,
+l045,after,four_views,HOMBRO,HOMBRO,6,0,1,0,309.335199999623,0,314.4862999997713
+l046,after,enhanced_view,AMAIUR,AMAIUR,6,0,1,0,137.3788999990211,,
+l046,after,four_views,AMAIUR,AMATUR,6,1,0,0,392.1429000001808,0,403.1625500010705
+l046,before,enhanced_view,AMAIUR,AMAIUR,6,0,1,0,89.47500000067521,,
+l046,before,four_views,AMAIUR,AMATUR,6,1,0,0,343.91580000010435,0,353.64490000029036
+l047,before,enhanced_view,ELIZONDO,ELIZONDO,8,0,1,0,87.01389999987441,,
+l047,before,four_views,ELIZONDO,ELIZONDO,8,0,1,0,338.98129999943194,0,347.8470999998535
+l047,after,enhanced_view,ELIZONDO,ELIZONDO,8,0,1,0,85.00999999887426,,
+l047,after,four_views,ELIZONDO,ELIZONDO,8,0,1,0,335.1459999976214,0,343.9423999971041
+l048,after,enhanced_view,XORROXIN,XORROXAIN,8,1,0,0,85.83709999948042,,
+l048,after,four_views,XORROXIN,XONNOXIN,8,2,0,0,336.8448000001081,1,346.34544999971695
+l048,before,enhanced_view,XORROXIN,XORROXIN,8,0,1,0,84.51119999881485,,
+l048,before,four_views,XORROXIN,XONNOXIN,8,2,0,0,333.81110000118497,1,342.4464000017906
+l049,before,enhanced_view,ZUGARRAMURDI,ZUGARRAMURD!I,12,0,1,0,91.3113999995403,,
+l049,before,four_views,ZUGARRAMURDI,ZUGARRAMURD!I,12,0,1,0,328.9407999982359,1,338.809200000469
+l049,after,enhanced_view,ZUGARRAMURDI,ZUGARRAMURD!I,12,0,1,0,90.70460000293679,,
+l049,after,four_views,ZUGARRAMURDI,ZUGARRAMURD!I,12,0,1,0,327.00670000122045,1,336.6544000000431
+l050,after,enhanced_view,Aquesta,Aquesta,7,0,1,0,75.87240000066231,,
+l050,after,four_views,Aquesta,Aquesta,7,0,1,0,305.7995999988634,0,310.9428499992646
+l050,before,enhanced_view,Aquesta,Aquesta,7,0,1,0,75.30669999687234,,
+l050,before,four_views,Aquesta,Aquesta,7,0,1,0,305.9519000016735,0,309.7157000029256
+l051,before,enhanced_view,en:,en:,2,0,1,0,73.85509999949136,,
+l051,before,four_views,en:,en:,2,0,1,0,298.80459999913,0,302.0839499986323
+l051,after,enhanced_view,en:,en.,2,0,1,0,73.49149999936344,,
+l051,after,four_views,en:,en:,2,0,1,0,297.10419999901205,0,300.250149999556
+l052,after,enhanced_view,instruments,instruments,11,0,1,0,77.69220000045607,,
+l052,after,four_views,instruments,instruments,11,0,1,0,315.83669999963604,0,320.57850000092003
+l052,before,enhanced_view,instruments,instruments,11,0,1,0,76.30710000012186,,
+l052,before,four_views,instruments,instruments,11,0,1,0,313.06899999981397,0,317.26870000056806
+l053,before,enhanced_view,Computador,"Computador,",10,0,1,0,77.92359999803011,,
+l053,before,four_views,Computador,"Computador,",10,0,1,0,311.72800000058487,0,316.3920999995753
+l053,after,enhanced_view,Computador,"Computador,",10,0,1,0,77.27309999972931,,
+l053,after,four_views,Computador,"Computador,",10,0,1,0,311.98049999875366,0,316.7646500005503
+l054,after,enhanced_view,modelatge,modelatge,9,0,1,0,76.22669999909704,,
+l054,after,four_views,modelatge,modelatge,9,0,1,0,307.68609999722685,0,312.1905499956483
+l054,before,enhanced_view,modelatge,modelatge,9,0,1,0,78.50060000055237,,
+l054,before,four_views,modelatge,modelatge,9,0,1,0,312.30190000133007,0,316.29830000201764
+l055,before,enhanced_view,Utilitzant,Utilitzant,10,0,1,0,78.55109999945853,,
+l055,before,four_views,Utilitzant,Utilitzant,10,0,1,0,319.8134000012942,0,323.9749500007747
+l055,after,enhanced_view,Utilitzant,Utilitzant,10,0,1,0,78.1217999974615,,
+l055,after,four_views,Utilitzant,Utilitzant,10,0,1,0,312.50050000016927,0,316.71540000024834
+l056,after,enhanced_view,exacta,exacta,6,0,1,0,75.03020000149263,,
+l056,after,four_views,exacta,exacta,6,0,1,0,301.45289999927627,0,305.2434000001085
+l056,before,enhanced_view,exacta,exacta,6,0,1,0,74.69040000069072,,
+l056,before,four_views,exacta,exacta,6,0,1,0,303.21919999914826,0,306.60899999929825
+l057,before,enhanced_view,broncoscopi,broncoscopi,11,0,1,0,78.07630000024801,,
+l057,before,four_views,broncoscopi,broncoscopi,11,0,1,0,315.948200001003,0,320.489350000571
+l057,after,enhanced_view,broncoscopi,broncoscopi,11,0,1,0,76.79840000128024,,
+l057,after,four_views,broncoscopi,broncoscopi,11,0,1,0,311.72570000126143,0,316.37195000075735
+l058,after,enhanced_view,els,els,3,0,1,0,73.09749999694759,,
+l058,after,four_views,els,els,3,0,1,0,294.7359999998298,0,298.1773499977862
+l058,before,enhanced_view,els,els,3,0,1,0,83.81160000135424,,
+l058,before,four_views,els,els,3,0,1,0,316.6528000001563,0,319.62100000055216
+l059,before,enhanced_view,es'tradueix,es tradueix,10,0,1,0,77.39460000084364,,
+l059,before,four_views,es'tradueix,es tradueix,10,0,1,0,311.77300000126706,0,316.4114999999583
+l059,after,enhanced_view,es'tradueix,es tradueix,10,0,1,0,77.71449999927427,,
+l059,after,four_views,es'tradueix,es tradueix,10,0,1,0,317.63730000238866,0,322.65155000459345
+l060,after,enhanced_view,assegut,assegut,7,0,1,0,74.33820000005653,,
+l060,after,four_views,assegut,assegut,7,0,1,0,307.01870000120834,0,311.4232499992795
+l060,before,enhanced_view,assegut,assegut,7,0,1,0,76.29960000122082,,
+l060,before,four_views,assegut,assegut,7,0,1,0,305.814499999542,0,309.52719999913825

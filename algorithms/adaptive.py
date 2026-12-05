@@ -229,6 +229,7 @@ def _denoise_rgb(
     image: np.ndarray, scene: Scene, gain: np.ndarray, amplified: np.ndarray, strength: float, scale: float,
     regional_delta: np.ndarray | None = None, chroma_delta: np.ndarray | None = None,
     processing_weight: np.ndarray | None = None,
+    stroke_weight: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     if strength == 0:
         return image, scene.luma, np.zeros_like(scene.luma)
@@ -243,6 +244,8 @@ def _denoise_rgb(
         regional = 0.80 * np.minimum(chroma_delta, 0), np.maximum(chroma_delta, 0)
     if processing_weight is not None:
         luma_weight *= processing_weight
+    if stroke_weight is not None:
+        luma_weight *= 1 - 0.65 * stroke_weight
     clean_luma = scene.luma + luma_weight * (scene.mean - scene.luma)
     radius = max(1, round(4 * scale))
     red = _denoise_channel(image[..., 0] - scene.luma, scene.profile.at(scene.mean, 1), gain, radius,
@@ -278,16 +281,25 @@ def render_exposure(
     gain_key: tuple, gain: np.ndarray, exposure: float, *, chroma_damping: float = 0.0,
     regional_delta: np.ndarray | None = None, control_key: tuple = (), chroma_delta: np.ndarray | None = None,
     processing_weight: np.ndarray | None = None,
+    strokes: np.ndarray | None = None,
 ) -> tuple[np.ndarray, dict[str, np.ndarray | float]]:
     """Use the selected gain for noise prediction, denoising and color synthesis."""
     amplified = cache.resolve("adaptive_amplified", gain_key, lambda: gain * scene.sigma)
     strength = params["denoise_strength"]
+    stroke_weight = np.abs(strokes) if strokes is not None else None
     denoised, clean_luma, luma_weight = cache.resolve(
-        "adaptive_denoised", (gain_key, strength, control_key),
+        "adaptive_denoised", (gain_key, strength, control_key, strokes is not None),
         lambda: _denoise_rgb(image, scene, gain, amplified, strength, scale, regional_delta, chroma_delta,
-                             processing_weight),
+                             processing_weight, stroke_weight),
     )
-    out_luma = np.clip(gain * clean_luma, 0, 1)
+    out_luma = gain * clean_luma
+    if strokes is not None:
+        # Compensate for spatial gain flattening only in the stroke's own polarity.
+        local_gain = box_filter(gain, max(1, round(2 * scale)))
+        polarity = np.sign(strokes)
+        correction = np.clip(polarity * clean_luma * (local_gain - gain), 0, 8 / 255)
+        out_luma += 0.55 * strokes * correction
+    out_luma = np.clip(out_luma, 0, 1)
     saturation = params["saturation"]
     if processing_weight is not None:
         saturation = saturation * processing_weight
@@ -305,7 +317,7 @@ def render_exposure(
         # Avoid even a floating-point round-trip on pixels entirely bypassed by the gate.
         protected = processing_weight == 0
         enhanced[protected] = image[protected]
-    return enhanced, {
+    diagnostics = {
         "illumination_initial": scene.luma,
         "illumination": scene.light,
         "illumination_adjusted": np.clip(scene.light * gain, 0, 1),
@@ -315,3 +327,6 @@ def render_exposure(
         "denoised": denoised,
         "amplified_noise": amplified,
     }
+    if stroke_weight is not None:
+        diagnostics["stroke_protection"] = stroke_weight
+    return enhanced, diagnostics

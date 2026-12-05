@@ -12,6 +12,7 @@ from .local_relight import RelightSettings, relight_weight
 from .local_white_balance import local_white_balance
 from .proposed import StageCache
 from .regional_denoise import analyse_regions, pixel_control, predict_control, regional_weights, split_control
+from .stroke_protection import stroke_field
 
 
 @dataclass(frozen=True)
@@ -111,19 +112,25 @@ def _prepare_fusion(image, params, scale, cache, settings, relight=None, process
     return FusionFrame(scene, gain_key, gain, correction, exposure, evidence, damping, hidden, weight)
 
 
-def _render(image, params, scale, cache, frame, delta=None, key=(), chroma=None):
+def _render(image, params, scale, cache, frame, delta=None, key=(), chroma=None, strokes=None):
     output, diagnostics = render_exposure(image, params, scale, cache, frame.scene, frame.gain_key, frame.gain,
                                          frame.exposure, chroma_damping=frame.chroma_damping,
                                          regional_delta=delta, control_key=key, chroma_delta=chroma,
-                                         processing_weight=frame.processing_weight)
+                                         processing_weight=frame.processing_weight, strokes=strokes)
     diagnostics.update(exposure_correction=frame.correction, fusion_noise_confidence=frame.evidence)
     return output, diagnostics
 
 
-def _enhance(image, params, scale, cache, settings, mode=None, relight=None, automatic_strength=None):
+def _enhance(image, params, scale, cache, settings, mode=None, relight=None, automatic_strength=None,
+             stroke_protection=False):
     processing_strength = 1.0 if automatic_strength is None else automatic_strength
     frame = _prepare_fusion(image, params, scale, cache, settings, relight, processing_strength)
-    output, diagnostics = _enhance_frame(image, params, scale, cache, frame, mode)
+    strokes = None
+    if stroke_protection and processing_strength > 0 and frame.processing_weight is not None:
+        strokes = cache.resolve("stroke_field", frame.gain_key, lambda: stroke_field(
+            frame.scene.luma, frame.scene.sigma, frame.gain, frame.processing_weight, scale,
+        ))
+    output, diagnostics = _enhance_frame(image, params, scale, cache, frame, mode, strokes)
     if relight is not None:
         weight = frame.processing_weight
         diagnostics["relight_weight"] = weight if weight is not None else np.ones_like(frame.gain)
@@ -133,12 +140,12 @@ def _enhance(image, params, scale, cache, settings, mode=None, relight=None, aut
     return output, diagnostics
 
 
-def _enhance_frame(image, params, scale, cache, frame, mode):
+def _enhance_frame(image, params, scale, cache, frame, mode, strokes):
     if mode is None:
-        return _render(image, params, scale, cache, frame)
+        return _render(image, params, scale, cache, frame, strokes=strokes)
     strength = params["regional_strength"] * params["fusion_strength"] * min(1, params["denoise_strength"])
     if strength == 0:
-        output, diagnostics = _render(image, params, scale, cache, frame)
+        output, diagnostics = _render(image, params, scale, cache, frame, strokes=strokes)
         diagnostics["regional_denoise_control"] = np.full_like(frame.gain, 0.5)
         if mode == "split":
             diagnostics["regional_chroma_control"] = diagnostics["regional_denoise_control"]
@@ -155,7 +162,7 @@ def _enhance_frame(image, params, scale, cache, frame, mode):
         return pixel_control(grid, regions.guide, frame.scene, frame.gain, strength), None
 
     delta, chroma = cache.resolve("regional_delta", key, make_control)
-    output, diagnostics = _render(image, params, scale, cache, frame, delta, key, chroma)
+    output, diagnostics = _render(image, params, scale, cache, frame, delta, key, chroma, strokes)
     diagnostics["regional_denoise_control"] = 0.5 + 0.5 * delta
     if mode == "split":
         diagnostics["regional_chroma_control"] = (
@@ -184,13 +191,13 @@ def enhance_local_relight(image, params, scale, cache, settings=RelightSettings(
     return _enhance(image, params, scale, cache, FusionSettings(), mode="split", relight=settings)
 
 
-def enhance_auto(image, params, scale, cache):
+def enhance_auto(image, params, scale, cache, *, stroke_protection=True):
     from .registry import resolve_parameters
 
     fusion_params = resolve_parameters("unified_local_relight")
     output, diagnostics = _enhance(
         image, fusion_params, scale, cache, FusionSettings(), mode="split", relight=RelightSettings(),
-        automatic_strength=params["auto_strength"],
+        automatic_strength=params["auto_strength"], stroke_protection=stroke_protection,
     )
     diagnostics["gain_limit"] = fusion_params["max_gain"]
     return output, diagnostics

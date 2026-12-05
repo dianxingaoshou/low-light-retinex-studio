@@ -10,7 +10,7 @@
 
 | 研究 | 本项目对应的设计 |
 | --- | --- |
-| Fu 等《Reading in the Dark》，2026 年预印本 | 将低照增强与 OCR 联合优化，并提出 ESTR 实拍词图。项目以 ESTR 测认字效果，固定 OCR，比较对同一原始选区做不同处理的结果。[论文](https://arxiv.org/html/2604.23685v1) |
+| Fu 等《Reading in the Dark》，ICPR 2026 | 将低照增强与 OCR 联合优化，并提出 ESTR 实拍词图。项目以 ESTR 测认字效果，固定 OCR，比较对同一原始选区做不同处理的结果。[Springer 正式论文](https://link.springer.com/chapter/10.1007/978-3-032-31452-9_9) |
 | 《Text-Aware Image Restoration with Diffusion Models》，ICLR 2026 | 将文字特征引入扩散图像修复，说明文字细节需要专门约束。项目保留每个候选的像素证据，用局部背景归一化和笔画分离处理选区。[论文入口与作者实现](https://github.com/cvlab-kaist/TAIR) |
 | Kim 等《Hallucination-aware evaluation and confidence-guided selective routing for hybrid VLM-OCR》，IJDAR 2026 | 将置信度、多模型调用成本和错误输出分别报告。项目按多视图证据提示核对，同时报告识读错误率、空结果、待核对比例和耗时。[论文](https://link.springer.com/article/10.1007/s10032-026-00620-7) |
 
@@ -24,6 +24,8 @@
 [局部图像处理](../../algorithms/text_views.py) · [OCR 与一致性策略](../../text_recognition.py) · [实拍评测入口](../../benchmark_text_recovery.py)
 
 ## 独立实拍测试
+
+下表使用加入全图笔画保护前的自动增强（提交 `ba3c1a6`）。当前版本的前后配对结果见[笔画保护报告](../stroke-protection/README.md)。
 
 使用 ESTR 全部 **60 张夜间实拍词图、380 个规范化字符**。作者已经框出目标词，因此这组实验评价指定区域的识读能力。每种方法共用相同的 Tesseract 5.4.0、固定英文权重和裁片尺寸。CER 为编辑数除以参考总字符数，计分忽略大小写、空白和标点。空结果按删除计入。未用 ESTR 测试标签训练识别器或选择参数。[数据说明与许可](data/README.md) · [逐图结果](per_crop.csv) · [运行配置与校验值](run.json)
 

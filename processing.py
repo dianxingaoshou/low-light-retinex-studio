@@ -185,6 +185,7 @@ MAP_FILES = (
     ("gain", "gain.png"),
     ("exposure_correction", "exposure_correction.png"),
     ("denoise_weight", "denoise_weight.png"),
+    ("stroke_protection", "stroke_protection.png"),
     ("regional_denoise_control", "regional_denoise_control.png"),
     ("regional_chroma_control", "regional_chroma_control.png"),
     ("relight_weight", "relight_weight.png"),
