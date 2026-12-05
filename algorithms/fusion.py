@@ -73,7 +73,7 @@ class FusionFrame:
     processing_weight: np.ndarray | None = None
 
 
-def _prepare_fusion(image, params, scale, cache, settings, relight=None):
+def _prepare_fusion(image, params, scale, cache, settings, relight=None, processing_strength=1.0):
     scene, base_key, base_gain, exposure = prepare_exposure(image, params, scale, cache)
     strength = params.get("fusion_strength", 1.0)
     if strength == 0:
@@ -98,7 +98,9 @@ def _prepare_fusion(image, params, scale, cache, settings, relight=None):
         participation = strength * params["relight_strength"]
         weight = cache.resolve("relight_weight", (base_key, relight, participation),
                                lambda: relight_weight(image, scene, participation, relight))
-        gain_key = (*gain_key, relight, participation)
+        if processing_strength != 1:
+            weight = weight * processing_strength
+        gain_key = (*gain_key, relight, participation, processing_strength)
         full_gain = gain
         gain = cache.resolve("relight_gain", gain_key, lambda: 1 + weight * (full_gain - 1))
         correction = np.log2(gain / base_gain)
@@ -118,14 +120,15 @@ def _render(image, params, scale, cache, frame, delta=None, key=(), chroma=None)
     return output, diagnostics
 
 
-def _enhance(image, params, scale, cache, settings, mode=None, relight=None):
-    frame = _prepare_fusion(image, params, scale, cache, settings, relight)
+def _enhance(image, params, scale, cache, settings, mode=None, relight=None, automatic_strength=None):
+    processing_strength = 1.0 if automatic_strength is None else automatic_strength
+    frame = _prepare_fusion(image, params, scale, cache, settings, relight, processing_strength)
     output, diagnostics = _enhance_frame(image, params, scale, cache, frame, mode)
     if relight is not None:
         weight = frame.processing_weight
         diagnostics["relight_weight"] = weight if weight is not None else np.ones_like(frame.gain)
-        white_balance = params["white_balance_strength"] * params["fusion_strength"]
-        output, maps = local_white_balance(image, output, white_balance)
+        white_balance = params["white_balance_strength"] * params["fusion_strength"] * processing_strength
+        output, maps = local_white_balance(image, output, white_balance, automatic=automatic_strength is not None)
         diagnostics.update(maps)
     return output, diagnostics
 
@@ -179,6 +182,18 @@ def enhance_split_chroma(image, params, scale, cache):
 
 def enhance_local_relight(image, params, scale, cache, settings=RelightSettings()):
     return _enhance(image, params, scale, cache, FusionSettings(), mode="split", relight=settings)
+
+
+def enhance_auto(image, params, scale, cache):
+    from .registry import resolve_parameters
+
+    fusion_params = resolve_parameters("unified_local_relight")
+    output, diagnostics = _enhance(
+        image, fusion_params, scale, cache, FusionSettings(), mode="split", relight=RelightSettings(),
+        automatic_strength=params["auto_strength"],
+    )
+    diagnostics["gain_limit"] = fusion_params["max_gain"]
+    return output, diagnostics
 
 
 def prepare_regional_training(image):

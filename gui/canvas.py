@@ -1,6 +1,6 @@
 """Paint aligned images, a before/after divider, and synchronized crops."""
 
-from math import ceil
+from math import ceil, floor
 
 import numpy as np
 from PyQt5.QtCore import QPointF, QRectF, QSize, Qt, pyqtSignal
@@ -52,6 +52,13 @@ class ImageCanvas(QWidget):
         self._crop = QRectF(0, 0, 1, 1)
         self.crop_changed.emit(False)
         self.update()
+
+    def selected_region(self, width: int, height: int) -> tuple[int, int, int, int] | None:
+        crop = self._crop
+        if crop == QRectF(0, 0, 1, 1):
+            return None
+        return (max(0, floor(crop.left() * width)), max(0, floor(crop.top() * height)),
+                min(width, ceil(crop.right() * width)), min(height, ceil(crop.bottom() * height)))
 
     def paintEvent(self, event):
         painter = QPainter(self)

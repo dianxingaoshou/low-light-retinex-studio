@@ -1,0 +1,44 @@
+"""Non-generative views for reading a manually selected line of scene text."""
+
+import numpy as np
+from PIL import Image, ImageOps
+
+from .color import rgb_to_gray, to_uint8
+from .filters import box_filter
+
+
+MAX_LINE_DIMENSION = 1400
+LABELS = {"raw": "原图", "enhanced": "自动增强", "local": "局部对比", "binary": "笔画与背景分离"}
+
+
+def _gray(rgb, size):
+    plane = Image.fromarray(to_uint8(rgb_to_gray(rgb)))
+    return np.asarray(plane.resize(size, Image.Resampling.BICUBIC), dtype=np.float32) / 255
+
+
+def _padded(plane):
+    edge = np.r_[plane[0], plane[-1], plane[:, 0], plane[:, -1]]
+    return ImageOps.expand(Image.fromarray(to_uint8(plane)), border=10, fill=int(np.median(edge) * 255))
+
+
+def prepare_text_views(original: np.ndarray, enhanced: np.ndarray) -> dict[str, Image.Image]:
+    """Keep a common geometry and build reversible or inspectable alternatives."""
+    if original.shape != enhanced.shape or original.ndim != 3 or original.shape[2] != 3:
+        raise ValueError("文字选区需要同尺寸的原图和增强图。")
+    height, width = original.shape[:2]
+    if min(height, width) < 6:
+        raise ValueError("请框选一行完整的文字，选区至少为 6 × 6 像素。")
+    scale = min(3, MAX_LINE_DIMENSION / max(height, width))
+    size = tuple(max(1, round(side * scale)) for side in (width, height))
+    raw, result = _gray(original, size), _gray(enhanced, size)
+
+    # Remove slow background variations and normalize against a noise floor so
+    # a region with very weak contrast does not become aggressively sharpened.
+    radius = max(3, round(size[1] * 0.20))
+    background = box_filter(raw, radius)
+    variance = np.maximum(box_filter(raw * raw, radius) - background**2, 0)
+    detail = (raw - background) / np.sqrt(variance + 0.045**2)
+    local = np.clip(0.5 + 0.28 * detail, 0, 1)
+    ink_low = np.median(np.r_[raw[0], raw[-1], raw[:, 0], raw[:, -1]]) >= np.median(raw)
+    binary = (local >= 0.45 if ink_low else local <= 0.55).astype(np.float32)
+    return {"raw": _padded(raw), "enhanced": _padded(result), "local": _padded(local), "binary": _padded(binary)}

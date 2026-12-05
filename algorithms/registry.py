@@ -9,7 +9,9 @@ import numpy as np
 from .adaptive import enhance_adaptive
 from .color import gray_to_rgb
 from .exposure_correction import enhance_cnn, enhance_constrained_cnn, enhance_rule
-from .fusion import enhance_local_cnn, enhance_local_relight, enhance_local_rule, enhance_split_chroma, enhance_unified
+from .fusion import (
+    enhance_auto, enhance_local_cnn, enhance_local_relight, enhance_local_rule, enhance_split_chroma, enhance_unified,
+)
 from .histogram import apply_luminance_map, clahe, equalize_histogram, gamma_correction
 from .proposed import StageCache, enhance_retinex
 from .retinex import multiscale_retinex
@@ -88,6 +90,7 @@ def _msrcr(image, params, scale, cache):
 
 ON_OFF = (("off", "关闭"), ("on", "开启"))
 DEFAULT_ALGORITHM = "adaptive"
+DEFAULT_APP_ALGORITHM = "auto"
 ADAPTIVE_PARAMETERS = (
     ("曝光与高光", (
         Number("target", "目标亮度", 0.5, 0.1, 0.85, 0.01, "中间调锚点的目标值，高光较亮时会自动降低。"),
@@ -161,7 +164,13 @@ MSR_PARAMETERS = (("高斯尺度", (
     Number("sigma_large", "大尺度 σ", 250, 1, 300, 1),
 )),)
 
+AUTO_PARAMETERS = (("自动调节", (
+    Number("auto_strength", "整体强度", 1.0, 0.0, 1.0, 0.05,
+           "自动调整补光、去噪与白平衡。0 显示原图，1 使用完整自动增强。"),
+)),)
+
 ALGORITHMS = {
+    DEFAULT_APP_ALGORITHM: Algorithm("自动增强", AUTO_PARAMETERS, enhance_auto),
     DEFAULT_ALGORITHM: Algorithm("自适应 Retinex · 优化版", ADAPTIVE_PARAMETERS, enhance_adaptive),
     "adaptive_unified": Algorithm("自适应 Retinex · 自动融合", FUSION_PARAMETERS, enhance_unified),
     "unified_local_rule": Algorithm("自动融合 · 区域规则去噪", REGIONAL_PARAMETERS, enhance_local_rule),

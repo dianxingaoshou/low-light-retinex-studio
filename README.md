@@ -1,8 +1,10 @@
 # 基于改进 Retinex 的低照度图像增强与去噪系统
 
-**一张暗光照片该提亮多少？提亮后，哪些区域该多去噪，哪些细节该保留？** 这个课程项目围绕这两个问题实现了图像增强工作台。平台默认使用自适应 Retinex，也可以切换到融合轻量 CNN 的版本，在同一张照片上对照曝光、墙面彩噪和文字笔画。桌面端与命令行共用增强代码，安装依赖后即可在 CPU 上离线处理，仓库附有训练好的权重。
+**一张暗光照片该提亮多少？提亮后，哪些区域该多去噪，哪些细节该保留？** 这个课程项目围绕这两个问题实现了图像增强工作台。桌面端和命令行默认使用「自动增强」。系统用 Retinex 和轻量 CNN 按区域调节补光与去噪，并在可信色偏明显时调整白平衡。安装依赖后即可在 CPU 上离线处理，仓库附有训练好的权重。
 
 [运行第一个样例](#快速上手) · [理解各算法版本](#算法流程与版本) · [查看实拍结果](#区域去噪的实拍结果) · [复现实验](#复现实验) · [项目设计方案](项目设计方案.md)
+
+**夜间文字辨读。** 在对比图里框选一行标牌、铭牌或包装文字，点击「识读选区」。系统用原图、自动增强图和两种局部处理做离线识读，读法不一致时提示核对。在 ESTR 的 60 张夜间实拍词图上，字符错误率由只使用自动增强图的 20.79% 降到 16.58%。[使用场景、论文、实测和复现](results/text-recovery/README.md)
 
 **选择性补光与局部白平衡。** 新融合模式让暗区继续使用已有的 Retinex 与区域 CNN，让接近正常曝光的区域尽量保留输入。MILL 回归中过亮帧从 77 降到 62。报告含 48 对新留出实拍、CHROMA-MILL 混色消融和补光参与度图。[局部补光结果](results/local-relight/README.md) · [混光与白平衡结果](results/chroma-mill/README.md)
 
@@ -30,17 +32,17 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe .\app.py .\results\unified\figures\window-input.png
 ```
 
-**在桌面上比较。** 首次启动使用「自适应 Retinex · 优化版」。切换到「多算法」并选中原自动融合、区域规则去噪和区域 CNN 去噪。拖动框选同一块墙面或一行字即可同步放大，双击还原。「增益图」显示各处提亮了多少，「去噪强度」显示哪里增强或减弱了平滑。也可以导入自己的照片、调整参数，或批量导出结果。
+**在桌面上处理。** 导入图像即运行「自动增强」。如果想让效果柔和些，调低「整体强度」，设为 0 可查看原图。需要比较时，可切换到「多算法」并选中手动方案。拖动框选同一块墙面或一行字即可同步放大，双击还原。「增益图」可查看各处的补光参与度及白平衡调整幅度，「去噪强度」显示平滑权重。
 
-**用命令行跑同一张图。** 下面的命令使用区域 CNN 和仓库自带的同尺寸实拍参照，直接生成增强图和质量指标。
+**用命令行跑同一张图。** 下面的命令默认自动增强，并用仓库自带的同尺寸实拍参照计算质量指标。
 
 ```powershell
 $python = '.\.venv\Scripts\python.exe'
 $sample = '.\results\unified\figures'
-& $python .\cli.py "$sample\window-input.png" --algorithm unified_local_cnn --reference "$sample\window-reference.png" --output .\results\demo
+& $python .\cli.py "$sample\window-input.png" --reference "$sample\window-reference.png" --output .\results\demo
 ```
 
-首次运行可在 `results/demo/window-input_unified_local_cnn/` 打开 `enhanced.png`，在 `metrics.csv` 查看指标，或用 `preset.json` 复用参数。`regional_denoise_control.png` 显示实际施加的区域调节，中灰表示沿用原融合强度，偏亮表示加强去噪，偏暗表示减弱去噪。省略 `--algorithm` 即使用默认 Retinex。
+首次运行可在 `results/demo/window-input_auto/` 打开 `enhanced.png`，在 `metrics.csv` 查看指标，或用 `preset.json` 复用参数。`relight_weight.png` 显示补光参与度，`white_balance_shift.png` 显示实际白平衡修正。文件夹批处理会对每张照片独立估计。Python 接口 `enhance(image)` 仍默认使用 `adaptive`，可传入 `algorithm="auto"` 使用同样的自动流程。
 
 <details>
 <summary>输入格式、指标和批处理</summary>
@@ -58,13 +60,14 @@ PSNR 和 SSIM 需要同尺寸、内容对齐的正常曝光参照。没有参照
 ## 算法流程与版本
 
 1. **估计光照和噪声。** 从亮度与色差通道的局部变化估计噪声，用多尺度引导滤波获得光照图。这样可以分别处理暗墙上的亮度波动、彩色斑点和物体边界。
-2. **确定提亮幅度。** 默认 Retinex 根据中间调与阴影两个亮度锚点计算基础增益，对混合光照场景局部补光。融合版进一步在最多 12 × 16 的网格上用轻量 CNN 预测曝光修正，曝光规则限制整图亮度和局部高光。
+2. **确定提亮幅度。** 自适应 Retinex 根据中间调与阴影两个亮度锚点计算基础增益，对混合光照场景局部补光。融合版进一步在最多 12 × 16 的网格上用轻量 CNN 预测曝光修正，曝光规则限制整图亮度和局部高光。
 3. **分配去噪强度。** 原自动融合用最终增益估计噪声被放大多少。两个区域版本都沿用该曝光结果。局部规则根据平坦度、增益和噪声调节平滑。区域 CNN 复用曝光网络的 8 个隐藏特征，结合 7 个局部测量值，用新增的 205 个参数预测各格的去噪强度。
 4. **恢复细节与颜色。** 区域控制图按输入亮度引导放大，亮度和色差边界共同约束平滑。算法分开处理亮度与色度，再用最终增益重建 RGB，对超出色域的颜色收缩色差。每个模式都能导出中间图，方便追查某处的变化。
 
 | 桌面菜单 | CLI 算法名 | 适合观察的问题 |
 | --- | --- | --- |
-| 自适应 Retinex · 优化版（默认） | `adaptive` | 仅用光照、曝光和噪声估计，能恢复多少暗部？ |
+| 自动增强（桌面和 CLI 默认） | `auto` | 按画面调整补光、去噪和白平衡，只需一个整体强度。 |
+| 自适应 Retinex · 优化版 | `adaptive` | 仅用光照、曝光和噪声估计，能恢复多少暗部？ |
 | 自适应 Retinex · 自动融合 | `adaptive_unified` | 由规则约束的曝光 CNN 如何改变补光，并影响后续去噪？ |
 | 自动融合 · 区域规则去噪 | `unified_local_rule` | 固定融合版曝光后，用手工规则分区平滑有多少收益？ |
 | 自动融合 · 区域 CNN 去噪 | `unified_local_cnn` | 在相同曝光下，从实拍配对图学习去噪强度能否进一步保护细节？ |
@@ -129,7 +132,7 @@ $data = Join-Path $env:TEMP 'retinex-region-test'
 | 想了解的部分 | 从这里开始 |
 | --- | --- |
 | 桌面、命令行与结果导出 | [桌面入口](app.py) · [桌面界面](gui/main_window.py) · [CLI](cli.py) · [共用处理与导出](processing.py) |
-| 算法调用与实现 | [统一入口 `enhance(image, algorithm, params)`](algorithms/registry.py) · [默认自适应 Retinex](algorithms/adaptive.py) · [模型权重](algorithms/weights/) |
+| 算法调用与实现 | [统一入口 `enhance(image, algorithm, params)`](algorithms/registry.py) · [自适应 Retinex](algorithms/adaptive.py) · [模型权重](algorithms/weights/) |
 | 训练与评测 | [曝光 CNN 训练](train_exposure_cnn.py) · [区域 CNN 训练](train_regional_denoise.py) · [初版与优化版评测](benchmark_retinex.py) · [三方案评测](benchmark_regional_denoise.py) · [区域去噪回归测试](tests/test_regional_denoise.py) |
 | 质量指标 | [PSNR 与 SSIM](metrics/psnr_ssim.py) · [LOE](metrics/loe.py) · [NIQE](metrics/niqe.py) · [NIQE 模型来源与许可](metrics/NIQE-NOTICE.txt) |
 

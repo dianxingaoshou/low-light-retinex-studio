@@ -1,0 +1,151 @@
+"""Offline OCR of a selected line, with agreement across local image views."""
+
+import csv
+import hashlib
+import io
+import os
+import shutil
+import subprocess
+import unicodedata
+from collections import Counter
+from dataclasses import dataclass
+from pathlib import Path
+from tempfile import gettempdir
+from time import perf_counter
+
+from PIL import Image
+
+from algorithms.text_views import prepare_text_views
+
+
+@dataclass(frozen=True)
+class Engine:
+    executable: Path
+    tessdata: Path | None = None
+    language: str = "eng"
+
+    def command(self) -> list[str]:
+        options = ["--tessdata-dir", str(self.tessdata)] if self.tessdata is not None else []
+        return [str(self.executable), "stdin", "stdout", *options, "-l", self.language, "--oem", "1",
+                "--psm", "7", "-c", "tessedit_create_tsv=1"]
+
+
+@dataclass(frozen=True)
+class Reading:
+    view: str
+    text: str
+    confidence: float
+    seconds: float
+    distinct: bool = True
+
+
+@dataclass(frozen=True)
+class TextResult:
+    selected: Reading
+    confidence_only: Reading
+    readings: tuple[Reading, ...]
+    agreement: int
+    needs_review: bool
+    evidence: Image.Image
+    seconds: float
+
+
+def resolve_engine(executable=None, tessdata=None, language=None) -> Engine:
+    provided = executable or os.environ.get("RETINEX_TESSERACT")
+    model = tessdata or os.environ.get("RETINEX_TESSDATA")
+    language = language or os.environ.get("RETINEX_OCR_LANGUAGE", "eng")
+    # The course project already has a pinned local OCR environment for its
+    # previous MILL experiments. A regular Tesseract installation also works.
+    cached = Path(gettempdir()) / "retinex-mill-ocr"
+    bundled = cached / "tesseract" / "tesseract.exe"
+    if provided:
+        binary = Path(provided)
+    elif bundled.is_file():
+        binary = bundled
+        fixed = cached / "tessdata-fast-fixed"
+        if model is None and all((fixed / (name + ".traineddata")).is_file() for name in language.split("+")):
+            model = fixed
+    else:
+        installed = shutil.which("tesseract")
+        binary = Path(installed) if installed else Path(os.environ.get("ProgramFiles", "C:/Program Files")) / (
+            "Tesseract-OCR/tesseract.exe"
+        )
+    if not binary.is_file():
+        raise ValueError("文字识读需要本机 Tesseract。安装后可在 PATH 中提供 tesseract，或设置 RETINEX_TESSERACT。")
+    model_dir = Path(model) if model is not None else None
+    if model_dir is not None and not model_dir.is_dir():
+        raise ValueError(f"OCR 模型目录不存在 {model_dir}")
+    return Engine(binary, model_dir, language)
+
+
+def text_key(text: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFKC", text).casefold() if c.isalnum())
+
+
+def _agreement_key(text: str) -> str:
+    # Punctuation and case can carry information in equipment codes.
+    return " ".join(unicodedata.normalize("NFKC", text).split())
+
+
+def parse_tsv(output: str) -> tuple[str, float]:
+    rows = csv.DictReader(io.StringIO(output), delimiter="\t", quoting=csv.QUOTE_NONE)
+    if not {"level", "text", "conf"}.issubset(rows.fieldnames or ()):
+        raise ValueError("Tesseract 未返回可读取的逐词结果。")
+    words = [(row["text"].strip(), float(row["conf"])) for row in rows
+             if row["level"] == "5" and row["text"] and text_key(row["text"])]
+    weights = [len(text_key(word)) for word, _ in words]
+    confidence = sum(weight * score for weight, (_, score) in zip(weights, words)) / sum(weights) if weights else 0.0
+    return " ".join(word for word, _ in words), confidence
+
+
+def recognize(image: Image.Image, engine: Engine) -> tuple[str, float, float]:
+    payload = io.BytesIO()
+    image.save(payload, format="PNG", dpi=(300, 300))
+    start = perf_counter()
+    try:
+        result = subprocess.run(engine.command(), input=payload.getvalue(), capture_output=True, timeout=15,
+                                env={**os.environ, "OMP_THREAD_LIMIT": "1"},
+                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except subprocess.TimeoutExpired as error:
+        raise ValueError("文字识读超时，请缩小到一行文字后重试。") from error
+    if result.returncode:
+        message = result.stderr.decode("utf-8", "replace").strip()
+        raise ValueError(message or "Tesseract 无法识读此选区。")
+    text, confidence = parse_tsv(result.stdout.decode("utf-8", "replace"))
+    return text, confidence, perf_counter() - start
+
+
+def choose_reading(readings: tuple[Reading, ...]) -> tuple[Reading, Reading, int, bool]:
+    candidates = [r for r in readings if r.distinct and text_key(r.text)]
+    if not candidates:
+        return readings[0], readings[0], 0, True
+    counts = Counter(_agreement_key(r.text) for r in candidates)
+    confidence_only = max(candidates, key=lambda r: r.confidence)
+
+    def score(reading):
+        return reading.confidence + 12 * min(2, counts[_agreement_key(reading.text)] - 1)
+
+    top = max(candidates, key=score)
+    word = _agreement_key(top.text)
+    opposition = max((score(r) for r in candidates if _agreement_key(r.text) != word), default=0)
+    votes = counts[word]
+    review = votes < 2 or top.confidence < 70 or score(top) - opposition < 10
+    return top, confidence_only, votes, review
+
+
+def read_text_region(original, enhanced, engine: Engine | None = None) -> TextResult:
+    start = perf_counter()
+    engine = engine or resolve_engine()
+    images = prepare_text_views(original, enhanced)
+    observations = {}
+    readings = []
+    for name, image in images.items():
+        digest = hashlib.sha256(image.tobytes()).digest()
+        distinct = digest not in observations
+        if distinct:
+            observations[digest] = recognize(image, engine)
+        text, confidence, seconds = observations[digest]
+        readings.append(Reading(name, text, confidence, seconds, distinct))
+    observations = tuple(readings)
+    top, strongest, votes, review = choose_reading(observations)
+    return TextResult(top, strongest, observations, votes, review, images[top.view], perf_counter() - start)

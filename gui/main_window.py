@@ -18,9 +18,10 @@ from algorithms.adaptive import NOISE_VIEW_MAX
 from algorithms.exposure_correction import STOP_LIMIT
 from image_io import IMAGE_FILTER, discover_images
 from processing import Run, batch_process, display_map, export_run, load_preset, metrics_row, save_preset, write_csv
+from text_recognition import read_text_region
 from .canvas import ImageCanvas, qimage
 from .controls import ParameterPanel, muted_label
-from .dialogs import BatchDialog, CompareDialog
+from .dialogs import BatchDialog, CompareDialog, TextReadingDialog
 from .jobs import Thumbnails, Worker
 
 
@@ -202,6 +203,10 @@ class MainWindow(QMainWindow):
         bar.addWidget(self.compare_button)
         self.map_info = muted_label()
         bar.addWidget(self.map_info, 1)
+        self.text_button = self._button("识读选区", self._recognize_crop)
+        self.text_button.setToolTip("框选一行文字后，比较原图与不同处理的本地识读结果。")
+        self.text_button.setEnabled(False)
+        bar.addWidget(self.text_button)
         self.reset_crop_button = self._button("还原区域", self._reset_crop)
         self.reset_crop_button.setEnabled(False)
         bar.addWidget(self.reset_crop_button)
@@ -210,6 +215,7 @@ class MainWindow(QMainWindow):
         self.canvas = ImageCanvas()
         self.canvas.setAccessibleName("图像对比与局部放大")
         self.canvas.crop_changed.connect(self.reset_crop_button.setEnabled)
+        self.canvas.crop_changed.connect(self._refresh_actions)
         layout.addWidget(self.canvas, 1)
         self.canvas_hint = muted_label()
         self.canvas_hint.setWordWrap(True)
@@ -291,8 +297,8 @@ class MainWindow(QMainWindow):
     def _help(self):
         QMessageBox.information(
             self, "使用说明",
-            "导入低照度图像，选择算法并调节右侧参数。松开滑块后自动生成原始尺寸结果。\n\n"
-            "在图上拖拽框选区域可同步放大各结果，双击还原。滑动分割模式下拖动橙色分割线查看原图。\n\n"
+            "导入图像后，默认按画面调整补光、去噪和白平衡。需要微调时，拖动右侧的整体强度。\n\n"
+            "在图上拖拽框选区域可同步放大各结果，双击还原。框选一行文字后，点击「识读选区」查看候选。\n\n"
             "选择同尺寸、同视角的正常曝光参考图可计算 PSNR 与 SSIM。LOE 和 NIQE 在原始尺寸处理后计算。",
         )
 
@@ -470,6 +476,7 @@ class MainWindow(QMainWindow):
         self.clear_reference_button.setVisible(has_reference)
         self.clear_reference_action.setEnabled(has_reference)
         self.compare_button.setEnabled(ready)
+        self.text_button.setEnabled(ready and self.canvas.selected_region(*self._ready.source_size) is not None)
 
     def _view_image(self, key: str, get_pixels):
         if key not in self._view_images:
@@ -489,6 +496,7 @@ class MainWindow(QMainWindow):
             button.setVisible(tab == 0)
             button.setEnabled(run is not None)
         self.compare_button.setVisible(tab == 0 and mode == 2)
+        self.text_button.setVisible(tab == 0)
         self.map_info.clear()
         if run is None:
             self.canvas.set_content([], empty="拖入图像或文件夹" if self._source is None else "正在打开图像…")
@@ -521,7 +529,7 @@ class MainWindow(QMainWindow):
                 correction = self._view_image("exposure_correction", lambda: display_map(run, "exposure_correction"))
                 self.map_info.setText(f"修正图　黑 −{STOP_LIMIT:g} 档　灰 0 档　白 +{STOP_LIMIT:g} 档")
                 self.canvas_hint.setText("以自适应 Retinex 为基准，+1 档增益翻倍，−1 档增益减半。")
-                panels = [(f"最终增益 · 1 至 {run.params['max_gain']:g}×", gain), ("曝光修正", correction)]
+                panels = [(f"最终增益 · 1 至 {run.gain_limit:g}×", gain), ("曝光修正", correction)]
                 if "relight_weight" in run.intermediates:
                     weight = self._view_image("relight_weight", lambda: display_map(run, "relight_weight"))
                     balance = self._view_image("white_balance_shift", lambda: display_map(run, "white_balance_shift"))
@@ -529,7 +537,7 @@ class MainWindow(QMainWindow):
                     self.canvas_hint.setText("补光参与度越亮，融合算法的调整保留得越多。白平衡图越亮，颜色修正越多。")
                 self.canvas.set_content(panels)
             else:
-                self.map_info.setText(f"黑色 1×   白色 {run.params['max_gain']:g}×")
+                self.map_info.setText(f"黑色 1×   白色 {run.gain_limit:g}×")
                 self.canvas.set_content([("增益图", gain)])
         elif tab == 3:
             weight = self._view_image("denoise_weight", lambda: display_map(run, "denoise_weight"))
@@ -573,6 +581,28 @@ class MainWindow(QMainWindow):
 
     def _reset_crop(self):
         self.canvas.reset_crop()
+
+    def _recognize_crop(self):
+        run = self._ready
+        if run is None or self._running is not None:
+            return
+        bounds = self.canvas.selected_region(*run.source_size)
+        if bounds is None:
+            return
+        x0, y0, x1, y1 = bounds
+        roi = (slice(y0, y1), slice(x0, x1))
+
+        def done(result, error):
+            if self._ready is not run or self.canvas.selected_region(*run.source_size) != bounds:
+                return
+            if error:
+                self.statusBar().showMessage("文字识读未完成")
+                self._alert("文字识读", error)
+            else:
+                self.statusBar().showMessage("选区文字识读完成")
+                TextReadingDialog(result, self).exec_()
+
+        self._submit("text", "正在识读选区…", lambda _: read_text_region(run.original[roi], run.output[roi]), done)
 
     def _compare(self):
         if self._ready is None or self._running is not None:

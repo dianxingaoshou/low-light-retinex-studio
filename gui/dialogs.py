@@ -2,14 +2,65 @@
 
 from pathlib import Path
 
+import numpy as np
 from PyQt5.QtCore import Qt
+from PyQt5.QtGui import QPixmap
 from PyQt5.QtWidgets import (
-    QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
-    QListWidget, QListWidgetItem, QPushButton, QVBoxLayout,
+    QApplication, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
+    QListWidget, QListWidgetItem, QPlainTextEdit, QPushButton, QVBoxLayout,
 )
 
 from algorithms import ALGORITHMS, DEFAULT_ALGORITHM
+from algorithms.text_views import LABELS
+from .canvas import qimage
 from .controls import muted_label
+
+
+class TextReadingDialog(QDialog):
+    def __init__(self, result, parent):
+        super().__init__(parent)
+        self.setWindowTitle("选区文字识读")
+        self.resize(510, 400)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(16, 16, 16, 16)
+        layout.setSpacing(10)
+
+        if not result.selected.text:
+            status = "未读出文字，可重新框选完整的一行。"
+        elif result.needs_review:
+            status = "待核对。建议对照下方选区和各候选读法。"
+        else:
+            status = f"有 {result.agreement} 种处理得到相同的候选读法。"
+        layout.addWidget(muted_label(status))
+
+        selected = QLineEdit(result.selected.text)
+        selected.setAccessibleName("候选读法")
+        selected.setPlaceholderText("暂无候选")
+        selected.setReadOnly(True)
+        layout.addWidget(selected)
+
+        layout.addWidget(muted_label(f"候选来自「{LABELS[result.selected.view]}」"))
+        evidence = QLabel()
+        evidence.setAlignment(Qt.AlignCenter)
+        pixmap = QPixmap.fromImage(qimage(np.asarray(result.evidence)))
+        evidence.setPixmap(pixmap.scaled(460, 140, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+        layout.addWidget(evidence)
+
+        layout.addWidget(muted_label("各处理结果"))
+        readings = QPlainTextEdit()
+        readings.setReadOnly(True)
+        readings.setPlainText("\n".join(f"{LABELS[item.view]}　{item.text or '未读出'}" for item in result.readings))
+        readings.setMinimumHeight(4 * readings.fontMetrics().lineSpacing() + 20)
+        layout.addWidget(readings, 1)
+
+        buttons = QDialogButtonBox(QDialogButtonBox.Close)
+        buttons.button(QDialogButtonBox.Close).setText("关闭")
+        buttons.rejected.connect(self.reject)
+        copy = buttons.addButton("复制文字", QDialogButtonBox.ActionRole)
+        copy.setProperty("primary", True)
+        copy.setEnabled(bool(result.selected.text))
+        copy.clicked.connect(lambda: QApplication.clipboard().setText(result.selected.text))
+        layout.addWidget(buttons)
 
 
 class CompareDialog(QDialog):

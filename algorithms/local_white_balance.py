@@ -67,7 +67,7 @@ def _estimate(statistics):
 
 
 def local_white_balance(
-    observed: np.ndarray, enhanced: np.ndarray, strength: float,
+    observed: np.ndarray, enhanced: np.ndarray, strength: float, *, automatic: bool = False,
 ) -> tuple[np.ndarray, dict[str, np.ndarray]]:
     """Adjust color using input evidence while preserving linear Rec.709 luminance.
 
@@ -82,8 +82,15 @@ def local_white_balance(
 
     correction, confidence = _chromaticity_field(observed)
     shape = enhanced.shape[:2]
-    field = resize_bilinear(correction, shape)
+    if automatic:
+        # Global fallback alone is insufficient to correct a weak apparent cast.
+        cast = np.max(np.abs(correction), axis=-1)
+        support = _ramp(confidence, 0.25, 0.55) * _ramp(cast, 0.035, 0.12)
+        correction *= support[..., None]
     confidence = resize_bilinear(confidence, shape)
+    if automatic and not np.any(correction):
+        return enhanced, {"white_balance_confidence": confidence, "white_balance_shift": np.zeros_like(confidence)}
+    field = resize_bilinear(correction, shape)
     peak = enhanced.max(axis=-1)
     saturation = (peak - enhanced.min(axis=-1)) / np.maximum(peak, 0.04)
     protect = ((1 - _ramp(peak, 0.86, 0.995)) * (1 - 0.7 * _ramp(saturation, 0.50, 0.90)))

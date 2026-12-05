@@ -1,6 +1,6 @@
 # 选择性补光与局部白平衡
 
-「自动融合 · 选择性补光与白平衡」已接入原有桌面端与 CLI。它沿用 Retinex 光照估计、规则约束的曝光 CNN、区域去噪和亮度色度分离，让现有增强流程只在需要补光的区域充分生效。打开「增益图」可同时查看最终增益、补光参与度和白平衡调整幅度。CLI 算法名为 `unified_local_relight`，并导出 `relight_weight.png`、`white_balance_confidence.png` 和 `white_balance_shift.png`。自适应 Retinex 仍是平台的默认算法。
+「自动融合 · 选择性补光与白平衡」已接入原有桌面端与 CLI。它沿用 Retinex 光照估计、规则约束的曝光 CNN、区域去噪和亮度色度分离，让现有增强流程只在需要补光的区域充分生效。打开「增益图」可同时查看最终增益、补光参与度和白平衡调整幅度。使用 `unified_local_relight` 可复现本文的手动模式与参数，导出包含 `relight_weight.png`、`white_balance_confidence.png` 和 `white_balance_shift.png`。桌面与 CLI 当前默认的「自动增强」复用这条流程，按色偏置信度进一步控制白平衡。
 
 ## 原算法如何参与
 

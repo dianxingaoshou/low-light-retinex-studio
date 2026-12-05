@@ -19,6 +19,7 @@ results/*
 !results/local-relight/
 !results/chroma-mill/
 !results/spatial-mixed-wb/
+!results/text-recovery/
 results/*/*
 !results/*/*.md
 !results/*/*.csv
@@ -41,3 +42,5 @@ results/*/*
 !results/chroma-mill/data/
 !results/chroma-mill/figures/
 !results/chroma-mill/spatial-diagnostic/
+!results/text-recovery/data/
+!results/text-recovery/fixed-examples.png

@@ -8,7 +8,7 @@ from PyQt5.QtWidgets import (
     QSpinBox, QVBoxLayout, QWidget,
 )
 
-from algorithms import ALGORITHMS, DEFAULT_ALGORITHM, resolve_parameters
+from algorithms import ALGORITHMS, DEFAULT_APP_ALGORITHM, resolve_parameters
 from algorithms.registry import Choice, Number
 
 
@@ -79,7 +79,7 @@ class ParameterPanel(QFrame):
         super().__init__()
         self.setProperty("panel", True)
         self.setMinimumWidth(270)
-        self._algorithm = DEFAULT_ALGORITHM
+        self._algorithm = DEFAULT_APP_ALGORITHM
         self._inputs: dict[str, NumericInput | QComboBox] = {}
         self._history: dict[str, dict] = {}
         root = QVBoxLayout(self)
@@ -116,7 +116,7 @@ class ParameterPanel(QFrame):
         presets.addWidget(load)
         presets.addWidget(save)
         root.addLayout(presets)
-        self.show_settings(DEFAULT_ALGORITHM, resolve_parameters(DEFAULT_ALGORITHM))
+        self.show_settings(DEFAULT_APP_ALGORITHM, resolve_parameters(DEFAULT_APP_ALGORITHM))
 
     @property
     def algorithm(self) -> str:

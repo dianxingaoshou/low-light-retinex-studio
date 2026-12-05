@@ -34,6 +34,10 @@ class Run:
     scores: Scores | None
     source_size: tuple[int, int]
 
+    @property
+    def gain_limit(self) -> float:
+        return float(self.intermediates.get("gain_limit", self.params.get("max_gain", 1.0)))
+
 
 @dataclass
 class _Frame:
@@ -102,7 +106,7 @@ class Processor:
 def display_map(run: Run, key: str) -> np.ndarray:
     value = run.intermediates[key]
     if key == "gain":
-        limit = run.params["max_gain"] - 1
+        limit = run.gain_limit - 1
         return (value - 1) / limit if limit > 0 else np.zeros_like(value)
     if key == "amplified_noise":
         return np.clip(value / NOISE_VIEW_MAX, 0, 1)
