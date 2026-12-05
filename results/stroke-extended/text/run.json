@@ -1,0 +1,29 @@
+{
+  "dataset": "LSTR synthetic low-light, test",
+  "revision": "619e3c1d3bb27135da785b77d3c414a946e37000",
+  "source": "https://huggingface.co/datasets/lumimusta/Low-light_Scene_Text_Dataset/resolve/619e3c1d3bb27135da785b77d3c414a946e37000/",
+  "hashes": {
+    "low_light_test.zip": "55b165e481a24d30db40f3ca5839523a0dab894daa0c23d9746646998f481dd5",
+    "test.jsonl": "ff150787968840464d6684ffe221e78578bcf5a12c539749bea1a299e9890758"
+  },
+  "total_test_labels": 6588,
+  "samples": 128,
+  "rank_prefix": "retinex-lstr-v1:",
+  "timings": "warmed CPU; 2 paired calls interleaved per crop",
+  "enhancement_params": {
+    "auto_strength": 1.0
+  },
+  "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+  "system": "Windows",
+  "python": "3.12.6",
+  "numpy": "2.5.5",
+  "pillow": "12.3.0",
+  "tesseract": "tesseract v5.4.0.20240606",
+  "tesseract_sha256": "babb405f4366b480d02cd8ff2bac8d497170f6c1711ce6f3d5d8bf0fb7fa6ed9",
+  "model_sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+  "openblas_threads": 1,
+  "ocr_threads": 1,
+  "ocr_language": "eng",
+  "ocr_oem": 1,
+  "ocr_psm": 7
+}

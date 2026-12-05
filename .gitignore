@@ -21,6 +21,7 @@ results/*
 !results/spatial-mixed-wb/
 !results/text-recovery/
 !results/stroke-protection/
+!results/stroke-extended/
 results/*/*
 !results/*/*.md
 !results/*/*.csv
@@ -49,3 +50,13 @@ results/*/*
 !results/stroke-protection/mill-detail.png
 !results/stroke-protection/estr-comparison.png
 !results/stroke-protection/estr-ocr-changes.png
+!results/stroke-extended/*/
+results/stroke-extended/*/*
+!results/stroke-extended/*/*.csv
+!results/stroke-extended/*/*.json
+!results/stroke-extended/*/*.md
+!results/stroke-extended/*/*/
+results/stroke-extended/*/*/*
+!results/stroke-extended/*/*/*.csv
+!results/stroke-extended/*/*/*.json
+!results/stroke-extended/*/*/*.md

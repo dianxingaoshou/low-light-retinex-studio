@@ -1,0 +1,25 @@
+{
+  "dataset": "TextOCR v0.1 validation, rendered darker real word regions",
+  "source": "https://dl.fbaipublicfiles.com/textvqa/data/textocr/TextOCR_0.1_val.json",
+  "annotations_sha256": "0d04c1c9f5ba99e90be5b0df9ab34f6237b3fbc55443f263133d5c49b6435918",
+  "images": "https://open-images-dataset.s3.amazonaws.com/train/",
+  "manifest_sha256": "d711f67eb0515faeef426b46e3e7415e9847cc2ca59585722c64a95a2bffc316",
+  "samples": 64,
+  "timings": "warmed CPU; 2 paired calls interleaved per crop",
+  "enhancement_params": {
+    "auto_strength": 1.0
+  },
+  "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+  "system": "Windows",
+  "python": "3.12.6",
+  "numpy": "2.5.5",
+  "pillow": "12.3.0",
+  "tesseract": "tesseract v5.4.0.20240606",
+  "tesseract_sha256": "babb405f4366b480d02cd8ff2bac8d497170f6c1711ce6f3d5d8bf0fb7fa6ed9",
+  "model_sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+  "openblas_threads": 1,
+  "ocr_threads": 1,
+  "ocr_language": "eng",
+  "ocr_oem": 1,
+  "ocr_psm": 7
+}

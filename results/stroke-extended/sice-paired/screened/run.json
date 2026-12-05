@@ -1,0 +1,7 @@
+{
+  "source": "../per_image.csv",
+  "paired_source": "../paired.csv",
+  "sample_allowlist": "../screened_test.csv",
+  "condition": "reference pHash Hamming distance > 8 from all historical fingerprints",
+  "timing": "same timed runs as the 58-pair regression"
+}

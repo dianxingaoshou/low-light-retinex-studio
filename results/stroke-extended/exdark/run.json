@@ -1,0 +1,41 @@
+{
+  "source_doi": "10.22452/RD/JUSQEK",
+  "annotation_revision": "55d099ca7e54a164b0e249f3d11bae60f24b173b",
+  "annotation_sha256": "57eb0a9a7f567f6edbff14d6bb7b65106c55edcde51c02515d4a43f83945a1ad",
+  "image_archives": {
+    "2": [
+      "boat",
+      263,
+      "e811b0ae054882065da1ada2f6725ce8"
+    ],
+    "3": [
+      "bottle",
+      264,
+      "7b93b79722d6bbde175e20db66841617"
+    ],
+    "7": [
+      "chair",
+      266,
+      "c6f5e7b3aea678bbc743e2586f0791a1"
+    ],
+    "8": [
+      "cup",
+      267,
+      "21138f56dff2d1db1d47362ef0f52ebf"
+    ]
+  },
+  "split": "official test (3)",
+  "selection": "first 16 per light by SHA-256 of exdark-stroke-v1/{id}",
+  "input_long_edge_max": 800,
+  "repeated_calls": 2,
+  "parameters": {
+    "auto_strength": 1.0
+  },
+  "python": "3.12.6",
+  "numpy": "2.5.5",
+  "pillow": "12.3.0",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+  "openblas_threads": "1",
+  "numba_threads": "1"
+}

@@ -1,0 +1,15 @@
+{
+  "manifest_sha256": "991f76b932dec83d17ccda3373ab2336250768a164a537018704d85930ff7ec9",
+  "pairs": 9,
+  "groups": 3,
+  "repeats": 2,
+  "python": "3.12.6",
+  "numpy": "2.5.5",
+  "system": "Windows",
+  "processor": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+  "openblas_threads": "1",
+  "numba_threads": 1,
+  "timing": "warmed enhancement only; alternate method order",
+  "groups_defined_by": "manifest group if supplied, exact reference file hash otherwise",
+  "group_intervals": "equal-weight group means, percentile bootstrap, 4000 draws, seed 20261205"
+}

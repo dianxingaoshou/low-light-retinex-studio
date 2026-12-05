@@ -1,0 +1,14 @@
+{
+  "dataset": "TextOCR v0.1 validation",
+  "source": "https://dl.fbaipublicfiles.com/textvqa/data/textocr/TextOCR_0.1_val.json",
+  "annotation_sha256": "0d04c1c9f5ba99e90be5b0df9ab34f6237b3fbc55443f263133d5c49b6435918",
+  "image_source": "https://open-images-dataset.s3.amazonaws.com/train/",
+  "all_validation_images": 3124,
+  "ranked_pool": 240,
+  "images_read": 240,
+  "eligible_images": 208,
+  "selected_images": 64,
+  "rank_prefix": "retinex-textocr-val-v1:",
+  "cutoff_median_luma": 0.17620784044265747,
+  "manifest_sha256": "d711f67eb0515faeef426b46e3e7415e9847cc2ca59585722c64a95a2bffc316"
+}
