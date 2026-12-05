@@ -47,3 +47,58 @@ def stroke_field(luma, noise, gain, relight, scale) -> np.ndarray | None:
     confidence = smooth_transition(np.abs(contrast) / floor, 1, 3)
     signed = np.sign(contrast) * confidence * lift
     return signed if np.any(signed) else None
+
+
+def gated_stroke_field(luma, noise, gain, relight, scale) -> np.ndarray | None:
+    """Keep supported stroke cores with balanced flanks and consistent contrast."""
+    field = stroke_field(luma, noise, gain, relight, scale)
+    if field is None:
+        return None
+    flank = max(2, round(3 * scale))
+    border = flank + 1
+    height, width = luma.shape
+    if min(height, width) <= 2 * border:
+        return None
+
+    # Reuse the top-hat candidates so flank checks cost time only where there
+    # is already a dark/bright, locally coherent response.
+    core = np.s_[border:-border, border:-border]
+    y, x = np.nonzero(np.abs(field[core]) >= 0.12)
+    if not y.size:
+        return None
+    y, x = y + border, x + border
+    signed = field[y, x]
+    polarity = np.sign(signed)
+    floor = 2 / 255 + 2 * noise[y, x]
+    confidence = np.zeros_like(signed)
+    center = luma[y, x]
+    for dy, dx in ((0, 1), (1, 0), (1, 1), (1, -1)):
+        distance = flank - (1 if dy and dx else 0)
+        ny, nx = -dx * distance, dy * distance
+        side_a = polarity * (center - luma[y + ny, x + nx])
+        side_b = polarity * (center - luma[y - ny, x - nx])
+        weaker = np.minimum(side_a, side_b)
+        paired = np.flatnonzero(weaker > 1.25 * floor)
+        if not paired.size:
+            continue
+        yc, xc = y[paired], x[paired]
+        sign = polarity[paired]
+        continuing = weaker[paired]
+        for offset in (-1, 1):
+            yt, xt = yc + dy * offset, xc + dx * offset
+            point = luma[yt, xt]
+            side_a_t = sign * (point - luma[yt + ny, xt + nx])
+            side_b_t = sign * (point - luma[yt - ny, xt - nx])
+            np.minimum(continuing, np.minimum(side_a_t, side_b_t), out=continuing)
+        balance = weaker[paired] / np.maximum(side_a[paired], side_b[paired])
+        trust = (smooth_transition(continuing / floor[paired], 1.25, 2.5)
+                 * smooth_transition(balance, 0.35, 0.70))
+        confidence[paired] = np.maximum(confidence[paired], trust)
+
+    weight = signed * confidence
+    keep = np.abs(weight) >= 0.08
+    if not np.any(keep):
+        return None
+    protected = np.zeros_like(field)
+    protected[y[keep], x[keep]] = weight[keep]
+    return protected

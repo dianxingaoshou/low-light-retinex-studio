@@ -7,7 +7,7 @@ import numpy as np
 from algorithms import enhance, resolve_parameters
 from algorithms.fusion import enhance_auto
 from algorithms.proposed import StageCache
-from algorithms.stroke_protection import stroke_field
+from algorithms.stroke_protection import gated_stroke_field, stroke_field
 from image_io import save_png
 from processing import Processor, export_run
 
@@ -34,6 +34,7 @@ class StrokeProtectionTests(unittest.TestCase):
         cache = StageCache(self.image)
         params = resolve_parameters("auto")
         enabled, diagnostics = enhance(self.image, "auto", cache=cache)
+        legacy, previous = enhance_auto(self.image, params, 1, cache, stroke_protection=True)
         disabled, baseline = enhance_auto(self.image, params, 1, cache, stroke_protection=False)
         restored, _ = enhance(self.image, "auto", cache=cache)
 
@@ -41,8 +42,33 @@ class StrokeProtectionTests(unittest.TestCase):
         np.testing.assert_array_equal(enabled, restored)
         np.testing.assert_array_equal(enabled[:, 95:], self.image[:, 95:])
         self.assertNotIn("stroke_protection", baseline)
+        self.assertFalse(np.array_equal(enabled, legacy))
+        weight = diagnostics["stroke_protection"]
+        self.assertTrue(np.all(weight <= previous["stroke_protection"]))
+        np.testing.assert_array_equal(enabled[weight == 0], disabled[weight == 0])
         self.assertGreater(float((enabled - disabled)[22:63, 15:17].mean()), 0)
         self.assertLess(float((enabled - disabled)[22:63, 37:39].mean()), 0)
+
+    def test_weak_and_one_sided_structures_revert_to_original_enhancement(self):
+        luma = np.full((60, 100), 0.075, dtype=np.float32)
+        luma[:, 45:] += 0.03
+        luma[15:45, 25:27] += 0.019
+        luma[30, 20] += 0.09
+        noise = np.full_like(luma, 0.003)
+        gain = np.full_like(luma, 3)
+        participation = np.ones_like(luma)
+        self.assertIsNotNone(stroke_field(luma, noise, gain, participation, 1))
+        self.assertIsNone(gated_stroke_field(luma, noise, gain, participation, 1))
+
+        image = np.repeat(luma[..., None], 3, axis=-1)
+        params = resolve_parameters("auto")
+        # The fallback should be exact when the same weak stroke is below the
+        # renderer's noise-aware threshold. Test a flat variant with no candidates.
+        flat_image = np.broadcast_to(image[:1, :, :], image.shape).copy()
+        base, _ = enhance_auto(flat_image, params, 1, StageCache(flat_image), stroke_protection=False)
+        gated, diagnostics = enhance(flat_image, "auto")
+        self.assertNotIn("stroke_protection", diagnostics)
+        np.testing.assert_array_equal(gated, base)
 
     def test_desktop_and_cli_processor_export_stroke_map(self):
         with TemporaryDirectory() as directory:
