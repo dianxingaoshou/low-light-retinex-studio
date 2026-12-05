@@ -1,0 +1,152 @@
+{
+  "dataset": "TextOCR v0.1 validation, frozen source photographs",
+  "annotation_sha256": "0d04c1c9f5ba99e90be5b0df9ab34f6237b3fbc55443f263133d5c49b6435918",
+  "max_edge": 800,
+  "auto_parameters": {
+    "auto_strength": 1.0
+  },
+  "trigger_confidence": 70,
+  "system": "Windows",
+  "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+  "python": "3.12.6",
+  "numpy": "2.5.5",
+  "tesseract": "tesseract v5.4.0.20240606",
+  "tesseract_sha256": "babb405f4366b480d02cd8ff2bac8d497170f6c1711ce6f3d5d8bf0fb7fa6ed9",
+  "tesseract_model_sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+  "ppocr_source": "https://huggingface.co/PaddlePaddle/en_PP-OCRv5_mobile_rec_onnx/resolve/3fafbc3b5dcf93dd72add9f48368be8a3a2cd33b",
+  "ppocr_revision": "3fafbc3b5dcf93dd72add9f48368be8a3a2cd33b",
+  "ppocr_model_sha256": "b5f833dfc5d0eb71da397b4efa06ebeee9b431b690a47d6af40d77d8eabc557f",
+  "ppocr_config_sha256": "27e91d0582f40168aa218303c76e184bc78fa7a5d105aad0cfbad8458b441067",
+  "onnxruntime": "1.24.4",
+  "ocr_language": "eng",
+  "ocr_oem": 1,
+  "ocr_psm": 7,
+  "legacy_policy": {
+    "input_mode": "raw",
+    "blank_confidence": 60,
+    "replacement_confidence": 60,
+    "replacement_guard": null,
+    "character_guard": null,
+    "calibrated_guard": null
+  },
+  "phase": "holdout",
+  "photographs": 96,
+  "calibration_domain": 39,
+  "manifest_sha256": "cc177b9be2862ac51c0bda673fdb6fb00c96cb73573ea1e33803c18444267b91",
+  "selection_sha256": "728be63561545c32a78be1033aad1f8d65e9ca9ab956143f5f9080f7e053a256",
+  "source_sha256": {
+    "benchmark_ppocr_calibrated.py": "399172aea1528b2aeef5536a9b207c6fea577ad4615af1e1f5637f538749f3b0",
+    "calibrate_text_scores.py": "76b07de9b47e6413047958a2f212f5fe0a26c8d16f09b4085acefec405d23f54",
+    "prepare_ppocr_calibrated_holdout.py": "41ffa762dda34bf68df7c4c70cb8e6e6be56787b2bbd411bdc4c61927a885b7d",
+    "benchmark_ppocr_character.py": "1de4a8c0e93993888275ca63fea80c2a75dd87c22d0baac8039c08224f02f7b4",
+    "prepare_ppocr_character_holdout.py": "f5dfa32050dce3d2daca6315383205877ed78945be7c5ce1424ecf289b7f10da",
+    "benchmark_ppocr_guard.py": "dec018839945c42393d0547b01e1be6eb0f58cc4fe84347c544ce2e54f1a1c81",
+    "benchmark_ppocr_routing.py": "b4c6e7eb30fc5428ef7475ffeb0e51d9b64bebc53abe4493837946e1ea30bbea",
+    "benchmark_mill_ocr.py": "5b513ce39bb39d5fb6454af4359aa71e0c7f0210628d988ab4c446b1e471eba1",
+    "benchmark_text_rescue.py": "c0692a1d307a98a1e291bbf67b412a0d7bfaf9a3727a6992cd0abac2300292a4",
+    "benchmark_stroke_gate.py": "5122996da99e251432a3c4b3a942597c737d06f3d98cca1b44eec3fc98a5add5",
+    "benchmark_stroke_roi.py": "842e66a83c1170489d8e8720dc359eae8da4dc41b07681a0a7acb5e402c202f6",
+    "prepare_extended_textocr.py": "d6b32216000f17b1a7222bec661f5246b5dd75ce1d71bb8f31f3154a2ddb62e5",
+    "text_recognition.py": "7a94c7727aece2721d0433bb13e1677f7fd9121813a624649bb433e5e947939e",
+    "ppocr_recognition.py": "d26f99aadba244611e3735adecff6de9ae7f13090dbe50789bfb269e3866f6b5",
+    "processing.py": "860d0941d3a413e0e947c5fd00b65595a2435c41324a5d6f28ea3c646c602636",
+    "algorithms/__init__.py": "b36419a3fedb800df650e0d0f19baec71b8b750f3d81efc5348982ce820432fb",
+    "algorithms/fusion.py": "d329aa654663c1ed2171387182cc5daabffc9c94b0fe4ab495a895be3ff77e35",
+    "algorithms/adaptive.py": "b59221107b22a0aae33ff89c03a2e5e18d20017534f2fb977b37e3d7f470b963",
+    "algorithms/text_views.py": "be1d4ced038a2d68f6246a407ba5d654bd21f21c91cf5d68f17c14cc02426575",
+    "algorithms/exposure_correction.py": "cfb70093df9a4096e52df67a20f66639c03d17e44dc64b23cf966be1d720ac7d",
+    "algorithms/regional_denoise.py": "3b5d4af4326209b98d9613ab047d10de2e15a2b606cc41c4255d4a1568b5a2be",
+    "algorithms/weights/exposure_cnn.npz": "3856b589a2b1dd1e82ace4d72f85d197cf4b966fb5b64aaa9f50b6ab70c2c327",
+    "algorithms/weights/regional_denoise.npz": "19ea94df614ef7fff6ec2af5df557a5d65a1c847c253272193356ab5fc7d047c",
+    "algorithms/weights/exposure_constraints.json": "b359e18775405f836568e4864721c2a78ff0feeeb623ca11e757e2a4136f8885"
+  },
+  "policy": {
+    "input_mode": "raw",
+    "blank_confidence": 60,
+    "replacement_confidence": 60,
+    "replacement_guard": null,
+    "character_guard": null,
+    "calibrated_guard": {
+      "tesseract_knots": [
+        [
+          5.072700571428571,
+          0.003898635477582846
+        ],
+        [
+          20.437257873214286,
+          0.003898635477582846
+        ],
+        [
+          32.01596134821428,
+          0.013157894736842105
+        ],
+        [
+          42.27173408316327,
+          0.013157894736842105
+        ],
+        [
+          49.49384085714286,
+          0.013157894736842105
+        ],
+        [
+          60.91577765293328,
+          0.030820293978188716
+        ]
+      ],
+      "ppocr_knots": [
+        [
+          52.744868346623015,
+          0.14603638726445745
+        ],
+        [
+          76.80637577601841,
+          0.2293697205977908
+        ],
+        [
+          86.35305159432548,
+          0.5627030539311241
+        ],
+        [
+          91.90139961242676,
+          0.6460363872644574
+        ],
+        [
+          97.51254681178501,
+          0.7293697205977908
+        ],
+        [
+          99.68138727648505,
+          0.8718191876086613
+        ]
+      ],
+      "single": {
+        "min_ppocr_probability": 0.2,
+        "min_probability_gap": 0.1,
+        "max_edit_fraction": 1.0,
+        "min_character_confidence": null,
+        "max_vote_margin": null
+      },
+      "multiple": {
+        "min_ppocr_probability": 0.1,
+        "min_probability_gap": 0.1,
+        "max_edit_fraction": 1.0,
+        "min_character_confidence": null,
+        "max_vote_margin": null
+      },
+      "min_ppocr_score": 21.278345108032227
+    }
+  },
+  "git_revision": "460909659861a00a1d894862a0e80bb28037ce10",
+  "repeats": 2,
+  "bootstrap_draws": 5000,
+  "bootstrap_seed": 713,
+  "timing": "warmed CPU sessions; paired ROI wall time with alternating order; full auto and I/O excluded",
+  "promotion": {
+    "promote": true,
+    "accuracy_improved": true,
+    "no_accuracy_degradation": true,
+    "blank_rescue_unchanged": true,
+    "mean_latency_within_gate": true,
+    "max_mean_roi_latency_increase": 0.05
+  }
+}

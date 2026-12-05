@@ -1,6 +1,6 @@
 # Tesseract 首轮识读与轻量 PP-OCR 补救
 
-本页记录桌面默认的 PP-OCR 60/60 路由。后续实验在新实拍图上比较了这条规则和更严格的非空替换校验，桌面端仍使用 60/60 路由。[非空替换校验与新实拍对比](../ppocr-guard/README.md)
+本页记录初版 PP-OCR 60/60 路由，复现脚本保留该实验设置。桌面当前默认使用后续实拍验证通过的双识别器校准规则。[当前默认规则](../ppocr-calibrated/README.md) · [非空替换校验试验](../ppocr-guard/README.md)
 
 整图自动增强仍默认关闭笔画保护，普通增强和导出均沿用 Retinex 与轻量 CNN。桌面「识读选区」先用 Tesseract 四视图读取用户框出的词或行；只有首轮为空或分数低于 70 才进入 PP-OCR 分支。英文以外的 Tesseract 配置和本机补救模型不可用时保留首轮结果。补救使用英文 PP-OCRv5 Mobile 的行识别模型，ONNX Runtime 只加载 CPU provider。候选在本机计算并显示在选区对话框，模型文件可以提前准备。[实现](../../text_recognition.py) · [PP-OCR 引擎](../../ppocr_recognition.py) · [固定模型](https://huggingface.co/PaddlePaddle/en_PP-OCRv5_mobile_rec_onnx/tree/3fafbc3b5dcf93dd72add9f48368be8a3a2cd33b)
 

@@ -200,7 +200,6 @@ class PPOCRPolicy:
     calibrated_guard: PPOCRCalibratedGuard | None = None
 
 
-DEFAULT_PPOCR_POLICY = PPOCRPolicy("raw", 60, 60)
 # Frozen for the paired evaluation in results/ppocr-guard/dev/selection.json.
 GUARDED_PPOCR_POLICY = PPOCRPolicy(
     "raw", 60, 60,
@@ -238,6 +237,7 @@ CALIBRATED_PPOCR_POLICY = PPOCRPolicy(
         min_ppocr_score=21.278345108032227,
     ),
 )
+DEFAULT_PPOCR_POLICY = CALIBRATED_PPOCR_POLICY
 
 
 def resolve_engine(executable=None, tessdata=None, language=None) -> Engine:
