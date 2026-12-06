@@ -1,0 +1,20 @@
+{
+  "methods": [
+    "adaptive",
+    "auto"
+  ],
+  "frames": 52,
+  "resize_max_edge": 800,
+  "repeats": 3,
+  "scoring": "EXIF orientation and identical aspect-preserving 800 px Lanczos bounds; exported 8-bit RGB values",
+  "timing": "warm CPU, per-image median of three alternating enhance calls, excludes I/O and metrics",
+  "python": "3.12.6",
+  "numpy": "2.5.5",
+  "processor": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+  "openblas_threads": "1",
+  "manifests": {
+    "rellisur.csv": "746328f007c8b9e9243bf10da1e644c8c4ea4c763d7fa31a2ffabcc129127032",
+    "night-haze.csv": "935938062227ead0348b5d6afb3a70e0eb72ec38c4c24e2e5fa1168e59693eba",
+    "multilum.csv": "10249855ce78d5edb982e6b376b14465a90b1fa1a88794737ce964f50a5fdea9"
+  }
+}

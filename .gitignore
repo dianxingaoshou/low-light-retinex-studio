@@ -16,6 +16,7 @@ results/*
 !results/noise-split/
 !results/mill/
 !results/default-mill/
+!results/external-scenes/
 !results/mill-ocr/
 !results/local-relight/
 !results/chroma-mill/
@@ -44,6 +45,7 @@ results/*/*
 !results/mill/data/
 !results/mill/figures/
 !results/default-mill/figures/
+!results/external-scenes/figures/
 !results/mill-ocr/example.png
 !results/mill-ocr/cambridge/
 !results/local-relight/data/

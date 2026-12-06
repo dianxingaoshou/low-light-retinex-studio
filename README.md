@@ -22,6 +22,8 @@
 
 **当前默认版的同批对照。** 在固定的 MILL-s 159 帧上重新运行默认自动增强、自适应 Retinex 和 Multinex-Nano，比较画质、曝光偏差、核心时延和 PNG 处理链路时延。随报告公开逐帧成绩、逐次计时和实际输出拼图。 [默认版对照与复现](results/default-mill/README.md)
 
+**其他公开场景补测。** RELLISUR、Night-haze 和 MIT Multi-Illumination 共补充 52 张实拍输入。对比图分别展示同尺度短曝光恢复、弱光雾层与局部灯光，以及室内反射照明。 [三组数据的来源、实拍图与复现](results/external-scenes/README.md)
+
 | 短曝光输入（1/250 秒） | 原自动融合的输出 | 同机位较长曝光参照（1/15 秒） |
 | :---: | :---: | :---: |
 | ![暗处的扶手椅和窗边人台只剩轮廓](results/unified/figures/window-input.png) | ![增强后红色椅面和人台可辨，窗外仍能看到树叶](results/unified/figures/window-adaptive_unified.png) | ![实拍参照中的室内墙面更亮](results/unified/figures/window-reference.png) |
