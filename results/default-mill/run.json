@@ -1,0 +1,97 @@
+{
+  "dataset": "MILL-s official test, historical same-sample regression",
+  "methods": [
+    "adaptive",
+    "auto",
+    "multinex_nano"
+  ],
+  "input_frames": 159,
+  "physical_scenes": 8,
+  "native_shape": [
+    400,
+    600,
+    3
+  ],
+  "manifest_sha256": "87a5a8d87378ffa69deafc27783d0fb47614be359f0c57fe42b87287b6a015d1",
+  "local_parameters": {
+    "adaptive": {
+      "target": 0.5,
+      "max_gain": 20.0,
+      "highlight_protection": 0.85,
+      "local_adaptation": 0.85,
+      "denoise_strength": 1.0,
+      "saturation": 0.0
+    },
+    "auto": {
+      "auto_strength": 1.0
+    }
+  },
+  "local_file_sha256": {
+    "algorithms/__init__.py": "b36419a3fedb800df650e0d0f19baec71b8b750f3d81efc5348982ce820432fb",
+    "algorithms/adaptive.py": "b59221107b22a0aae33ff89c03a2e5e18d20017534f2fb977b37e3d7f470b963",
+    "algorithms/color.py": "1c181a7d8f1df18d96acd4b85238c5d09edb4caeafc1ed3362659b85861aa0c0",
+    "algorithms/denoise.py": "49bf69a3719c6e5d6a09cb33164f5d1e40cff7113e2a89b2598d71bae855688b",
+    "algorithms/exposure_correction.py": "cfb70093df9a4096e52df67a20f66639c03d17e44dc64b23cf966be1d720ac7d",
+    "algorithms/filters.py": "ba20008172e3fb73fd475b8bea9e5117fb45c658a1d3e1a35ddeeb3c2c942f28",
+    "algorithms/fusion.py": "d329aa654663c1ed2171387182cc5daabffc9c94b0fe4ab495a895be3ff77e35",
+    "algorithms/histogram.py": "0b013eb37e730d17f9dd18092ac299ee52f844bdbb3f81ee75adc163e219f6a3",
+    "algorithms/local_relight.py": "9f1c5fc5550a8462ad588f34163c000331f91aabec059e362e9fb4b4715b0810",
+    "algorithms/local_white_balance.py": "6deff006a92b78c823269f3b762141c0da6817e0995ca5bb0a824da278eecdd3",
+    "algorithms/proposed.py": "7c8f0306937da01e39902c23192327ee71010623eddea6058b75def0ca8de274",
+    "algorithms/regional_denoise.py": "3b5d4af4326209b98d9613ab047d10de2e15a2b606cc41c4255d4a1568b5a2be",
+    "algorithms/registry.py": "4dee2f973459b9b5aa57ef393ee165c77a18e95ff4b5c828bb0cbdc2336237a8",
+    "algorithms/retinex.py": "05b84979402b200842c5ee5be688fce5b2f422a9ecb9f014f6cc8a0b30840e60",
+    "algorithms/sampling.py": "88946527d02afaaed06f2fb9ca2a0a8a850079e36268e397cb6d720e9d31faef",
+    "algorithms/stroke_protection.py": "0eba859465bbe68950aa0add3683bd481e78374675efccd8414fccc392f07d1c",
+    "algorithms/text_views.py": "be1d4ced038a2d68f6246a407ba5d654bd21f21c91cf5d68f17c14cc02426575",
+    "algorithms/weights/exposure_cnn.npz": "3856b589a2b1dd1e82ace4d72f85d197cf4b966fb5b64aaa9f50b6ab70c2c327",
+    "algorithms/weights/exposure_constraints.json": "b359e18775405f836568e4864721c2a78ff0feeeb623ca11e757e2a4136f8885",
+    "algorithms/weights/regional_denoise.npz": "19ea94df614ef7fff6ec2af5df557a5d65a1c847c253272193356ab5fc7d047c",
+    "benchmark_default_mill.py": "c43941ee49b20d47801cac542125cc23f443e588f9e9f9e38befe7af7cd4e777",
+    "benchmark_mill.py": "21c1f1eb7e67bcde14ee3c7eb71550a2905cdb6ffbb58aeca501ccd524cd49df",
+    "run_multinex_mill.py": "514ea885a08941d7f8c87ea2d67697d73d54c913d6354ad9e3d88f28f83bea21"
+  },
+  "nano": {
+    "upstream": "https://github.com/albrateanu/multinex",
+    "revision": "e15790a963935569fff1ba6a8b0d33a791765749",
+    "hashes": {
+      "basicsr/models/archs/MultinexNano_arch.py": "0a2d94f12e7de799b5e13f46905dd9e5c3f7cf005dee40412d18ec6b1adf2cdf",
+      "Options/Multinex-Nano_LOL-v2-synthetic.yaml": "2b52c9184272c21ff94c0330d5ea4204a834d68601afe89db5ccbbb9b308bb2d",
+      "pretrained_weights/Multinex-Nano_dagger_NoRef.pth": "1275181922cbf862a2d165f40d075370184cb29a8f6517fa5effecff3a183823"
+    },
+    "parameter_count": 696
+  },
+  "machine": "Windows-11-10.0.26300-SP0",
+  "processor": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+  "python": "3.12.6",
+  "numpy": "2.5.4",
+  "numba": "0.68.1",
+  "pillow": "13.0.0",
+  "pytorch": "2.6.0+cpu",
+  "environment_threads": {
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMBA_NUM_THREADS": "1"
+  },
+  "torch_threads": 1,
+  "torch_interop_threads": 1,
+  "repeats": 3,
+  "warmup": 2,
+  "order": "cyclic rotation by frame and repeat",
+  "core_timing": "decoded uint8 RGB to predicted uint8 RGB, including input and output numerical conversion",
+  "file_timing": "read/decode input PNG, infer, encode output PNG into memory",
+  "excluded_from_timings": [
+    "model loading",
+    "warmup",
+    "writing output files",
+    "metrics",
+    "GUI",
+    "OCR"
+  ],
+  "paired_bootstrap": {
+    "unit": "physical scene",
+    "seed": 462,
+    "resamples": 5000
+  }
+}

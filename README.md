@@ -20,6 +20,8 @@
 
 **MILL-s 跨照度评测。** 用两台设备拍摄的 8 个共同场景、159 张低照输入，对比区域 CNN、亮度色度分离与官方 Multinex-Nano，并加入固定 OCR。结果显示，分离版改善平均色差，而较亮输入的过曝仍是主要问题。另附基于 42 个研发场景的五折分组验证，以及曝光一致性原型在官方留出集上的消融。[实拍拼图、逐档曲线、OCR 和复现](results/mill/README.md)
 
+**当前默认版的同批对照。** 在固定的 MILL-s 159 帧上重新运行默认自动增强、自适应 Retinex 和 Multinex-Nano，比较画质、曝光偏差、核心时延和 PNG 处理链路时延。随报告公开逐帧成绩、逐次计时和实际输出拼图。 [默认版对照与复现](results/default-mill/README.md)
+
 | 短曝光输入（1/250 秒） | 原自动融合的输出 | 同机位较长曝光参照（1/15 秒） |
 | :---: | :---: | :---: |
 | ![暗处的扶手椅和窗边人台只剩轮廓](results/unified/figures/window-input.png) | ![增强后红色椅面和人台可辨，窗外仍能看到树叶](results/unified/figures/window-adaptive_unified.png) | ![实拍参照中的室内墙面更亮](results/unified/figures/window-reference.png) |
