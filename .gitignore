@@ -17,6 +17,7 @@ results/*
 !results/mill/
 !results/default-mill/
 !results/menu-benchmark/
+!results/submission-acceptance/
 !results/external-scenes/
 !results/mill-ocr/
 !results/local-relight/
@@ -37,6 +38,8 @@ results/*/*
 !results/*/*.csv
 !results/*/*.json
 !results/*/exposure_bias.png
+!results/submission-acceptance/*.png
+!results/submission-acceptance/*.txt
 !results/unified/figures/
 !results/unified/render_public_examples.py
 !results/unified/view_test_examples.ipynb

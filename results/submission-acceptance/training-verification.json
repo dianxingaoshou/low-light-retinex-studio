@@ -1,0 +1,48 @@
+{
+  "begin_utc": "2026-12-07T02:26:34.723038+00:00",
+  "duration_seconds": 127.06299999999919,
+  "training_exit_code": 0,
+  "original_weights_before": {
+    "exposure_cnn.npz": "3856b589a2b1dd1e82ace4d72f85d197cf4b966fb5b64aaa9f50b6ab70c2c327",
+    "exposure_constraints.json": "b359e18775405f836568e4864721c2a78ff0feeeb623ca11e757e2a4136f8885",
+    "regional_denoise.npz": "19ea94df614ef7fff6ec2af5df557a5d65a1c847c253272193356ab5fc7d047c"
+  },
+  "original_weights_after": {
+    "exposure_cnn.npz": "3856b589a2b1dd1e82ace4d72f85d197cf4b966fb5b64aaa9f50b6ab70c2c327",
+    "exposure_constraints.json": "b359e18775405f836568e4864721c2a78ff0feeeb623ca11e757e2a4136f8885",
+    "regional_denoise.npz": "19ea94df614ef7fff6ec2af5df557a5d65a1c847c253272193356ab5fc7d047c"
+  },
+  "original_weights_unchanged": true,
+  "archive_unchanged": true,
+  "retraining_output": "training/outputs/retrain-ilv6ry2i",
+  "models": {
+    "exposure_cnn.npz": {
+      "sha256": "3856b589a2b1dd1e82ace4d72f85d197cf4b966fb5b64aaa9f50b6ab70c2c327",
+      "arrays": [
+        "w1",
+        "b1",
+        "w2",
+        "b2",
+        "w3",
+        "b3",
+        "offset",
+        "positive_scale",
+        "center",
+        "scale"
+      ]
+    },
+    "regional_denoise.npz": {
+      "sha256": "19ea94df614ef7fff6ec2af5df557a5d65a1c847c253272193356ab5fc7d047c",
+      "arrays": [
+        "w1",
+        "b1",
+        "w2",
+        "b2",
+        "center",
+        "scale"
+      ]
+    }
+  },
+  "tested_zip_sha256": "f5f4c59a3455baae99f316af00cedc43bb4c4261799bf3d4f693394b6039e4db",
+  "record_scope": "哈希与训练结果对应追加本次验收说明前的 ZIP。"
+}

@@ -1,0 +1,57 @@
+区域去噪 CNN 完整训练日志
+包内训练与验证图合计 533 对。本轮训练 51 轮，验证选中第 41 轮。
+日志中的验收机路径以相对目录表示。
+
+Scored 25/533 development pairs
+Scored 50/533 development pairs
+Scored 75/533 development pairs
+Scored 100/533 development pairs
+Scored 125/533 development pairs
+Scored 150/533 development pairs
+Scored 175/533 development pairs
+Scored 200/533 development pairs
+Scored 225/533 development pairs
+Scored 250/533 development pairs
+Scored 275/533 development pairs
+Scored 300/533 development pairs
+Scored 325/533 development pairs
+Scored 350/533 development pairs
+Scored 375/533 development pairs
+Scored 400/533 development pairs
+Scored 425/533 development pairs
+Scored 450/533 development pairs
+Scored 475/533 development pairs
+Scored 500/533 development pairs
+Scored 525/533 development pairs
+Frozen regional_denoise.npz, SHA-256 19ea94df614ef7fff6ec2af5df557a5d65a1c847c253272193356ab5fc7d047c
+{
+  "fusion": {
+    "objective": 0.04104957160876786,
+    "psnr_db": 17.982726678554258,
+    "ssim": 0.7402764204257403,
+    "control_mean": 0.5,
+    "control_std": 0.0
+  },
+  "rule": {
+    "objective": 0.04215563613762881,
+    "psnr_db": 18.01448612845149,
+    "ssim": 0.7302055375208076,
+    "control_mean": 0.8193844055875819,
+    "control_std": 0.07875158715042029
+  },
+  "cnn": {
+    "objective": 0.040652735584831616,
+    "psnr_db": 18.002553209905077,
+    "ssim": 0.7464384330600345,
+    "control_mean": 0.5965761840343475,
+    "control_std": 0.12086211339114829
+  },
+  "cnn_scene_mean": {
+    "objective": 0.04106786435945554,
+    "psnr_db": 18.009246566482535,
+    "ssim": 0.7426815846267358,
+    "control_mean": 0.5965761840343475,
+    "control_std": 0.0
+  }
+}
+Retraining finished: training\outputs\retrain-ilv6ry2i
