@@ -2,7 +2,7 @@
 
 **一张暗光照片该提亮多少？提亮后，哪些区域该多去噪，哪些细节该保留？** 这个课程项目围绕这两个问题实现了图像增强工作台。桌面端和命令行默认使用「自动增强」。系统用 Retinex 和轻量 CNN 按区域调节补光与去噪，并在可信色偏明显时调整白平衡。安装依赖后即可在 CPU 上离线处理，仓库附有训练好的权重。
 
-**[提交验收与训练复现记录](results/submission-acceptance/README.md)** · **[课程项目完整报告](低照度图像增强与离线文字识读_课程项目报告.md)** · [车库实拍识读案例](低照度图像增强与离线文字识读_课程项目报告.md#88-实拍应用案例) · [运行第一个样例](#快速上手) · [理解各算法版本](#算法流程与版本) · [查看实拍结果](#区域去噪的实拍结果) · [复现实验](#复现实验) · [项目设计方案](项目设计方案.md)
+**[提交验收与训练复现记录](results/submission-acceptance/README.md)** · **[课程项目完整报告](低照度图像增强与离线文字识读_课程项目报告.md)** · [仓库与最终提交包](#仓库与最终提交包) · [车库实拍识读案例](低照度图像增强与离线文字识读_课程项目报告.md#88-实拍应用案例) · [运行第一个样例](#快速上手) · [理解各算法版本](#算法流程与版本) · [查看实拍结果](#区域去噪的实拍结果) · [复现实验](#复现实验) · [项目设计方案](项目设计方案.md)
 
 **离线文字选区补救。** 整图自动增强默认关闭笔画保护。选区以 Tesseract 为首轮，结果为空或置信度低于 70 时调用离线英文 PP-OCRv5 Mobile。桌面默认对两台识别器做分数校准，按单字符和多字符分歧分别采纳。在 96 张新实拍图上，CER 相对上一版从 13.32% 降至 12.01%，误替换保持 4 次，平均选区耗时从 323.35 ms 变为 323.22 ms。[默认规则与实拍评测](results/ppocr-calibrated/README.md) · [模型安装与初版评测](results/ppocr-routing/README.md)
 
@@ -29,6 +29,34 @@
 | ![暗处的扶手椅和窗边人台只剩轮廓](results/unified/figures/window-input.png) | ![增强后红色椅面和人台可辨，窗外仍能看到树叶](results/unified/figures/window-adaptive_unified.png) | ![实拍参照中的室内墙面更亮](results/unified/figures/window-reference.png) |
 
 观察窗边的红色扶手椅，增强后椅面已经可辨，后方墙面仍比实拍参照偏暗、偏绿。中图使用原自动融合 `adaptive_unified`。下文用另一组实拍照片对比三种方法对墙面彩噪的处理效果。这组室内照片由 Axel Jacobs 拍摄，示例做了缩放和增强，沿用 CC BY-SA 2.0。[短曝光原片](https://commons.wikimedia.org/wiki/File:HDRI_Sample_Scene_Window_-_03.jpg) · [较长曝光原片](https://commons.wikimedia.org/wiki/File:HDRI_Sample_Scene_Window_-_07.jpg) · [图片许可](https://creativecommons.org/licenses/by-sa/2.0/) · [更多室内与夜景对照](results/unified/README.md#实拍效果对比)
+
+## 仓库与最终提交包
+
+GitHub 提供在线查阅和源码复现入口。通过 `Code → Download ZIP` 可获取源码，首次启动按[源码版步骤](#快速上手)配置 Python 3.12 和依赖。课程最终提交 ZIP 解压后，可使用包内运行环境离线启动桌面、浏览报告和重训。下表的路径分别从仓库根目录和 ZIP 解压后 `先看这里.txt` 所在的目录开始。
+
+| 内容 | GitHub 仓库 | 课程最终提交包 |
+| --- | --- | --- |
+| 算法与桌面平台 | [算法](algorithms/) · [界面](gui/) · [桌面入口](app.py) · [命令行](cli.py) · [指标](metrics/) · [测试](tests/) | `project/` 保存源码快照，主要子目录及脚本沿用仓库中的名称。 |
+| 训练脚本和发布权重 | [曝光 CNN](train_exposure_cnn.py) · [区域去噪 CNN](train_regional_denoise.py) · [发布权重与曝光约束](algorithms/weights/) | 训练脚本位于 `project/`，桌面使用的发布权重位于 `project/algorithms/weights/`。 |
+| 图像与训练清单 | [实拍演示图](report-assets/) · [LOL-v1 训练与验证划分](results/exposure-cnn/lol-train-val.csv) · [SICE、LSRW 配对清单](results/constrained-cnn/test.csv) · [LOL-v1 数据准备](prepare_exposure_data.py) · [历史配对数据准备](prepare_constrained_test.py) | `training/data/` 放齐两项模型使用的 533 对、1,066 张实拍训练与验证输入。`training/examples/` 放 6 对合成图，用于快速试跑训练。`training/` 也包含数据来源、校验值和训练工具。 |
+| 报告、实验和验收 | [完整课程报告](低照度图像增强与离线文字识读_课程项目报告.md) · [实验记录](results/) · [验收截图与训练日志](results/submission-acceptance/README.md) | `project/项目报告.html` 可离线浏览。`project/report-assets/` 放图，`project/results/` 放实验记录。包根目录的 `验收说明.html` 链接到 `验收附件/` 中的截图、日志和权重校验记录。 |
+| 启动方式与复现输出 | [源码版启动步骤](#快速上手) | `runtime/python/` 提供 Windows x64 运行环境，`runtime/ocr/` 提供英文 Tesseract 和 PP-OCR。包根目录可双击 `启动系统.bat`、`查看报告.bat` 或 `复现训练.bat`，训练结果写入 `training/outputs/`。 |
+
+### 最终提交包中的训练图片怎么用
+
+| 包内目录 | 图片及配对方式 |
+| --- | --- |
+| `training/data/LOLdataset/our485/low/` 和 `training/data/LOLdataset/our485/high/` | 各 485 张 LOL-v1 图，分别是低照输入和正常曝光参考。按同名配对，例如两个目录中的 `10.png`。 |
+| `training/data/prepared/` | 48 对预处理图，包括 SICE 24 对、LSRW Huawei 和 Nikon 各 12 对。按前缀配对，例如 `Huawei-00102-low.png` 与 `Huawei-00102-reference.png`。SICE 参考沿用发布方选定的融合或 HDR 结果。 |
+| `training/examples/low/` 和 `training/examples/high/` | 各 6 张合成图，按同名配对，`training/examples/split.csv` 记录划分。 |
+
+曝光 CNN 使用 LOL-v1 的 403 对训练图和 82 对验证图。区域去噪 CNN 沿用该划分并加入 48 对预处理图，共使用 439 对训练图和 94 对验证图。区域训练加载包内固定的曝光 CNN，保持原实验的曝光条件。包内 `training/lol-image-sha256.csv` 记录 LOL-v1 图像哈希，`training/训练与数据说明.md` 与 `training/数据来源与使用说明.md` 记录数据来源及复现方法。
+
+1. **查看单对图片。** 启动桌面后用「导入图像」选择低照图，再用「选择参考图…」载入同一对的参考图。原尺寸处理后可查看增强效果及 PSNR、SSIM。
+2. **校验训练图片。** 双击 `training/训练工具.bat`，选择 `2` 按清单逐张核验。选择 `4` 可用 6 对合成图快速试跑一轮曝光 CNN。
+3. **完整重训。** 双击包根目录的 `复现训练.bat`，或在训练工具中选择 `3`。系统校验图片后依次训练两个 CNN，新权重与训练报告写入独立的 `training/outputs/retrain-*/`，桌面端继续读取 `project/algorithms/weights/` 中的发布权重。
+
+从 GitHub 获取源码后，可按各模型的复现说明准备对应数据并运行训练脚本。 [曝光 CNN 数据准备与训练](results/exposure-cnn/README.md#复现) · [区域去噪 CNN 复现训练](results/region-development/README.md#复现训练)
 
 ## 快速上手
 
