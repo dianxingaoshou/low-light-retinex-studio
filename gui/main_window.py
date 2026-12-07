@@ -13,7 +13,7 @@ from PyQt5.QtWidgets import (
     QStyle, QTabBar, QToolButton, QVBoxLayout, QWidget,
 )
 
-from algorithms import ALGORITHMS, resolve_parameters
+from algorithms import ALGORITHMS, SYSTEM_TITLE, resolve_parameters
 from algorithms.adaptive import NOISE_VIEW_MAX
 from algorithms.exposure_correction import STOP_LIMIT
 from image_io import IMAGE_FILTER, discover_images
@@ -31,7 +31,7 @@ class MainWindow(QMainWindow):
 
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("低照度图像增强与去噪")
+        self.setWindowTitle(SYSTEM_TITLE)
         self.setMinimumSize(980, 680)
         self.resize(1320, 820)
         self.setAcceptDrops(True)
@@ -132,7 +132,8 @@ class MainWindow(QMainWindow):
         outer.setSpacing(12)
         head = QHBoxLayout()
         head.setSpacing(8)
-        title = QLabel("低照度图像增强")
+        title = QLabel(SYSTEM_TITLE)
+        title.setWordWrap(True)
         title.setObjectName("title")
         subtitle = QLabel("Retinex 算法对比工作台")
         subtitle.setObjectName("subtitle")

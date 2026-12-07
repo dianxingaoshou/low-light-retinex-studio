@@ -4,13 +4,13 @@ import argparse
 import sys
 from pathlib import Path
 
-from algorithms import ALGORITHMS, DEFAULT_APP_ALGORITHM, resolve_parameters
+from algorithms import ALGORITHMS, DEFAULT_APP_ALGORITHM, SYSTEM_TITLE, resolve_parameters
 from image_io import discover_images
 from processing import Processor, batch_process, export_run, load_preset
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="低照度图像增强与去噪")
+    parser = argparse.ArgumentParser(description=SYSTEM_TITLE)
     parser.add_argument("input", type=Path, help="输入图像或包含图像的文件夹")
     parser.add_argument("--output", type=Path, default=Path("results"), help="输出目录")
     methods = parser.add_mutually_exclusive_group()

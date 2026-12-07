@@ -1,5 +1,7 @@
 # 课程项目提交验收
 
+**项目题目**　基于自适应Retinex与轻量 CNN 的低照度图像增强及离线文字识读系统
+
 2026 年 12 月 7 日，从课程最终 ZIP 重新解压，在 64 位 Windows 上使用包内 Python、Qt 和本地 OCR 组件完成验收。项目源码、算法与发布权重来自同一份源码快照。 [源码提交 `cbdcd60`](https://github.com/dianxingaoshou/low-light-retinex-studio/commit/cbdcd60b27142f96fc39f53c517556ce55e48ebf)
 
 ## 离线运行、识读与报告

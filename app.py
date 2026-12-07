@@ -17,6 +17,7 @@ from PyQt5.QtCore import QCoreApplication, Qt
 from PyQt5.QtGui import QFont
 from PyQt5.QtWidgets import QApplication
 
+from algorithms import SYSTEM_TITLE
 from gui.main_window import MainWindow
 from gui.style import STYLESHEET, palette
 
@@ -29,7 +30,7 @@ def make_application(args: list[str]) -> QApplication:
     if plugins.is_dir():
         QCoreApplication.addLibraryPath(str(plugins))
     app = QApplication(args)
-    app.setApplicationName("低照度图像增强与去噪")
+    app.setApplicationName(SYSTEM_TITLE)
     app.setStyle("Fusion")
     app.setFont(QFont("Microsoft YaHei UI" if sys.platform == "win32" else "sans-serif", 10))
     app.setPalette(palette())
