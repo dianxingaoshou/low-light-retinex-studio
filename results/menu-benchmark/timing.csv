@@ -1,0 +1,273 @@
+﻿dataset,scene,device,condition,image,method,milliseconds
+rellisur,00175,,-4.5 EV,rellisur/00175-4.5.png,auto,164.5567000000483
+rellisur,00175,,-4.5 EV,rellisur/00175-4.5.png,adaptive,138.05230000025404
+rellisur,00175,,-4.5 EV,rellisur/00175-4.5.png,adaptive_unified,124.57799999992858
+rellisur,00175,,-4.5 EV,rellisur/00175-4.5.png,unified_local_rule,130.59359999988374
+rellisur,00175,,-4.5 EV,rellisur/00175-4.5.png,unified_local_cnn,132.92950000004566
+rellisur,00175,,-4.5 EV,rellisur/00175-4.5.png,unified_split_chroma,128.10420000005251
+rellisur,00175,,-4.5 EV,rellisur/00175-4.5.png,unified_local_relight,254.16069999982938
+rellisur,00175,,-4.5 EV,rellisur/00175-4.5.png,exposure_rule,124.8795000001337
+rellisur,00175,,-4.5 EV,rellisur/00175-4.5.png,exposure_cnn,121.04219999991983
+rellisur,00175,,-4.5 EV,rellisur/00175-4.5.png,constrained_cnn,120.56540000003224
+rellisur,00175,,-4.5 EV,rellisur/00175-4.5.png,proposed,431.10539999997854
+rellisur,00175,,-4.5 EV,rellisur/00175-4.5.png,he,4.832699999951728
+rellisur,00175,,-4.5 EV,rellisur/00175-4.5.png,clahe,9.696100000383012
+rellisur,00175,,-4.5 EV,rellisur/00175-4.5.png,gamma,10.070299999824783
+rellisur,00175,,-4.5 EV,rellisur/00175-4.5.png,ssr,55.50949999997101
+rellisur,00175,,-4.5 EV,rellisur/00175-4.5.png,msr,187.23799999997937
+rellisur,00175,,-4.5 EV,rellisur/00175-4.5.png,msrcr,192.43470000037632
+rellisur,00346,,-4.5 EV,rellisur/00346-4.5.png,auto,167.701599999873
+rellisur,00346,,-4.5 EV,rellisur/00346-4.5.png,adaptive,107.93420000027254
+rellisur,00346,,-4.5 EV,rellisur/00346-4.5.png,adaptive_unified,116.95980000013151
+rellisur,00346,,-4.5 EV,rellisur/00346-4.5.png,unified_local_rule,123.44639999992069
+rellisur,00346,,-4.5 EV,rellisur/00346-4.5.png,unified_local_cnn,123.68890000016108
+rellisur,00346,,-4.5 EV,rellisur/00346-4.5.png,unified_split_chroma,125.24089999988064
+rellisur,00346,,-4.5 EV,rellisur/00346-4.5.png,unified_local_relight,246.0231999998541
+rellisur,00346,,-4.5 EV,rellisur/00346-4.5.png,exposure_rule,112.62889999989056
+rellisur,00346,,-4.5 EV,rellisur/00346-4.5.png,exposure_cnn,111.69620000009672
+rellisur,00346,,-4.5 EV,rellisur/00346-4.5.png,constrained_cnn,113.00470000014684
+rellisur,00346,,-4.5 EV,rellisur/00346-4.5.png,proposed,429.0704000000005
+rellisur,00346,,-4.5 EV,rellisur/00346-4.5.png,he,5.447700000331679
+rellisur,00346,,-4.5 EV,rellisur/00346-4.5.png,clahe,10.751499999969383
+rellisur,00346,,-4.5 EV,rellisur/00346-4.5.png,gamma,9.723099999973783
+rellisur,00346,,-4.5 EV,rellisur/00346-4.5.png,ssr,54.52920000016093
+rellisur,00346,,-4.5 EV,rellisur/00346-4.5.png,msr,188.2869999999457
+rellisur,00346,,-4.5 EV,rellisur/00346-4.5.png,msrcr,195.4473999999209
+rellisur,00537,,-4.5 EV,rellisur/00537-4.5.png,auto,156.41350000032617
+rellisur,00537,,-4.5 EV,rellisur/00537-4.5.png,adaptive,108.66940000005343
+rellisur,00537,,-4.5 EV,rellisur/00537-4.5.png,adaptive_unified,115.82839999982752
+rellisur,00537,,-4.5 EV,rellisur/00537-4.5.png,unified_local_rule,120.37099999997736
+rellisur,00537,,-4.5 EV,rellisur/00537-4.5.png,unified_local_cnn,121.30459999980303
+rellisur,00537,,-4.5 EV,rellisur/00537-4.5.png,unified_split_chroma,118.03209999970932
+rellisur,00537,,-4.5 EV,rellisur/00537-4.5.png,unified_local_relight,243.29209999996237
+rellisur,00537,,-4.5 EV,rellisur/00537-4.5.png,exposure_rule,109.59080000020549
+rellisur,00537,,-4.5 EV,rellisur/00537-4.5.png,exposure_cnn,113.14319999974032
+rellisur,00537,,-4.5 EV,rellisur/00537-4.5.png,constrained_cnn,115.75200000015684
+rellisur,00537,,-4.5 EV,rellisur/00537-4.5.png,proposed,430.9987999999976
+rellisur,00537,,-4.5 EV,rellisur/00537-4.5.png,he,6.615299999793933
+rellisur,00537,,-4.5 EV,rellisur/00537-4.5.png,clahe,12.341799999830982
+rellisur,00537,,-4.5 EV,rellisur/00537-4.5.png,gamma,10.400599999684346
+rellisur,00537,,-4.5 EV,rellisur/00537-4.5.png,ssr,56.89699999993536
+rellisur,00537,,-4.5 EV,rellisur/00537-4.5.png,msr,190.11239999963436
+rellisur,00537,,-4.5 EV,rellisur/00537-4.5.png,msrcr,191.6215999999622
+rellisur,00769,,-4.5 EV,rellisur/00769-4.5.png,auto,162.52210000038758
+rellisur,00769,,-4.5 EV,rellisur/00769-4.5.png,adaptive,112.18899999994392
+rellisur,00769,,-4.5 EV,rellisur/00769-4.5.png,adaptive_unified,128.37720000015906
+rellisur,00769,,-4.5 EV,rellisur/00769-4.5.png,unified_local_rule,130.3726999999526
+rellisur,00769,,-4.5 EV,rellisur/00769-4.5.png,unified_local_cnn,119.91179999995438
+rellisur,00769,,-4.5 EV,rellisur/00769-4.5.png,unified_split_chroma,122.31440000005023
+rellisur,00769,,-4.5 EV,rellisur/00769-4.5.png,unified_local_relight,246.12270000034187
+rellisur,00769,,-4.5 EV,rellisur/00769-4.5.png,exposure_rule,125.7473000000573
+rellisur,00769,,-4.5 EV,rellisur/00769-4.5.png,exposure_cnn,119.87309999994977
+rellisur,00769,,-4.5 EV,rellisur/00769-4.5.png,constrained_cnn,120.61949999997523
+rellisur,00769,,-4.5 EV,rellisur/00769-4.5.png,proposed,438.7995000001865
+rellisur,00769,,-4.5 EV,rellisur/00769-4.5.png,he,4.643199999918579
+rellisur,00769,,-4.5 EV,rellisur/00769-4.5.png,clahe,10.208400000010442
+rellisur,00769,,-4.5 EV,rellisur/00769-4.5.png,gamma,9.638099999847327
+rellisur,00769,,-4.5 EV,rellisur/00769-4.5.png,ssr,58.536000000003696
+rellisur,00769,,-4.5 EV,rellisur/00769-4.5.png,msr,187.64459999965766
+rellisur,00769,,-4.5 EV,rellisur/00769-4.5.png,msrcr,192.28079999993497
+lsrw,Huawei-01302,Huawei,,prepared/Huawei-01302-low.png,auto,319.3946000001233
+lsrw,Huawei-01302,Huawei,,prepared/Huawei-01302-low.png,adaptive,147.88580000004004
+lsrw,Huawei-01302,Huawei,,prepared/Huawei-01302-low.png,adaptive_unified,161.5897000001496
+lsrw,Huawei-01302,Huawei,,prepared/Huawei-01302-low.png,unified_local_rule,174.80410000007396
+lsrw,Huawei-01302,Huawei,,prepared/Huawei-01302-low.png,unified_local_cnn,174.14029999963532
+lsrw,Huawei-01302,Huawei,,prepared/Huawei-01302-low.png,unified_split_chroma,172.88500000040585
+lsrw,Huawei-01302,Huawei,,prepared/Huawei-01302-low.png,unified_local_relight,321.9232999999804
+lsrw,Huawei-01302,Huawei,,prepared/Huawei-01302-low.png,exposure_rule,152.23710000009305
+lsrw,Huawei-01302,Huawei,,prepared/Huawei-01302-low.png,exposure_cnn,161.02409999984957
+lsrw,Huawei-01302,Huawei,,prepared/Huawei-01302-low.png,constrained_cnn,162.04210000023522
+lsrw,Huawei-01302,Huawei,,prepared/Huawei-01302-low.png,proposed,529.7467999998844
+lsrw,Huawei-01302,Huawei,,prepared/Huawei-01302-low.png,he,8.945799999764859
+lsrw,Huawei-01302,Huawei,,prepared/Huawei-01302-low.png,clahe,17.57869999983086
+lsrw,Huawei-01302,Huawei,,prepared/Huawei-01302-low.png,gamma,13.3083999999144
+lsrw,Huawei-01302,Huawei,,prepared/Huawei-01302-low.png,ssr,65.18450000021403
+lsrw,Huawei-01302,Huawei,,prepared/Huawei-01302-low.png,msr,210.07190000000264
+lsrw,Huawei-01302,Huawei,,prepared/Huawei-01302-low.png,msrcr,223.4059000002162
+lsrw,Huawei-01404,Huawei,,prepared/Huawei-01404-low.png,auto,227.64469999992798
+lsrw,Huawei-01404,Huawei,,prepared/Huawei-01404-low.png,adaptive,105.42290000012144
+lsrw,Huawei-01404,Huawei,,prepared/Huawei-01404-low.png,adaptive_unified,110.37880000003497
+lsrw,Huawei-01404,Huawei,,prepared/Huawei-01404-low.png,unified_local_rule,115.99389999992127
+lsrw,Huawei-01404,Huawei,,prepared/Huawei-01404-low.png,unified_local_cnn,116.35890000025029
+lsrw,Huawei-01404,Huawei,,prepared/Huawei-01404-low.png,unified_split_chroma,117.32370000027004
+lsrw,Huawei-01404,Huawei,,prepared/Huawei-01404-low.png,unified_local_relight,227.00699999995777
+lsrw,Huawei-01404,Huawei,,prepared/Huawei-01404-low.png,exposure_rule,108.2141000001684
+lsrw,Huawei-01404,Huawei,,prepared/Huawei-01404-low.png,exposure_cnn,113.32470000024841
+lsrw,Huawei-01404,Huawei,,prepared/Huawei-01404-low.png,constrained_cnn,116.24170000004597
+lsrw,Huawei-01404,Huawei,,prepared/Huawei-01404-low.png,proposed,392.612999999983
+lsrw,Huawei-01404,Huawei,,prepared/Huawei-01404-low.png,he,4.522300000189716
+lsrw,Huawei-01404,Huawei,,prepared/Huawei-01404-low.png,clahe,11.194100000011531
+lsrw,Huawei-01404,Huawei,,prepared/Huawei-01404-low.png,gamma,10.292399999798363
+lsrw,Huawei-01404,Huawei,,prepared/Huawei-01404-low.png,ssr,57.64339999996082
+lsrw,Huawei-01404,Huawei,,prepared/Huawei-01404-low.png,msr,180.6082999996761
+lsrw,Huawei-01404,Huawei,,prepared/Huawei-01404-low.png,msrcr,187.59129999989455
+lsrw,Nikon-1674,Nikon,,prepared/Nikon-1674-low.png,auto,287.94180000022607
+lsrw,Nikon-1674,Nikon,,prepared/Nikon-1674-low.png,adaptive,146.1677000002055
+lsrw,Nikon-1674,Nikon,,prepared/Nikon-1674-low.png,adaptive_unified,152.0479000000705
+lsrw,Nikon-1674,Nikon,,prepared/Nikon-1674-low.png,unified_local_rule,162.41170000012062
+lsrw,Nikon-1674,Nikon,,prepared/Nikon-1674-low.png,unified_local_cnn,150.16389999982493
+lsrw,Nikon-1674,Nikon,,prepared/Nikon-1674-low.png,unified_split_chroma,155.0637000000279
+lsrw,Nikon-1674,Nikon,,prepared/Nikon-1674-low.png,unified_local_relight,286.78379999973913
+lsrw,Nikon-1674,Nikon,,prepared/Nikon-1674-low.png,exposure_rule,147.4855999999818
+lsrw,Nikon-1674,Nikon,,prepared/Nikon-1674-low.png,exposure_cnn,148.94170000025042
+lsrw,Nikon-1674,Nikon,,prepared/Nikon-1674-low.png,constrained_cnn,156.06309999975565
+lsrw,Nikon-1674,Nikon,,prepared/Nikon-1674-low.png,proposed,471.6843000001063
+lsrw,Nikon-1674,Nikon,,prepared/Nikon-1674-low.png,he,6.847000000107073
+lsrw,Nikon-1674,Nikon,,prepared/Nikon-1674-low.png,clahe,11.482000000341941
+lsrw,Nikon-1674,Nikon,,prepared/Nikon-1674-low.png,gamma,12.022199999591976
+lsrw,Nikon-1674,Nikon,,prepared/Nikon-1674-low.png,ssr,62.62040000001434
+lsrw,Nikon-1674,Nikon,,prepared/Nikon-1674-low.png,msr,201.93949999975302
+lsrw,Nikon-1674,Nikon,,prepared/Nikon-1674-low.png,msrcr,198.60160000007454
+lsrw,Nikon-1804,Nikon,,prepared/Nikon-1804-low.png,auto,279.09950000002937
+lsrw,Nikon-1804,Nikon,,prepared/Nikon-1804-low.png,adaptive,126.62399999999252
+lsrw,Nikon-1804,Nikon,,prepared/Nikon-1804-low.png,adaptive_unified,138.54029999993145
+lsrw,Nikon-1804,Nikon,,prepared/Nikon-1804-low.png,unified_local_rule,142.52259999966554
+lsrw,Nikon-1804,Nikon,,prepared/Nikon-1804-low.png,unified_local_cnn,145.0841999999284
+lsrw,Nikon-1804,Nikon,,prepared/Nikon-1804-low.png,unified_split_chroma,145.4226999999264
+lsrw,Nikon-1804,Nikon,,prepared/Nikon-1804-low.png,unified_local_relight,274.07670000002327
+lsrw,Nikon-1804,Nikon,,prepared/Nikon-1804-low.png,exposure_rule,132.45640000013736
+lsrw,Nikon-1804,Nikon,,prepared/Nikon-1804-low.png,exposure_cnn,137.7455000001646
+lsrw,Nikon-1804,Nikon,,prepared/Nikon-1804-low.png,constrained_cnn,141.88220000005458
+lsrw,Nikon-1804,Nikon,,prepared/Nikon-1804-low.png,proposed,467.36989999999423
+lsrw,Nikon-1804,Nikon,,prepared/Nikon-1804-low.png,he,7.951199999752134
+lsrw,Nikon-1804,Nikon,,prepared/Nikon-1804-low.png,clahe,12.521199999810051
+lsrw,Nikon-1804,Nikon,,prepared/Nikon-1804-low.png,gamma,11.270599999988917
+lsrw,Nikon-1804,Nikon,,prepared/Nikon-1804-low.png,ssr,60.71819999988293
+lsrw,Nikon-1804,Nikon,,prepared/Nikon-1804-low.png,msr,198.21180000008098
+lsrw,Nikon-1804,Nikon,,prepared/Nikon-1804-low.png,msrcr,211.31830000012997
+mill,Test14,DSLR,6,MILLs-DSLR/test/input/Test14-6.png,auto,154.05409999993935
+mill,Test14,DSLR,6,MILLs-DSLR/test/input/Test14-6.png,adaptive,87.37699999983306
+mill,Test14,DSLR,6,MILLs-DSLR/test/input/Test14-6.png,adaptive_unified,87.68259999988004
+mill,Test14,DSLR,6,MILLs-DSLR/test/input/Test14-6.png,unified_local_rule,91.16359999961787
+mill,Test14,DSLR,6,MILLs-DSLR/test/input/Test14-6.png,unified_local_cnn,89.25700000008874
+mill,Test14,DSLR,6,MILLs-DSLR/test/input/Test14-6.png,unified_split_chroma,89.16780000026847
+mill,Test14,DSLR,6,MILLs-DSLR/test/input/Test14-6.png,unified_local_relight,153.82379999982732
+mill,Test14,DSLR,6,MILLs-DSLR/test/input/Test14-6.png,exposure_rule,84.95400000037989
+mill,Test14,DSLR,6,MILLs-DSLR/test/input/Test14-6.png,exposure_cnn,83.28410000012809
+mill,Test14,DSLR,6,MILLs-DSLR/test/input/Test14-6.png,constrained_cnn,81.77640000030806
+mill,Test14,DSLR,6,MILLs-DSLR/test/input/Test14-6.png,proposed,263.3480999998028
+mill,Test14,DSLR,6,MILLs-DSLR/test/input/Test14-6.png,he,4.325699999753851
+mill,Test14,DSLR,6,MILLs-DSLR/test/input/Test14-6.png,clahe,6.7776999999296095
+mill,Test14,DSLR,6,MILLs-DSLR/test/input/Test14-6.png,gamma,5.267999999887252
+mill,Test14,DSLR,6,MILLs-DSLR/test/input/Test14-6.png,ssr,42.626299999938055
+mill,Test14,DSLR,6,MILLs-DSLR/test/input/Test14-6.png,msr,144.9430000002394
+mill,Test14,DSLR,6,MILLs-DSLR/test/input/Test14-6.png,msrcr,150.10930000016742
+mill,Test14,smartphone,6,MILLs-smartphone/test/input/Test14-6.png,auto,158.98730000026262
+mill,Test14,smartphone,6,MILLs-smartphone/test/input/Test14-6.png,adaptive,82.62779999995473
+mill,Test14,smartphone,6,MILLs-smartphone/test/input/Test14-6.png,adaptive_unified,90.5189000000064
+mill,Test14,smartphone,6,MILLs-smartphone/test/input/Test14-6.png,unified_local_rule,91.88330000006317
+mill,Test14,smartphone,6,MILLs-smartphone/test/input/Test14-6.png,unified_local_cnn,91.9595999998819
+mill,Test14,smartphone,6,MILLs-smartphone/test/input/Test14-6.png,unified_split_chroma,92.16960000003382
+mill,Test14,smartphone,6,MILLs-smartphone/test/input/Test14-6.png,unified_local_relight,154.99309999995603
+mill,Test14,smartphone,6,MILLs-smartphone/test/input/Test14-6.png,exposure_rule,82.20810000011625
+mill,Test14,smartphone,6,MILLs-smartphone/test/input/Test14-6.png,exposure_cnn,87.26460000025327
+mill,Test14,smartphone,6,MILLs-smartphone/test/input/Test14-6.png,constrained_cnn,89.97240000007878
+mill,Test14,smartphone,6,MILLs-smartphone/test/input/Test14-6.png,proposed,255.21849999995538
+mill,Test14,smartphone,6,MILLs-smartphone/test/input/Test14-6.png,he,3.8819000001240056
+mill,Test14,smartphone,6,MILLs-smartphone/test/input/Test14-6.png,clahe,7.019900000159396
+mill,Test14,smartphone,6,MILLs-smartphone/test/input/Test14-6.png,gamma,4.8246999999719264
+mill,Test14,smartphone,6,MILLs-smartphone/test/input/Test14-6.png,ssr,46.538000000055035
+mill,Test14,smartphone,6,MILLs-smartphone/test/input/Test14-6.png,msr,145.5759999998918
+mill,Test14,smartphone,6,MILLs-smartphone/test/input/Test14-6.png,msrcr,150.0516000000971
+mill,Test16,DSLR,6,MILLs-DSLR/test/input/Test16-6.png,auto,144.7344000002886
+mill,Test16,DSLR,6,MILLs-DSLR/test/input/Test16-6.png,adaptive,71.42090000024837
+mill,Test16,DSLR,6,MILLs-DSLR/test/input/Test16-6.png,adaptive_unified,74.42790000004607
+mill,Test16,DSLR,6,MILLs-DSLR/test/input/Test16-6.png,unified_local_rule,78.83499999979904
+mill,Test16,DSLR,6,MILLs-DSLR/test/input/Test16-6.png,unified_local_cnn,77.42879999977959
+mill,Test16,DSLR,6,MILLs-DSLR/test/input/Test16-6.png,unified_split_chroma,83.13539999971908
+mill,Test16,DSLR,6,MILLs-DSLR/test/input/Test16-6.png,unified_local_relight,145.5931000000419
+mill,Test16,DSLR,6,MILLs-DSLR/test/input/Test16-6.png,exposure_rule,74.33489999993981
+mill,Test16,DSLR,6,MILLs-DSLR/test/input/Test16-6.png,exposure_cnn,69.92230000014388
+mill,Test16,DSLR,6,MILLs-DSLR/test/input/Test16-6.png,constrained_cnn,70.81510000034541
+mill,Test16,DSLR,6,MILLs-DSLR/test/input/Test16-6.png,proposed,260.8594999996967
+mill,Test16,DSLR,6,MILLs-DSLR/test/input/Test16-6.png,he,2.9291000000739587
+mill,Test16,DSLR,6,MILLs-DSLR/test/input/Test16-6.png,clahe,6.391800000073999
+mill,Test16,DSLR,6,MILLs-DSLR/test/input/Test16-6.png,gamma,4.58619999972143
+mill,Test16,DSLR,6,MILLs-DSLR/test/input/Test16-6.png,ssr,42.33029999977589
+mill,Test16,DSLR,6,MILLs-DSLR/test/input/Test16-6.png,msr,140.89860000012777
+mill,Test16,DSLR,6,MILLs-DSLR/test/input/Test16-6.png,msrcr,144.90500000010798
+mill,Test16,smartphone,6,MILLs-smartphone/test/input/Test16-6.png,auto,158.59750000026906
+mill,Test16,smartphone,6,MILLs-smartphone/test/input/Test16-6.png,adaptive,84.06049999985044
+mill,Test16,smartphone,6,MILLs-smartphone/test/input/Test16-6.png,adaptive_unified,86.60899999995308
+mill,Test16,smartphone,6,MILLs-smartphone/test/input/Test16-6.png,unified_local_rule,91.22300000035466
+mill,Test16,smartphone,6,MILLs-smartphone/test/input/Test16-6.png,unified_local_cnn,92.86040000006324
+mill,Test16,smartphone,6,MILLs-smartphone/test/input/Test16-6.png,unified_split_chroma,92.23539999993591
+mill,Test16,smartphone,6,MILLs-smartphone/test/input/Test16-6.png,unified_local_relight,152.7157000000443
+mill,Test16,smartphone,6,MILLs-smartphone/test/input/Test16-6.png,exposure_rule,85.188499999731
+mill,Test16,smartphone,6,MILLs-smartphone/test/input/Test16-6.png,exposure_cnn,89.15459999980158
+mill,Test16,smartphone,6,MILLs-smartphone/test/input/Test16-6.png,constrained_cnn,90.91820000003281
+mill,Test16,smartphone,6,MILLs-smartphone/test/input/Test16-6.png,proposed,259.9185000003672
+mill,Test16,smartphone,6,MILLs-smartphone/test/input/Test16-6.png,he,2.847499999916181
+mill,Test16,smartphone,6,MILLs-smartphone/test/input/Test16-6.png,clahe,6.9264999997358245
+mill,Test16,smartphone,6,MILLs-smartphone/test/input/Test16-6.png,gamma,4.225199999837059
+mill,Test16,smartphone,6,MILLs-smartphone/test/input/Test16-6.png,ssr,43.729399999847374
+mill,Test16,smartphone,6,MILLs-smartphone/test/input/Test16-6.png,msr,143.18989999992482
+mill,Test16,smartphone,6,MILLs-smartphone/test/input/Test16-6.png,msrcr,150.26820000002772
+mill,Test18,DSLR,6,MILLs-DSLR/test/input/Test18-6.png,auto,153.66409999978714
+mill,Test18,DSLR,6,MILLs-DSLR/test/input/Test18-6.png,adaptive,82.62990000002901
+mill,Test18,DSLR,6,MILLs-DSLR/test/input/Test18-6.png,adaptive_unified,89.66759999975693
+mill,Test18,DSLR,6,MILLs-DSLR/test/input/Test18-6.png,unified_local_rule,93.84390000013809
+mill,Test18,DSLR,6,MILLs-DSLR/test/input/Test18-6.png,unified_local_cnn,89.80129999963538
+mill,Test18,DSLR,6,MILLs-DSLR/test/input/Test18-6.png,unified_split_chroma,91.49919999981648
+mill,Test18,DSLR,6,MILLs-DSLR/test/input/Test18-6.png,unified_local_relight,156.65090000038617
+mill,Test18,DSLR,6,MILLs-DSLR/test/input/Test18-6.png,exposure_rule,88.00190000010844
+mill,Test18,DSLR,6,MILLs-DSLR/test/input/Test18-6.png,exposure_cnn,84.37080000021524
+mill,Test18,DSLR,6,MILLs-DSLR/test/input/Test18-6.png,constrained_cnn,81.80510000011054
+mill,Test18,DSLR,6,MILLs-DSLR/test/input/Test18-6.png,proposed,257.5808000001416
+mill,Test18,DSLR,6,MILLs-DSLR/test/input/Test18-6.png,he,3.3558000000084576
+mill,Test18,DSLR,6,MILLs-DSLR/test/input/Test18-6.png,clahe,6.280399999923247
+mill,Test18,DSLR,6,MILLs-DSLR/test/input/Test18-6.png,gamma,4.051000000345084
+mill,Test18,DSLR,6,MILLs-DSLR/test/input/Test18-6.png,ssr,44.136600000001636
+mill,Test18,DSLR,6,MILLs-DSLR/test/input/Test18-6.png,msr,143.27500000035798
+mill,Test18,DSLR,6,MILLs-DSLR/test/input/Test18-6.png,msrcr,147.17770000015662
+mill,Test18,smartphone,6,MILLs-smartphone/test/input/Test18-6.png,auto,156.68939999977738
+mill,Test18,smartphone,6,MILLs-smartphone/test/input/Test18-6.png,adaptive,80.90119999997114
+mill,Test18,smartphone,6,MILLs-smartphone/test/input/Test18-6.png,adaptive_unified,82.77469999984532
+mill,Test18,smartphone,6,MILLs-smartphone/test/input/Test18-6.png,unified_local_rule,90.27550000018891
+mill,Test18,smartphone,6,MILLs-smartphone/test/input/Test18-6.png,unified_local_cnn,90.4675000001589
+mill,Test18,smartphone,6,MILLs-smartphone/test/input/Test18-6.png,unified_split_chroma,87.5516000000971
+mill,Test18,smartphone,6,MILLs-smartphone/test/input/Test18-6.png,unified_local_relight,161.68900000002395
+mill,Test18,smartphone,6,MILLs-smartphone/test/input/Test18-6.png,exposure_rule,85.83060000000842
+mill,Test18,smartphone,6,MILLs-smartphone/test/input/Test18-6.png,exposure_cnn,87.61100000037914
+mill,Test18,smartphone,6,MILLs-smartphone/test/input/Test18-6.png,constrained_cnn,85.24349999970582
+mill,Test18,smartphone,6,MILLs-smartphone/test/input/Test18-6.png,proposed,260.45739999972284
+mill,Test18,smartphone,6,MILLs-smartphone/test/input/Test18-6.png,he,3.3570999999028572
+mill,Test18,smartphone,6,MILLs-smartphone/test/input/Test18-6.png,clahe,7.138799999665935
+mill,Test18,smartphone,6,MILLs-smartphone/test/input/Test18-6.png,gamma,4.74450000001525
+mill,Test18,smartphone,6,MILLs-smartphone/test/input/Test18-6.png,ssr,43.40839999986201
+mill,Test18,smartphone,6,MILLs-smartphone/test/input/Test18-6.png,msr,142.08129999997254
+mill,Test18,smartphone,6,MILLs-smartphone/test/input/Test18-6.png,msrcr,144.9971000001824
+mill,Test20,DSLR,6,MILLs-DSLR/test/input/Test20-6.png,auto,151.9530999999006
+mill,Test20,DSLR,6,MILLs-DSLR/test/input/Test20-6.png,adaptive,75.35790000019915
+mill,Test20,DSLR,6,MILLs-DSLR/test/input/Test20-6.png,adaptive_unified,80.75229999985822
+mill,Test20,DSLR,6,MILLs-DSLR/test/input/Test20-6.png,unified_local_rule,86.1920000002101
+mill,Test20,DSLR,6,MILLs-DSLR/test/input/Test20-6.png,unified_local_cnn,85.00109999977212
+mill,Test20,DSLR,6,MILLs-DSLR/test/input/Test20-6.png,unified_split_chroma,89.50479999975869
+mill,Test20,DSLR,6,MILLs-DSLR/test/input/Test20-6.png,unified_local_relight,151.93760000011025
+mill,Test20,DSLR,6,MILLs-DSLR/test/input/Test20-6.png,exposure_rule,77.69120000011753
+mill,Test20,DSLR,6,MILLs-DSLR/test/input/Test20-6.png,exposure_cnn,77.00090000025739
+mill,Test20,DSLR,6,MILLs-DSLR/test/input/Test20-6.png,constrained_cnn,78.71049999994284
+mill,Test20,DSLR,6,MILLs-DSLR/test/input/Test20-6.png,proposed,258.86069999978645
+mill,Test20,DSLR,6,MILLs-DSLR/test/input/Test20-6.png,he,2.2993000002315966
+mill,Test20,DSLR,6,MILLs-DSLR/test/input/Test20-6.png,clahe,5.5348000000776665
+mill,Test20,DSLR,6,MILLs-DSLR/test/input/Test20-6.png,gamma,4.043299999921146
+mill,Test20,DSLR,6,MILLs-DSLR/test/input/Test20-6.png,ssr,42.87010000007285
+mill,Test20,DSLR,6,MILLs-DSLR/test/input/Test20-6.png,msr,141.7289000000892
+mill,Test20,DSLR,6,MILLs-DSLR/test/input/Test20-6.png,msrcr,145.3969999997753
+mill,Test20,smartphone,6,MILLs-smartphone/test/input/Test20-6.png,auto,162.59320000017397
+mill,Test20,smartphone,6,MILLs-smartphone/test/input/Test20-6.png,adaptive,91.87419999989288
+mill,Test20,smartphone,6,MILLs-smartphone/test/input/Test20-6.png,adaptive_unified,96.00930000033259
+mill,Test20,smartphone,6,MILLs-smartphone/test/input/Test20-6.png,unified_local_rule,97.43900000012218
+mill,Test20,smartphone,6,MILLs-smartphone/test/input/Test20-6.png,unified_local_cnn,91.67260000003807
+mill,Test20,smartphone,6,MILLs-smartphone/test/input/Test20-6.png,unified_split_chroma,96.28350000002683
+mill,Test20,smartphone,6,MILLs-smartphone/test/input/Test20-6.png,unified_local_relight,158.43349999977363
+mill,Test20,smartphone,6,MILLs-smartphone/test/input/Test20-6.png,exposure_rule,89.04099999972459
+mill,Test20,smartphone,6,MILLs-smartphone/test/input/Test20-6.png,exposure_cnn,92.3253000000841
+mill,Test20,smartphone,6,MILLs-smartphone/test/input/Test20-6.png,constrained_cnn,93.09050000001662
+mill,Test20,smartphone,6,MILLs-smartphone/test/input/Test20-6.png,proposed,261.4152999999533
+mill,Test20,smartphone,6,MILLs-smartphone/test/input/Test20-6.png,he,3.7616999998135725
+mill,Test20,smartphone,6,MILLs-smartphone/test/input/Test20-6.png,clahe,7.287899999937508
+mill,Test20,smartphone,6,MILLs-smartphone/test/input/Test20-6.png,gamma,4.06539999994493
+mill,Test20,smartphone,6,MILLs-smartphone/test/input/Test20-6.png,ssr,44.24410000001444
+mill,Test20,smartphone,6,MILLs-smartphone/test/input/Test20-6.png,msr,144.81200000000172
+mill,Test20,smartphone,6,MILLs-smartphone/test/input/Test20-6.png,msrcr,146.0809000000154

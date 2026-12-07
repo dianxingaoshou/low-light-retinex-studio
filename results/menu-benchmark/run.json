@@ -1,0 +1,148 @@
+{
+  "manifest_sha256": {
+    "rellisur": "746328f007c8b9e9243bf10da1e644c8c4ea4c763d7fa31a2ffabcc129127032",
+    "lsrw": "ad039a722017dc51daee5d5f96aabdf095cd1c9e0f7dd8e00f13b105c7891fcf",
+    "mill": "87a5a8d87378ffa69deafc27783d0fb47614be359f0c57fe42b87287b6a015d1"
+  },
+  "methods": {
+    "auto": {
+      "auto_strength": 1.0
+    },
+    "adaptive": {
+      "target": 0.5,
+      "max_gain": 20.0,
+      "highlight_protection": 0.85,
+      "local_adaptation": 0.85,
+      "denoise_strength": 1.0,
+      "saturation": 0.0
+    },
+    "adaptive_unified": {
+      "fusion_strength": 1.0,
+      "target": 0.5,
+      "max_gain": 20.0,
+      "highlight_protection": 0.85,
+      "local_adaptation": 0.85,
+      "denoise_strength": 1.0,
+      "saturation": 0.0
+    },
+    "unified_local_rule": {
+      "regional_strength": 1.0,
+      "fusion_strength": 1.0,
+      "target": 0.5,
+      "max_gain": 20.0,
+      "highlight_protection": 0.85,
+      "local_adaptation": 0.85,
+      "denoise_strength": 1.0,
+      "saturation": 0.0
+    },
+    "unified_local_cnn": {
+      "regional_strength": 1.0,
+      "fusion_strength": 1.0,
+      "target": 0.5,
+      "max_gain": 20.0,
+      "highlight_protection": 0.85,
+      "local_adaptation": 0.85,
+      "denoise_strength": 1.0,
+      "saturation": 0.0
+    },
+    "unified_split_chroma": {
+      "chroma_strength": 1.0,
+      "regional_strength": 1.0,
+      "fusion_strength": 1.0,
+      "target": 0.5,
+      "max_gain": 20.0,
+      "highlight_protection": 0.85,
+      "local_adaptation": 0.85,
+      "denoise_strength": 1.0,
+      "saturation": 0.0
+    },
+    "unified_local_relight": {
+      "relight_strength": 1.0,
+      "white_balance_strength": 0.65,
+      "chroma_strength": 1.0,
+      "regional_strength": 1.0,
+      "fusion_strength": 1.0,
+      "target": 0.5,
+      "max_gain": 20.0,
+      "highlight_protection": 0.85,
+      "local_adaptation": 0.85,
+      "denoise_strength": 1.0,
+      "saturation": 0.0
+    },
+    "exposure_rule": {
+      "correction_strength": 1.0,
+      "target": 0.5,
+      "max_gain": 20.0,
+      "highlight_protection": 0.85,
+      "local_adaptation": 0.85,
+      "denoise_strength": 1.0,
+      "saturation": 0.0
+    },
+    "exposure_cnn": {
+      "correction_strength": 1.0,
+      "target": 0.5,
+      "max_gain": 20.0,
+      "highlight_protection": 0.85,
+      "local_adaptation": 0.85,
+      "denoise_strength": 1.0,
+      "saturation": 0.0
+    },
+    "constrained_cnn": {
+      "correction_strength": 1.0,
+      "target": 0.5,
+      "max_gain": 20.0,
+      "highlight_protection": 0.85,
+      "local_adaptation": 0.85,
+      "denoise_strength": 1.0,
+      "saturation": 0.0
+    },
+    "proposed": {
+      "radius_small": 8,
+      "radius_medium": 32,
+      "radius_large": 64,
+      "epsilon": 0.01,
+      "target": 0.5,
+      "max_gain": 6.0,
+      "smooth_gain": "off",
+      "denoiser": "bilateral",
+      "denoise_mode": "mix",
+      "beta": 1.0,
+      "noise_adaptive": "off",
+      "saturation": 0.3,
+      "sharpening": 0.0
+    },
+    "he": {},
+    "clahe": {
+      "grid": 8,
+      "clip_limit": 2.0
+    },
+    "gamma": {
+      "gamma": 0.5
+    },
+    "ssr": {
+      "sigma": 80
+    },
+    "msr": {
+      "sigma_small": 15,
+      "sigma_medium": 80,
+      "sigma_large": 250
+    },
+    "msrcr": {
+      "sigma_small": 15,
+      "sigma_medium": 80,
+      "sigma_large": 250
+    }
+  },
+  "images": 231,
+  "quality_workers": 4,
+  "timing_groups": 4,
+  "timing_repeats": 3,
+  "bootstrap_repeats": 4096,
+  "bootstrap_seed": 20261207,
+  "python": "3.12.6",
+  "numpy": "2.5.5",
+  "processor": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+  "scoring": "EXIF-corrected, same-size RGB pairs, longest edge 800 px, quantized RGB8 output",
+  "timing": "serial core enhancement, per-image median of three rotated calls, one native thread",
+  "paired_unit": "equal-weight averages per scene, bootstrap resampling of scenes within each cohort"
+}

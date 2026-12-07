@@ -16,6 +16,7 @@ results/*
 !results/noise-split/
 !results/mill/
 !results/default-mill/
+!results/menu-benchmark/
 !results/external-scenes/
 !results/mill-ocr/
 !results/local-relight/
